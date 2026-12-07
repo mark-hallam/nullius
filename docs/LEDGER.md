@@ -37,8 +37,7 @@ Planck's law written with `cosh(x) - 1` loses all its digits at small x and was 
    before any tokens are spent, and Claude is told what died in this pack and why.
 2. **Judge locally:** the three gates run on the contributor's machine, which writes the records and certificates.
 3. **Submit:** `nullius submit <run>` opens a pull request adding the records. Records are data only, never code.
-4. **Re-judge in CI:** a GitHub Actions workflow with read-only permissions, taken from the ledger's own main branch
-   so that a pull request cannot alter it, installs the *pinned Nullius release* (never code from the pull request) and re-judges every record from scratch. Each record must reproduce under
+4. **Re-judge in CI:** a GitHub Actions workflow with read-only permissions installs the *pinned Nullius release* (never code from the pull request) and re-judges every record from scratch. Each record must reproduce under
    `nullius.verify.compare` tolerances, and `nullius verify --scale quick` must pass on the same runner.
    - Reproduces, and the fingerprint is new: the record is merged.
    - Reproduces, and the fingerprint is known: it's merged as an independent replication of the existing entry.
