@@ -48,6 +48,8 @@ The same method gives the **weighted mobility**, the number thermoelectric mater
 
 is within **0.06% for every S**, and the reduced chemical potential follows in closed form, `eta = log(exp(1/g) - 1)`, with no root-finding. Again both branches are exact: for semiconductors the first-order correction vanishes identically. [docs/findings/weighted-mobility.md](docs/findings/weighted-mobility.md).
 
+A third formula from the same method is an improvement, not yet at that level: the **Seebeck effective mass** from the Seebeck coefficient and the Hall carrier density, within 0.38% for every S (the 2022 formula in use: 2.70%, and no real value below 20 µV/K). The pack `seebeck-mass` keeps the 0.1% bar open. [docs/findings/seebeck-mass.md](docs/findings/seebeck-mass.md).
+
 ## Open questions: where the answer is not in a textbook
 
 Two packs ask something with no accepted closed-form answer: what carries the heat in a metal that electrons do not?
@@ -111,13 +113,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # eight packs, including lorenz-seebeck and weighted-mobility
+nullius packs                                   # nine packs, including lorenz-seebeck, weighted-mobility and seebeck-mass
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 164 tests
+python -m pytest -q -n auto tests               # 167 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)
