@@ -1,0 +1,104 @@
+# A closed form for the Lorenz number from the Seebeck coefficient
+
+**Mark Hallam, with Nullius. 8 December 2026.**
+
+## The result
+
+For a single parabolic band with acoustic-phonon scattering, write `s = |S| e / k_B` for the Seebeck
+coefficient in natural units (`k_B/e = 86.1733 µV/K`). Then
+
+```
+L = (k_B/e)^2 * [ C(s) + (M(s) - C(s)) / (1 + (sinh(s) / 0.635)^7) ]
+
+M(s) = pi^2/3 - s^2            metallic branch
+C(s) = 2 + exp(2 - s) / 4      classical branch
+```
+
+gives the Lorenz number to **within 0.05% for every value of S**. `(k_B/e)^2 = 0.742581 × 10⁻⁸ W Ω K⁻²`.
+
+The formula in general use, `L = 1.5 + exp(-|S| / 116 µV/K)` in 10⁻⁸ W Ω K⁻² (Kim, Gibbs, Tang, Wang and
+Snyder, *APL Materials* 3, 041506, 2015), is a fit to the same relation and is within 3.65% of it.
+
+| S (µV/K) | exact L (10⁻⁸ W Ω K⁻²) | this formula | Kim et al. 2015 |
+|---|---|---|---|
+| 10 | 2.4331 | 2.4331 (+0.000%) | 2.4180 (−0.62%) |
+| 25 | 2.3816 | 2.3820 (+0.019%) | 2.3075 (−3.11%) |
+| 50 | 2.2190 | 2.2182 (−0.036%) | 2.1489 (−3.16%) |
+| 75 | 2.0538 | 2.0544 (+0.029%) | 2.0258 (−1.36%) |
+| 100 | 1.9096 | 1.9104 (+0.044%) | 1.9200 (+0.55%) |
+| 150 | 1.7231 | 1.7233 (+0.009%) | 1.7724 (+2.86%) |
+| 200 | 1.6176 | 1.6176 (+0.001%) | 1.6761 (+3.62%) |
+| 300 | 1.5279 | 1.5279 (+0.000%) | 1.5760 (+3.15%) |
+| 500 | 1.4893 | 1.4893 (+0.000%) | 1.5133 (+1.62%) |
+
+## Why it works: two exact statements
+
+The exact relation is parametric: `S` and `L` are both ratios of Fermi-Dirac integrals of the reduced
+chemical potential `eta`, and `eta` cannot be eliminated in closed form. But each end of it is simple.
+
+**1. Metals.** `L (e/k_B)^2 = pi^2/3 - s^2`, with an error of order `eta * exp(-eta)`, `eta = pi^2/(3 s)`:
+smaller than any power of `s`. In units, `L = L0 - S^2`, where `L0` is Sommerfeld's value. This follows
+from the reflection formulas of the polylogarithm, which make the three integrals polynomials in `eta`
+up to terms in `exp(-eta)`; it is the known difference between the thermal conductivity at zero current
+and at zero field, written as a relation between `L` and `S`. The branch alone is within 0.1% for
+`S < 34 µV/K`.
+
+**2. Semiconductors.** With `u = exp(2 - s)`,
+
+```
+L (e/k_B)^2 = 2 + u/4 + 0*u^2 + 0*u^3 - (7/81000) u^4 + ...
+```
+
+The second- and third-order terms vanish identically (exact rational arithmetic, see below). So
+`L = (k_B/e)^2 [2 + exp(2 - s)/4]` is correct to fourth order: within 0.1% for `S > 103 µV/K` and within
+0.01% for `S > 153 µV/K`.
+
+The closed form joins the two branches with one switch. The switch has two numbers, `0.635` and the
+power `7`, chosen to minimise the largest error; it falls off as `exp(-7 s)`, faster than the classical
+correction, so each branch keeps its exact approach to its limit.
+
+## The proof
+
+Three independent checks, all in this repository.
+
+1. **Nullius, three gates** (`nullius judge lorenz-seebeck candidates/lorenz_seebeck.json`, law `L7`).
+   - *Lean:* the law is dimensionally homogeneous. The certificate is
+     [`lorenz-seebeck-certificate.lean`](lorenz-seebeck-certificate.lean); `lean` re-checks it in a second.
+   - *Data:* 80 exact points of the relation, fitted on 40 and scored on 40.
+   - *Simulation:* the two limits and their approach, from the same integrals far outside the data, and
+     the largest error over 400 exact points, which must be below 0.1%. It is 0.050%.
+   - The same gates kill the 2015 formula (data, even with its three numbers refitted), each branch
+     alone, and a first version of this law whose switch decayed as a power: accurate to 0.06%, but
+     with the wrong approach to the classical limit.
+2. **Independent verification** (`python scripts/verify_lorenz_law.py`, about 10 seconds). It uses none
+   of the referee's code and none of the pack's data. With 50-digit arithmetic it
+   - derives the classical series in exact rationals and asserts the coefficients `2, 1/4, 0, 0, -7/81000`;
+   - confirms the metallic branch to `eta * exp(-eta)` at four values of `s`;
+   - evaluates the law and the exact relation at 20,000 points, `S` from 0.001 to 4050 µV/K:
+     largest error 0.0501% at 55 µV/K (2015 formula: 3.653% at 217 µV/K).
+3. **The ledger.** The verdict is recorded in
+   [nullius-ledger](https://github.com/mark-hallam/nullius-ledger) with fingerprint
+   `2e84ce23893f0d48…`, where the check re-judges it from scratch on another machine.
+
+## Scope
+
+The law is as general as the relation it reproduces: one parabolic band, acoustic-phonon scattering,
+the setting of the 2015 formula. Real materials depart from that model (other scattering, several
+bands, non-parabolic bands) by more than either formula's error; the gain here is that the formula no
+longer adds an error of its own, and that both limits are exact. To our knowledge neither the closed
+form nor the vanishing of the second- and third-order classical terms has been published; a search of
+the literature on 8 December 2026 found the 2015 fit, tests of it against band-structure calculations,
+and extensions to non-parabolic bands.
+
+## How it was found
+
+Nullius is a referee: a proposed law must pass a Lean proof of its dimensions, a test against data and
+a test against first-principles calculation where the data do not reach. The pack `lorenz-seebeck` was
+written with the exact relation as its data and the two limits as its simulation gate. The two branches
+came from asking what the limits were exactly; the first way of joining them was killed by the
+simulation gate, and the kill reason pointed at the fix.
+
+## Citation
+
+Mark Hallam, *A closed form for the Lorenz number from the Seebeck coefficient*, Nullius v0.2.2,
+8 December 2026. https://github.com/mark-hallam/nullius/blob/main/docs/findings/lorenz-seebeck.md

@@ -11,7 +11,7 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - NIST hydrogen levels download on first use to `~/.cache/nullius/data`. Never commit or redistribute them.
 
 ## Commands
-- `python -m pytest -q -n auto tests`: 156 tests, about a minute.
+- `python -m pytest -q -n auto tests`: 160 tests, about a minute.
 - `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
 - `nullius verify --scale full`: about 20 minutes. Run it after any change to `engine.py`, `lean.py`,
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
@@ -24,7 +24,8 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - `nullius/lean.py`: the Lean bridge, with two-sided certificates and kernel theorems.
 - `nullius/NulliusKernel.lean` (the checker) and `nullius/KernelTheorems.lean` (theorems about the checker).
 - `nullius/units.py`: the safe parser. Proposal text is never executed.
-- `nullius/packs/`: kepler, blackbody, hydrogen, wiedemann_franz, metals_lattice and metals_magnetic, plus `data/`
+- `nullius/packs/`: kepler, blackbody, hydrogen, wiedemann_franz, metals_lattice, metals_magnetic and
+  lorenz_seebeck (its data are exact theory; the finding is in `docs/findings/`), plus `data/`
   and `SOURCES.md`.
 - `nullius/ledger.py`: v0.2 shared ledger (fingerprint, records, `submit`, `rejudge`); `ledger-template/` is the
   content of the separate `mark-hallam/nullius-ledger` repo. `scripts/discover.py`: multi-session discovery campaign.

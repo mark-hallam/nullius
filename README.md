@@ -34,6 +34,14 @@ The first failure kills the law, and the reason goes back to the proposer for th
 
 **A result we did not expect:** Sommerfeld's quantum Wiedemann–Franz law is *rejected* by the metals data at the 20% tolerance fixed in advance (p = 0.0008). Rare-earth metals carry up to twice the heat free electrons explain. The surviving empirical Lorenz number, 2.70 ± 0.10 × 10⁻⁸ W Ω K⁻², sits 11% above theory: heat carried by lattice vibrations and magnetic excitations. The textbook law is right about electrons; it is not a 20%-accurate law for every metal.
 
+## First finding: the Lorenz number from the Seebeck coefficient
+
+Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation. With `s = |S| e/k_B`:
+
+`L = (k_B/e)^2 [ C + (M - C) / (1 + (sinh(s)/0.635)^7) ]`, with `M = pi^2/3 - s^2` and `C = 2 + exp(2 - s)/4`
+
+is within **0.05% for every S**, and both of its branches are exact statements: `L = L0 - S^2` for metals, up to exponentially small terms, and `L = (k_B/e)^2 [2 + exp(2 - s)/4]` for semiconductors, where the second- and third-order corrections vanish identically. Statement, proof and how to re-check it in ten seconds: [docs/findings/lorenz-seebeck.md](docs/findings/lorenz-seebeck.md).
+
 ## Open questions: where the answer is not in a textbook
 
 Two packs ask something with no accepted closed-form answer: what carries the heat in a metal that electrons do not?
@@ -97,13 +105,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # kepler, blackbody, hydrogen, wiedemann-franz, metals-lattice, metals-magnetic
+nullius packs                                   # seven packs: kepler, blackbody, hydrogen, wiedemann-franz, metals-*, lorenz-seebeck
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 156 tests
+python -m pytest -q -n auto tests               # 160 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)
