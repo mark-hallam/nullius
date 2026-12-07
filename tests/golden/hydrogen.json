@@ -963,11 +963,11 @@
    "reason": "rejected by the data: chi2/dof = 5.27 (p = 1.5e-86); worst point He II 2p J=1/2 off by +0.047%",
    "fitted": {
     "R": [
-     2.178694950889858e-18,
-     2.681788167971761e-23
+     2.178694950889855e-18,
+     2.681788148228209e-23
     ]
    },
-   "bic": 2530.5110585699053,
+   "bic": 2530.5110585869,
    "gates": [
     {
      "gate": "formal",
@@ -985,20 +985,20 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 5.27 (p = 1.5e-86); worst point He II 2p J=1/2 off by +0.047%",
      "metrics": {
-      "chi2": 780.2716438165048,
+      "chi2": 780.2711137084765,
       "dof": 148,
-      "chi2_per_dof": 5.272105701462871,
-      "p_value": 1.4596876599170888e-86,
-      "max_abs_rel_err": 0.00046971307222594947,
-      "median_abs_rel_err": 0.0004082448890426224,
+      "chi2_per_dof": 5.272102119651868,
+      "p_value": 1.4600024226275502e-86,
+      "max_abs_rel_err": 0.00046971307222736316,
+      "median_abs_rel_err": 0.0004082448890439588,
       "worst_point": "He II 2p J=1/2",
       "fitted": {
        "R": [
-        2.178694950889858e-18,
-        2.681788167971761e-23
+        2.178694950889855e-18,
+        2.681788148228209e-23
        ]
       },
-      "bic": 2530.5110585699053,
+      "bic": 2530.5110585869,
       "note": "fitted R on 66 training points; scored on 148 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -1014,131 +1014,131 @@
      "checks": [
       {
        "name": "hydrogen n=1 l=0",
-       "predicted": -2.178694950889858e-18,
+       "predicted": -2.178694950889855e-18,
        "reference": -2.1786858115698362e-18,
-       "rel_err": -4.194877468426668e-06,
+       "rel_err": -4.194877467012289e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.6817881681587824e-23,
+       "sigma_pred": 2.681788148228209e-23,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=2 l=0",
-       "predicted": -5.446737377224645e-19,
+       "predicted": -5.446737377224637e-19,
        "reference": -5.44671452513936e-19,
-       "rel_err": -4.195572427980271e-06,
+       "rel_err": -4.195572426565892e-06,
        "tol": 1e-06,
-       "sigma_pred": 6.704470420396956e-24,
+       "sigma_pred": 6.704470370570523e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=3 l=0",
-       "predicted": -2.420772167655398e-19,
+       "predicted": -2.4207721676553945e-19,
        "reference": -2.4207620098536905e-19,
-       "rel_err": -4.196117448167917e-06,
+       "rel_err": -4.196117446775637e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.9797646313533872e-24,
+       "sigma_pred": 2.979764609142455e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=2 l=1",
-       "predicted": -5.446737377224645e-19,
+       "predicted": -5.446737377224637e-19,
        "reference": -5.446714526713973e-19,
-       "rel_err": -4.195283332784401e-06,
+       "rel_err": -4.195283331370022e-06,
        "tol": 1e-06,
-       "sigma_pred": 6.704470420396956e-24,
+       "sigma_pred": 6.704470370570523e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=3 l=1",
-       "predicted": -2.420772167655398e-19,
+       "predicted": -2.4207721676553945e-19,
        "reference": -2.4207620143297727e-19,
-       "rel_err": -4.194268401897822e-06,
+       "rel_err": -4.194268400505542e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.9797646313533872e-24,
+       "sigma_pred": 2.979764609142455e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "positronium n=1 l=0",
-       "predicted": -2.178694950889858e-18,
+       "predicted": -2.178694950889855e-18,
        "reference": -1.0899361805499983e-18,
-       "rel_err": -0.9989197438977165,
+       "rel_err": -0.9989197438977137,
        "tol": 1e-06,
-       "sigma_pred": 2.6817881681587824e-23,
+       "sigma_pred": 2.681788148228209e-23,
        "passed": false,
        "note": "Z=1, m/M=1"
       },
       {
        "name": "positronium n=2 l=0",
-       "predicted": -5.446737377224645e-19,
+       "predicted": -5.446737377224637e-19,
        "reference": -2.7248404504501017e-19,
-       "rel_err": -0.998919744576211,
+       "rel_err": -0.9989197445762081,
        "tol": 1e-06,
-       "sigma_pred": 6.704470420396956e-24,
+       "sigma_pred": 6.704470370570523e-24,
        "passed": false,
        "note": "Z=1, m/M=1"
       },
       {
        "name": "muonic hydrogen n=1 l=0",
-       "predicted": -2.178694950889858e-18,
+       "predicted": -2.178694950889855e-18,
        "reference": -4.051092984332858e-16,
        "rel_err": 0.9946219576807649,
        "tol": 1e-06,
-       "sigma_pred": 2.6817881681587824e-23,
+       "sigma_pred": 2.681788148228209e-23,
        "passed": false,
        "note": "Z=1, m/M=0.113"
       },
       {
        "name": "muonic hydrogen n=2 l=0",
-       "predicted": -5.446737377224645e-19,
+       "predicted": -5.446737377224637e-19,
        "reference": -1.0127732457394483e-16,
        "rel_err": 0.9946219576789394,
        "tol": 1e-06,
-       "sigma_pred": 6.704470420396956e-24,
+       "sigma_pred": 6.704470370570523e-24,
        "passed": false,
        "note": "Z=1, m/M=0.113"
       },
       {
        "name": "Li2+ n=1 l=0",
-       "predicted": -1.9608254558008722e-17,
+       "predicted": -1.9608254558008695e-17,
        "reference": -1.9617317020105908e-17,
-       "rel_err": 0.0004619623615144455,
+       "rel_err": 0.00046196236151585925,
        "tol": 1e-06,
-       "sigma_pred": 2.413609351200664e-22,
+       "sigma_pred": 2.4136093334053884e-22,
        "passed": false,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Li2+ n=2 l=0",
-       "predicted": -4.9020636395021806e-18,
+       "predicted": -4.902063639502174e-18,
        "reference": -4.904329257182983e-18,
-       "rel_err": 0.00046196280102610786,
+       "rel_err": 0.0004619628010275216,
        "tol": 1e-06,
-       "sigma_pred": 6.03402337800166e-23,
+       "sigma_pred": 6.034023333513471e-23,
        "passed": false,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Li2+ n=2 l=1",
-       "predicted": -4.9020636395021806e-18,
+       "predicted": -4.902063639502174e-18,
        "reference": -4.9043292525127024e-18,
-       "rel_err": 0.00046196184918886353,
+       "rel_err": 0.0004619618491902772,
        "tol": 1e-06,
-       "sigma_pred": 6.03402337800166e-23,
+       "sigma_pred": 6.034023333513471e-23,
        "passed": false,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Ne9+ n=1 l=0",
-       "predicted": -2.178694950889858e-16,
+       "predicted": -2.1786949508898548e-16,
        "reference": -2.1798125341846845e-16,
-       "rel_err": 0.0005126969761390631,
+       "rel_err": 0.0005126969761405333,
        "tol": 1e-06,
-       "sigma_pred": 2.6817881682536083e-21,
+       "sigma_pred": 2.6817881482282093e-21,
        "passed": false,
        "note": "Z=10, m/M=2.74e-05"
       }
@@ -1162,11 +1162,11 @@
    "reason": "fails 2/13 simulation checks; worst: muonic hydrogen n=1 l=0 (predicted -1.959e-18 vs -4.051e-16, +99.5%)",
    "fitted": {
     "R": [
-     2.1798815052447418e-18,
-     2.683248711696152e-23
+     2.1798815052447445e-18,
+     2.6832486957017645e-23
     ]
    },
-   "bic": 8.089444572042217,
+   "bic": 8.089444571842112,
    "gates": [
     {
      "gate": "formal",
@@ -1184,20 +1184,20 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 0.0157 (p = 1); worst point He II 2p J=1/2 off by +0.00624%",
      "metrics": {
-      "chi2": 2.328018639363569,
+      "chi2": 2.328018545348029,
       "dof": 148,
-      "chi2_per_dof": 0.015729855671375467,
+      "chi2_per_dof": 0.015729855036135332,
       "p_value": 1.0,
-      "max_abs_rel_err": 6.243666029366425e-05,
-      "median_abs_rel_err": 3.567467953775619e-06,
+      "max_abs_rel_err": 6.243666029242726e-05,
+      "median_abs_rel_err": 3.567467953741797e-06,
       "worst_point": "He II 2p J=1/2",
       "fitted": {
        "R": [
-        2.1798815052447418e-18,
-        2.683248711696152e-23
+        2.1798815052447445e-18,
+        2.6832486957017645e-23
        ]
       },
-      "bic": 8.089444572042217,
+      "bic": 8.089444571842112,
       "note": "fitted R on 66 training points; scored on 148 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -1213,131 +1213,131 @@
      "checks": [
       {
        "name": "hydrogen n=1 l=0",
-       "predicted": -2.1786949508898526e-18,
+       "predicted": -2.178694950889855e-18,
        "reference": -2.1786858115698362e-18,
-       "rel_err": -4.1948774659515045e-06,
+       "rel_err": -4.194877467012289e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.681788163926787e-23,
+       "sigma_pred": 2.6817881482282086e-23,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=2 l=0",
-       "predicted": -5.446737377224631e-19,
+       "predicted": -5.446737377224637e-19,
        "reference": -5.44671452513936e-19,
-       "rel_err": -4.195572425505107e-06,
+       "rel_err": -4.195572426565892e-06,
        "tol": 1e-06,
-       "sigma_pred": 6.704470409816967e-24,
+       "sigma_pred": 6.704470370570522e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=3 l=0",
-       "predicted": -2.420772167655391e-19,
+       "predicted": -2.420772167655394e-19,
        "reference": -2.4207620098536905e-19,
-       "rel_err": -4.196117445383357e-06,
+       "rel_err": -4.19611744657674e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.9797646271779828e-24,
+       "sigma_pred": 2.9797646091424538e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=2 l=1",
-       "predicted": -5.446737377224631e-19,
+       "predicted": -5.446737377224637e-19,
        "reference": -5.446714526713973e-19,
-       "rel_err": -4.195283330309238e-06,
+       "rel_err": -4.195283331370022e-06,
        "tol": 1e-06,
-       "sigma_pred": 6.704470409816967e-24,
+       "sigma_pred": 6.704470370570522e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=3 l=1",
-       "predicted": -2.420772167655391e-19,
+       "predicted": -2.420772167655394e-19,
        "reference": -2.4207620143297727e-19,
-       "rel_err": -4.194268399113263e-06,
+       "rel_err": -4.194268400306645e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.9797646271779828e-24,
+       "sigma_pred": 2.9797646091424538e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "positronium n=1 l=0",
-       "predicted": -1.0899407526223709e-18,
+       "predicted": -1.0899407526223722e-18,
        "reference": -1.0899361805499983e-18,
-       "rel_err": -4.194807415463266e-06,
+       "rel_err": -4.194807416700174e-06,
        "tol": 1e-06,
-       "sigma_pred": 1.3416243558883246e-23,
+       "sigma_pred": 1.3416243478508823e-23,
        "passed": true,
        "note": "Z=1, m/M=1"
       },
       {
        "name": "positronium n=2 l=0",
-       "predicted": -2.724851881555927e-19,
+       "predicted": -2.7248518815559306e-19,
        "reference": -2.7248404504501017e-19,
-       "rel_err": -4.19514684745886e-06,
+       "rel_err": -4.1951468486957685e-06,
        "tol": 1e-06,
-       "sigma_pred": 3.3540608897208115e-24,
+       "sigma_pred": 3.354060869627206e-24,
        "passed": true,
        "note": "Z=1, m/M=1"
       },
       {
        "name": "muonic hydrogen n=1 l=0",
-       "predicted": -1.9592511602561185e-18,
+       "predicted": -1.9592511602561208e-18,
        "reference": -4.051092984332858e-16,
        "rel_err": 0.9951636480134293,
        "tol": 1e-06,
-       "sigma_pred": 2.411671523773434e-23,
+       "sigma_pred": 2.411671509511322e-23,
        "passed": false,
        "note": "Z=1, m/M=0.113"
       },
       {
        "name": "muonic hydrogen n=2 l=0",
-       "predicted": -4.898127900640296e-19,
+       "predicted": -4.898127900640302e-19,
        "reference": -1.0127732457394483e-16,
        "rel_err": 0.9951636480117877,
        "tol": 1e-06,
-       "sigma_pred": 6.029178809433585e-24,
+       "sigma_pred": 6.029178773778305e-24,
        "passed": false,
        "note": "Z=1, m/M=0.113"
       },
       {
        "name": "Li2+ n=1 l=0",
-       "predicted": -1.9617399306778617e-17,
+       "predicted": -1.961739930677864e-17,
        "reference": -1.9617317020105908e-17,
-       "rel_err": -4.1945936146622844e-06,
+       "rel_err": -4.194593615761845e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.4147349883622866e-22,
+       "sigma_pred": 2.4147349741867995e-22,
        "passed": true,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Li2+ n=2 l=0",
-       "predicted": -4.904349826694654e-18,
+       "predicted": -4.90434982669466e-18,
        "reference": -4.904329257182983e-18,
-       "rel_err": -4.194153898023828e-06,
+       "rel_err": -4.1941538991233875e-06,
        "tol": 1e-06,
-       "sigma_pred": 6.036837470905717e-23,
+       "sigma_pred": 6.036837435466999e-23,
        "passed": true,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Li2+ n=2 l=1",
-       "predicted": -4.904349826694654e-18,
+       "predicted": -4.90434982669466e-18,
        "reference": -4.9043292525127024e-18,
-       "rel_err": -4.195106179178817e-06,
+       "rel_err": -4.195106180278376e-06,
        "tol": 1e-06,
-       "sigma_pred": 6.036837470905717e-23,
+       "sigma_pred": 6.036837435466999e-23,
        "passed": true,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Ne9+ n=1 l=0",
-       "predicted": -2.179821675900354e-16,
+       "predicted": -2.1798216759003565e-16,
        "reference": -2.1798125341846845e-16,
-       "rel_err": -4.193808195057717e-06,
+       "rel_err": -4.193808196188636e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.683175067255001e-21,
+       "sigma_pred": 2.683175050868361e-21,
        "passed": true,
        "note": "Z=10, m/M=2.74e-05"
       }
@@ -1361,11 +1361,11 @@
    "reason": "passed formal, data and simulation gates",
    "fitted": {
     "d": [
-     9.458398774549245e-06,
-     2.5728844708558717e-05
+     9.458400099831304e-06,
+     2.5728851365181914e-05
     ]
    },
-   "bic": 7.983743323075245,
+   "bic": 7.983743202004266,
    "gates": [
     {
      "gate": "formal",
@@ -1383,20 +1383,20 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 0.013 (p = 1); worst point He II 2p J=1/2 off by +0.00572%",
      "metrics": {
-      "chi2": 1.9266097197911616,
+      "chi2": 1.9266066666708739,
       "dof": 148,
-      "chi2_per_dof": 0.013017633241832173,
+      "chi2_per_dof": 0.01301761261264104,
       "p_value": 1.0,
-      "max_abs_rel_err": 5.717335294000406e-05,
-      "median_abs_rel_err": 2.437269748633833e-06,
+      "max_abs_rel_err": 5.717335161482866e-05,
+      "median_abs_rel_err": 2.4372692700473674e-06,
       "worst_point": "He II 2p J=1/2",
       "fitted": {
        "d": [
-        9.458398774549245e-06,
-        2.5728844708558717e-05
+        9.458400099831304e-06,
+        2.5728851365181914e-05
        ]
       },
-      "bic": 7.983743323075245,
+      "bic": 7.983743202004266,
       "note": "fitted d on 66 training points; scored on 148 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -1412,131 +1412,131 @@
      "checks": [
       {
        "name": "hydrogen n=1 l=0",
-       "predicted": -2.1787270260647845e-18,
+       "predicted": -2.17872702607056e-18,
        "reference": -2.1786858115698362e-18,
-       "rel_err": -1.891713560964205e-05,
+       "rel_err": -1.8917138260542282e-05,
        "tol": 1e-06,
-       "sigma_pred": 1.1211534094445596e-22,
+       "sigma_pred": 1.1211334805105088e-22,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=2 l=0",
-       "predicted": -5.446766046867559e-19,
+       "predicted": -5.446766046874777e-19,
        "reference": -5.44671452513936e-19,
-       "rel_err": -9.459230507015312e-06,
+       "rel_err": -9.459231832111832e-06,
        "tol": 1e-06,
-       "sigma_pred": 1.4013631777552068e-23,
+       "sigma_pred": 1.4013969678962166e-23,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=3 l=0",
-       "predicted": -2.420777277451193e-19,
+       "predicted": -2.4207772774533323e-19,
        "reference": -2.4207620098536905e-19,
-       "rel_err": -6.306938658335461e-06,
+       "rel_err": -6.306939542035171e-06,
        "tol": 1e-06,
-       "sigma_pred": 4.152381228041336e-24,
+       "sigma_pred": 4.152267675256767e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=2 l=1",
-       "predicted": -5.446766046867559e-19,
+       "predicted": -5.446766046874777e-19,
        "reference": -5.446714526713973e-19,
-       "rel_err": -9.458941410297751e-06,
+       "rel_err": -9.458942735394271e-06,
        "tol": 1e-06,
-       "sigma_pred": 1.4013631777552068e-23,
+       "sigma_pred": 1.4013969678962166e-23,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "hydrogen n=3 l=1",
-       "predicted": -2.420777277451193e-19,
+       "predicted": -2.4207772774533323e-19,
        "reference": -2.4207620143297727e-19,
-       "rel_err": -6.305089608162376e-06,
+       "rel_err": -6.305090491862084e-06,
        "tol": 1e-06,
-       "sigma_pred": 4.152381228041336e-24,
+       "sigma_pred": 4.152267675256767e-24,
        "passed": true,
        "note": "Z=1, m/M=0.000545"
       },
       {
        "name": "positronium n=1 l=0",
-       "predicted": -1.0899567989441805e-18,
+       "predicted": -1.0899567989470694e-18,
        "reference": -1.0899361805499983e-18,
-       "rel_err": -1.8917065558594156e-05,
+       "rel_err": -1.891706820911165e-05,
        "tol": 1e-06,
-       "sigma_pred": 5.608700851774531e-23,
+       "sigma_pred": 5.608720344436788e-23,
        "passed": true,
        "note": "Z=1, m/M=1"
       },
       {
        "name": "positronium n=2 l=0",
-       "predicted": -2.7248662241843793e-19,
+       "predicted": -2.7248662241879904e-19,
        "reference": -2.7248404504501017e-19,
-       "rel_err": -9.458804926865451e-06,
+       "rel_err": -9.4588062521242e-06,
        "tol": 1e-06,
-       "sigma_pred": 7.010745091300676e-24,
+       "sigma_pred": 7.010800962693989e-24,
        "passed": true,
        "note": "Z=1, m/M=1"
       },
       {
        "name": "muonic hydrogen n=1 l=0",
-       "predicted": -4.0511696191244246e-16,
+       "predicted": -4.0511696191351625e-16,
        "reference": -4.051092984332858e-16,
-       "rel_err": -1.891706555805229e-05,
+       "rel_err": -1.8917068208664376e-05,
        "tol": 1e-06,
-       "sigma_pred": 2.0846709856349186e-20,
+       "sigma_pred": 2.084658537251901e-20,
        "passed": true,
        "note": "Z=1, m/M=0.113"
       },
       {
        "name": "muonic hydrogen n=2 l=0",
-       "predicted": -1.0127828253640146e-16,
+       "predicted": -1.0127828253653567e-16,
        "reference": -1.0127732457394483e-16,
-       "rel_err": -9.458804926551898e-06,
+       "rel_err": -9.458806251675384e-06,
        "tol": 1e-06,
-       "sigma_pred": 2.6057213798615785e-21,
+       "sigma_pred": 2.605786201187658e-21,
        "passed": true,
        "note": "Z=1, m/M=0.113"
       },
       {
        "name": "Li2+ n=1 l=0",
-       "predicted": -1.9617688117983796e-17,
+       "predicted": -1.9617688118035796e-17,
        "reference": -1.9617317020105908e-17,
-       "rel_err": -1.8916851754390773e-05,
+       "rel_err": -1.8916854405115563e-05,
        "tol": 1e-06,
-       "sigma_pred": 1.0094969993549818e-21,
+       "sigma_pred": 1.0094907116019238e-21,
        "passed": true,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Li2+ n=2 l=0",
-       "predicted": -4.9043756414069475e-18,
+       "predicted": -4.9043756414134464e-18,
        "reference": -4.904329257182983e-18,
-       "rel_err": -9.457811972244356e-06,
+       "rel_err": -9.457813297371128e-06,
        "tol": 1e-06,
-       "sigma_pred": 1.2618293377001312e-22,
+       "sigma_pred": 1.2618454866891914e-22,
        "passed": true,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Li2+ n=2 l=1",
-       "predicted": -4.9043756414069475e-18,
+       "predicted": -4.9043756414134464e-18,
        "reference": -4.9043292525127024e-18,
-       "rel_err": -9.458764258411805e-06,
+       "rel_err": -9.458765583538581e-06,
        "tol": 1e-06,
-       "sigma_pred": 1.2618293377001312e-22,
+       "sigma_pred": 1.2618454866891914e-22,
        "passed": true,
        "note": "Z=3, m/M=7.82e-05"
       },
       {
        "name": "Ne9+ n=1 l=0",
-       "predicted": -2.1798537676631532e-16,
+       "predicted": -2.179853767668931e-16,
        "reference": -2.1798125341846845e-16,
-       "rel_err": -1.8916066323151347e-05,
+       "rel_err": -1.8916068973798135e-05,
        "tol": 1e-06,
-       "sigma_pred": 1.121719214608108e-20,
+       "sigma_pred": 1.1217132813367265e-20,
        "passed": true,
        "note": "Z=10, m/M=2.74e-05"
       }

@@ -12,7 +12,7 @@
    "killed_by": null,
    "reason": "passed formal, data and simulation gates",
    "fitted": {},
-   "bic": 6.318209800125822,
+   "bic": 6.3182097960094525,
    "gates": [
     {
      "gate": "formal",
@@ -30,15 +30,15 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 0.301 (p = 1); worst point Hyperion (Saturn) off by +2.08%",
      "metrics": {
-      "chi2": 6.318209800125822,
+      "chi2": 6.3182097960094525,
       "dof": 21,
-      "chi2_per_dof": 0.30086713333932485,
-      "p_value": 0.9991429905950833,
+      "chi2_per_dof": 0.30086713314330726,
+      "p_value": 0.9991429905993789,
       "max_abs_rel_err": 0.020768685857847195,
       "median_abs_rel_err": 0.0005302177379082836,
       "worst_point": "Hyperion (Saturn)",
       "fitted": {},
-      "bic": 6.318209800125822,
+      "bic": 6.3182097960094525,
       "note": "no free constants; scored on all 21 points"
      },
      "checks": []
@@ -54,9 +54,9 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 31541951.83811856,
-       "reference": 31541951.83793853,
-       "rel_err": 5.70770335262598e-12,
+       "predicted": 31541951.838118646,
+       "reference": 31541951.83793855,
+       "rel_err": 5.709711152758296e-12,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -64,9 +64,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 49359477.956472114,
-       "reference": 49359477.95178978,
-       "rel_err": 9.486186790450427e-11,
+       "predicted": 49359477.95647213,
+       "reference": 49359477.951789945,
+       "rel_err": 9.485884899875128e-11,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -74,9 +74,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 77112275.54821306,
-       "reference": 77112275.54642743,
-       "rel_err": 2.315631247460807e-11,
+       "predicted": 77112275.5482132,
+       "reference": 77112275.5464274,
+       "rel_err": 2.3158438112477936e-11,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -84,9 +84,9 @@
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 276606895.66479963,
-       "reference": 276606895.6604649,
-       "rel_err": 1.5671148692587867e-11,
+       "predicted": 276606895.6648,
+       "reference": 276606895.660466,
+       "rel_err": 1.5668347387218213e-11,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -94,9 +94,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
-       "predicted": 5286085.100555783,
-       "reference": 5286085.099739772,
-       "rel_err": 1.5436960522630147e-10,
+       "predicted": 5286085.100555782,
+       "reference": 5286085.099739789,
+       "rel_err": 1.5436625773404843e-10,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -116,7 +116,7 @@
    "killed_by": "simulation",
    "reason": "fails 4/5 simulation checks; worst: binary M=1 Msun, m/M=1, e=0.56 (predicted 1.091e+08 vs 7.711e+07, +41.4%)",
    "fitted": {},
-   "bic": 6.35429044903557,
+   "bic": 6.354290444919036,
    "gates": [
     {
      "gate": "formal",
@@ -134,15 +134,15 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 0.303 (p = 1); worst point Hyperion (Saturn) off by +2.08%",
      "metrics": {
-      "chi2": 6.35429044903557,
+      "chi2": 6.354290444919036,
       "dof": 21,
-      "chi2_per_dof": 0.3025852594778843,
-      "p_value": 0.9991046509165618,
+      "chi2_per_dof": 0.30258525928185886,
+      "p_value": 0.9991046509210153,
       "max_abs_rel_err": 0.020768690889805562,
       "median_abs_rel_err": 0.0005311865607134205,
       "worst_point": "Hyperion (Saturn)",
       "fitted": {},
-      "bic": 6.35429044903557,
+      "bic": 6.354290444919036,
       "note": "no free constants; scored on all 21 points"
      },
      "checks": []
@@ -158,9 +158,9 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 31557718.873263773,
-       "reference": 31541951.83793853,
-       "rel_err": 0.0004998750681712583,
+       "predicted": 31557718.873263862,
+       "reference": 31541951.83793855,
+       "rel_err": 0.0004998750681733839,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -168,9 +168,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 56278463.76169212,
-       "reference": 49359477.95178978,
-       "rel_err": 0.14017542520729712,
+       "predicted": 56278463.761692144,
+       "reference": 49359477.951789945,
+       "rel_err": 0.14017542520729379,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -178,9 +178,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 109053225.90573409,
-       "reference": 77112275.54642743,
-       "rel_err": 0.4142135624058428,
+       "predicted": 109053225.9057343,
+       "reference": 77112275.5464274,
+       "rel_err": 0.41421356240584606,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -188,9 +188,9 @@
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 317797128.12216985,
-       "reference": 276606895.6604649,
-       "rel_err": 0.14891252932561017,
+       "predicted": 317797128.1221703,
+       "reference": 276606895.660466,
+       "rel_err": 0.1489125293256072,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -199,8 +199,8 @@
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
        "predicted": 5312449.778324592,
-       "reference": 5286085.099739772,
-       "rel_err": 0.004987562267228267,
+       "reference": 5286085.099739789,
+       "rel_err": 0.00498756226722508,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -220,7 +220,7 @@
    "killed_by": "simulation",
    "reason": "fails 5/5 simulation checks; worst: binary M=1 Msun, m/M=1, e=0.56 (predicted 1.542e+08 vs 7.711e+07, +100%)",
    "fitted": {},
-   "bic": 6.39569403150233,
+   "bic": 6.395694027384055,
    "gates": [
     {
      "gate": "formal",
@@ -238,15 +238,15 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 0.305 (p = 1); worst point Hyperion (Saturn) off by +2.08%",
      "metrics": {
-      "chi2": 6.39569403150233,
+      "chi2": 6.395694027384055,
       "dof": 21,
-      "chi2_per_dof": 0.3045568586429681,
-      "p_value": 0.9990589258526984,
+      "chi2_per_dof": 0.30455685844685976,
+      "p_value": 0.9990589258573402,
       "max_abs_rel_err": 0.020768695921763676,
       "median_abs_rel_err": 0.0005574762783359111,
       "worst_point": "Hyperion (Saturn)",
       "fitted": {},
-      "bic": 6.39569403150233,
+      "bic": 6.395694027384055,
       "note": "no free constants; scored on all 21 points"
      },
      "checks": []
@@ -262,9 +262,9 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 31573493.789956678,
-       "reference": 31541951.83793853,
-       "rel_err": 0.0010000000057133645,
+       "predicted": 31573493.789956767,
+       "reference": 31541951.83793855,
+       "rel_err": 0.0010000000057154897,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -272,9 +272,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 64167321.34341376,
-       "reference": 49359477.95178978,
-       "rel_err": 0.30000000012332073,
+       "predicted": 64167321.34341379,
+       "reference": 49359477.951789945,
+       "rel_err": 0.300000000123317,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -282,9 +282,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 154224551.09642616,
-       "reference": 77112275.54642743,
-       "rel_err": 1.000000000046313,
+       "predicted": 154224551.09642643,
+       "reference": 77112275.5464274,
+       "rel_err": 1.0000000000463172,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -292,9 +292,9 @@
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 365121102.2775354,
-       "reference": 276606895.6604649,
-       "rel_err": 0.32000000002068546,
+       "predicted": 365121102.2775359,
+       "reference": 276606895.660466,
+       "rel_err": 0.32000000002068196,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -302,9 +302,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
-       "predicted": 5338945.951561341,
-       "reference": 5286085.099739772,
-       "rel_err": 0.010000000155913319,
+       "predicted": 5338945.95156134,
+       "reference": 5286085.099739789,
+       "rel_err": 0.01000000015590994,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -324,7 +324,7 @@
    "killed_by": "data",
    "reason": "rejected by the data: chi2/dof = 3.37e+04 (p = 0); worst point Mercury (Sun) off by -84.1%",
    "fitted": {},
-   "bic": 707053.6867816075,
+   "bic": 707053.6866537479,
    "gates": [
     {
      "gate": "formal",
@@ -342,15 +342,15 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 3.37e+04 (p = 0); worst point Mercury (Sun) off by -84.1%",
      "metrics": {
-      "chi2": 707053.6867816075,
+      "chi2": 707053.6866537479,
       "dof": 21,
-      "chi2_per_dof": 33669.223180076544,
+      "chi2_per_dof": 33669.22317398799,
       "p_value": 0.0,
       "max_abs_rel_err": 0.8409379205170457,
       "median_abs_rel_err": 0.8407706123076032,
       "worst_point": "Mercury (Sun)",
       "fitted": {},
-      "bic": 707053.6867816075,
+      "bic": 707053.6866537479,
       "note": "no free constants; scored on all 21 points"
      },
      "checks": []
@@ -366,9 +366,9 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 5020057.549803063,
-       "reference": 31541951.83793853,
-       "rel_err": -0.8408450569071962,
+       "predicted": 5020057.549803077,
+       "reference": 31541951.83793855,
+       "rel_err": -0.8408450569071959,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -376,9 +376,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 7855804.905207982,
-       "reference": 49359477.95178978,
-       "rel_err": -0.8408450568930069,
+       "predicted": 7855804.905207984,
+       "reference": 49359477.951789945,
+       "rel_err": -0.8408450568930074,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -386,9 +386,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 12272799.8265624,
-       "reference": 77112275.54642743,
-       "rel_err": -0.8408450569044192,
+       "predicted": 12272799.826562425,
+       "reference": 77112275.5464274,
+       "rel_err": -0.8408450569044188,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -396,9 +396,9 @@
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 44023354.738357015,
-       "reference": 276606895.6604649,
-       "rel_err": -0.8408450569056105,
+       "predicted": 44023354.738357075,
+       "reference": 276606895.660466,
+       "rel_err": -0.840845056905611,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -406,9 +406,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
-       "predicted": 841306.5733578716,
-       "reference": 5286085.099739772,
-       "rel_err": -0.840845056883536,
+       "predicted": 841306.5733578714,
+       "reference": 5286085.099739789,
+       "rel_err": -0.8408450568835364,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -459,11 +459,11 @@
    "reason": "rejected by the data: chi2/dof = 6.53e+04 (p = 0); worst point Rhea (Saturn) off by -98.3%",
    "fitted": {
     "K": [
-     5.440417030838282e-10,
-     1.8144567384532536e-12
+     5.440417030674958e-10,
+     1.8144567283048948e-12
     ]
    },
-   "bic": 1815748.7488681918,
+   "bic": 1815748.7489074473,
    "gates": [
     {
      "gate": "formal",
@@ -481,20 +481,20 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 6.53e+04 (p = 0); worst point Rhea (Saturn) off by -98.3%",
      "metrics": {
-      "chi2": 783196.0790869977,
+      "chi2": 783195.6398124075,
       "dof": 12,
-      "chi2_per_dof": 65266.33992391647,
+      "chi2_per_dof": 65266.30331770063,
       "p_value": 0.0,
-      "max_abs_rel_err": 0.9831350268542499,
-      "median_abs_rel_err": 0.9831207126890253,
+      "max_abs_rel_err": 0.9831350268547562,
+      "median_abs_rel_err": 0.9831207126895322,
       "worst_point": "Rhea (Saturn)",
       "fitted": {
        "K": [
-        5.440417030838282e-10,
-        1.8144567384532536e-12
+        5.440417030674958e-10,
+        1.8144567283048948e-12
        ]
       },
-      "bic": 1815748.7488681918,
+      "bic": 1815748.7489074473,
       "note": "fitted K on 9 training points; scored on 12 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -510,51 +510,51 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 31478955.20277385,
-       "reference": 31541951.83793853,
-       "rel_err": -0.0019972332558350434,
+       "predicted": 31478955.201828927,
+       "reference": 31541951.83793855,
+       "rel_err": -0.0019972332857934277,
        "tol": 0.001,
-       "sigma_pred": 104986.80902883224,
+       "sigma_pred": 104986.80844486786,
        "passed": true,
        "note": "a = 1.0000 AU, simulated T = 365.069 d"
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 56138000.555425316,
-       "reference": 49359477.95178978,
-       "rel_err": 0.13732970616618412,
+       "predicted": 56138000.55374005,
+       "reference": 49359477.951789945,
+       "rel_err": 0.13732970613203757,
        "tol": 0.001,
-       "sigma_pred": 187228.24521271623,
+       "sigma_pred": 187228.2441658345,
        "passed": false,
        "note": "a = 1.4706 AU, simulated T = 571.290 d"
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 108781044.24439165,
-       "reference": 77112275.54642743,
-       "rel_err": 0.41068388234629677,
+       "predicted": 108781044.24112621,
+       "reference": 77112275.5464274,
+       "rel_err": 0.41068388230395075,
        "tol": 0.001,
-       "sigma_pred": 362800.31039364036,
+       "sigma_pred": 362800.3083632292,
        "passed": false,
        "note": "a = 2.2857 AU, simulated T = 892.503 d"
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 501227255.833222,
-       "reference": 276606895.6604649,
-       "rel_err": 0.8120562563576821,
+       "predicted": 501227255.81817555,
+       "reference": 276606895.660466,
+       "rel_err": 0.8120562563032783,
        "tol": 0.001,
-       "sigma_pred": 1671664.4451298197,
+       "sigma_pred": 1671664.4360189,
        "passed": false,
        "note": "a = 6.3291 AU, simulated T = 3201.469 d"
       },
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
-       "predicted": 5299190.64367311,
-       "reference": 5286085.099739772,
-       "rel_err": 0.0024792533010833907,
+       "predicted": 5299190.643514025,
+       "reference": 5286085.099739789,
+       "rel_err": 0.002479253270985199,
        "tol": 0.001,
-       "sigma_pred": 17673.557222689677,
+       "sigma_pred": 17673.557125273313,
        "passed": true,
        "note": "a = 0.3049 AU, simulated T = 61.182 d"
       }
@@ -572,7 +572,7 @@
    "killed_by": "simulation",
    "reason": "fails 4/5 simulation checks; worst: binary M=1 Msun, m/M=0.01, e=0.64 (predicted 7.848e+06 vs 5.286e+06, +48.5%)",
    "fitted": {},
-   "bic": 43.20918245744858,
+   "bic": 43.20918247765026,
    "gates": [
     {
      "gate": "formal",
@@ -590,15 +590,15 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 2.06 (p = 0.003); worst point Pluto (Sun) off by +4.77%",
      "metrics": {
-      "chi2": 43.20918245744858,
+      "chi2": 43.20918247765026,
       "dof": 21,
-      "chi2_per_dof": 2.057580117021361,
-      "p_value": 0.00295577209824976,
+      "chi2_per_dof": 2.0575801179833455,
+      "p_value": 0.0029557720806521522,
       "max_abs_rel_err": 0.04773782468155688,
       "median_abs_rel_err": 0.0009817483508781024,
       "worst_point": "Pluto (Sun)",
       "fitted": {},
-      "bic": 43.20918245744858,
+      "bic": 43.20918247765026,
       "note": "no free constants; scored on all 21 points"
      },
      "checks": []
@@ -614,9 +614,9 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 31541951.83811856,
-       "reference": 31541951.83793853,
-       "rel_err": 5.70770335262598e-12,
+       "predicted": 31541951.838118646,
+       "reference": 31541951.83793855,
+       "rel_err": 5.709711152758296e-12,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": true,
@@ -624,9 +624,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 54774875.1116326,
-       "reference": 49359477.95178978,
-       "rel_err": 0.1097134204930637,
+       "predicted": 54774875.111632615,
+       "reference": 49359477.951789945,
+       "rel_err": 0.10971342049306032,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -634,9 +634,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 102571086.67656904,
-       "reference": 77112275.54642743,
-       "rel_err": 0.330152507492967,
+       "predicted": 102571086.67656922,
+       "reference": 77112275.5464274,
+       "rel_err": 0.3301525074929698,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -644,9 +644,9 @@
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 286123584.0224991,
-       "reference": 276606895.6604649,
-       "rel_err": 0.03440510164907798,
+       "predicted": 286123584.0224996,
+       "reference": 276606895.660466,
+       "rel_err": 0.03440510164907569,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -654,9 +654,9 @@
       },
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
-       "predicted": 7848278.195318336,
-       "reference": 5286085.099739772,
-       "rel_err": 0.48470523028558454,
+       "predicted": 7848278.195318339,
+       "reference": 5286085.099739789,
+       "rel_err": 0.48470523028558055,
        "tol": 0.001,
        "sigma_pred": 0.0,
        "passed": false,
@@ -682,11 +682,11 @@
    "reason": "passed formal, data and simulation gates",
    "fitted": {
     "C": [
-     6.267860306884957,
-     0.020904209033213734
+     6.267860306982588,
+     0.02090420870744948
     ]
    },
-   "bic": 8.261139112247715,
+   "bic": 8.26113910822085,
    "gates": [
     {
      "gate": "formal",
@@ -704,20 +704,20 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 0.308 (p = 0.99); worst point Hyperion (Saturn) off by +1.83%",
      "metrics": {
-      "chi2": 3.698306886717467,
+      "chi2": 3.698306880891083,
       "dof": 12,
-      "chi2_per_dof": 0.30819224055978894,
-      "p_value": 0.9882858399581691,
-      "max_abs_rel_err": 0.01827898045418114,
-      "median_abs_rel_err": 0.0020532153183925326,
+      "chi2_per_dof": 0.3081922400742569,
+      "p_value": 0.9882858400407682,
+      "max_abs_rel_err": 0.01827898047004233,
+      "median_abs_rel_err": 0.002053215302848304,
       "worst_point": "Hyperion (Saturn)",
       "fitted": {
        "C": [
-        6.267860306884957,
-        0.020904209033213734
+        6.267860306982588,
+        0.02090420870744948
        ]
       },
-      "bic": 8.261139112247715,
+      "bic": 8.26113910822085,
       "note": "fitted C on 9 training points; scored on 12 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -733,51 +733,51 @@
      "checks": [
       {
        "name": "binary M=1 Msun, m/M=0.001, e=0.00",
-       "predicted": 31465019.454688776,
-       "reference": 31541951.83793853,
-       "rel_err": -0.002439049544081108,
+       "predicted": 31465019.455178972,
+       "reference": 31541951.83793855,
+       "rel_err": -0.002439049528540733,
        "tol": 0.001,
-       "sigma_pred": 104940.3323752707,
+       "sigma_pred": 104940.330744491,
        "passed": true,
        "note": "a = 1.0000 AU, simulated T = 365.069 d"
       },
       {
        "name": "binary M=1 Msun, m/M=0.3, e=0.36",
-       "predicted": 49239087.74398525,
-       "reference": 49359477.95178978,
-       "rel_err": -0.002439049455144521,
+       "predicted": 49239087.74475223,
+       "reference": 49359477.951789945,
+       "rel_err": -0.002439049439609224,
        "tol": 0.001,
-       "sigma_pred": 164219.38789267186,
+       "sigma_pred": 164219.3853034731,
        "passed": true,
        "note": "a = 1.4706 AU, simulated T = 571.290 d"
       },
       {
        "name": "binary M=1 Msun, m/M=1, e=0.56",
-       "predicted": 76924194.88725506,
-       "reference": 77112275.54642743,
-       "rel_err": -0.0024390495266753244,
+       "predicted": 76924194.88845341,
+       "reference": 77112275.5464274,
+       "rel_err": -0.002439049511134594,
        "tol": 0.001,
-       "sigma_pred": 256553.17299733448,
+       "sigma_pred": 256553.16899921076,
        "passed": true,
        "note": "a = 2.2857 AU, simulated T = 892.503 d"
       },
       {
        "name": "binary M=2.5 Msun, m/M=0.32, e=0.21",
-       "predicted": 275932237.7404638,
-       "reference": 276606895.6604649,
-       "rel_err": -0.002439049534141884,
+       "predicted": 275932237.7447621,
+       "reference": 276606895.660466,
+       "rel_err": -0.0024390495186064807,
        "tol": 0.001,
-       "sigma_pred": 920273.4098068345,
+       "sigma_pred": 920273.3954527015,
        "passed": true,
        "note": "a = 6.3291 AU, simulated T = 3201.469 d"
       },
       {
        "name": "binary M=1 Msun, m/M=0.01, e=0.64",
-       "predicted": 5273192.077071201,
-       "reference": 5286085.099739772,
-       "rel_err": -0.0024390493957817515,
+       "predicted": 5273192.077153336,
+       "reference": 5286085.099739789,
+       "rel_err": -0.0024390493802469134,
        "tol": 0.001,
-       "sigma_pred": 17586.848470064866,
+       "sigma_pred": 17586.848196422103,
        "passed": true,
        "note": "a = 0.3049 AU, simulated T = 61.182 d"
       }

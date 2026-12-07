@@ -103,17 +103,34 @@ class Model:
                              for p in cand.params})
         self.target = sp.Symbol(pack.target.name, positive=True)
         self.target_dim = parse_unit(pack.target.unit)
-        args = [self.syms[s.name] for s in known] + list(self.psyms.values())
-        self.fn = sp.lambdify(args, self.expr, modules="numpy")
+        self.args = [self.syms[s.name] for s in known] + list(self.psyms.values())
+        self.fn = sp.lambdify(self.args, self.expr, modules="numpy")
+        self._d: dict = {}  # exact derivatives, compiled on first use
 
-    def __call__(self, X: dict, p) -> np.ndarray:
+    def _eval(self, fn, X: dict, p) -> np.ndarray:
         n = len(next(iter(X.values())))
         vals = [np.asarray(X[s.name], float) for s in self.pack.inputs]
         vals += [np.asarray(X.get(s.name, s.value), float) for s in self.pack.constants]
         vals += [float(v) for v in p]
         with np.errstate(all="ignore"):
-            y = np.asarray(self.fn(*vals), dtype=float)
+            y = np.asarray(fn(*vals), dtype=float)
         return np.broadcast_to(y, (n,)).astype(float)
+
+    def __call__(self, X: dict, p) -> np.ndarray:
+        return self._eval(self.fn, X, p)
+
+    def d(self, X: dict, p, *wrt: str) -> np.ndarray:
+        """Exact partial derivative of the law with respect to the named fitted constants or declared
+        quantities, in order (two names give a mixed second derivative). SymPy differentiates the
+        expression, so no step size is involved: a finite difference whose step is tied to the size of
+        a constant loses most of its digits when that constant is close to zero."""
+        fn = self._d.get(wrt)
+        if fn is None:
+            expr = self.expr
+            for name in wrt:
+                expr = sp.diff(expr, self.psyms[name] if name in self.psyms else self.syms[name])
+            fn = self._d[wrt] = sp.lambdify(self.args, expr, modules="numpy")
+        return self._eval(fn, X, p)
 
 
 @dataclass
@@ -160,8 +177,12 @@ def residual_fns(model: Model, pack: Pack, D: dict, k: int):
     Without a model-error floor, residuals are (prediction - y) / sigma, sigma being the measurement
     error plus propagated input errors. With a floor (a fractional model error), residuals are taken
     in log space, ln(prediction / y) / sqrt((sigma/|y|)^2 + floor^2): the natural, unbiased form for
-    percentage errors (a law that predicts the wrong sign gets an infinite residual)."""
+    percentage errors (a law that predicts the wrong sign gets an infinite residual).
+
+    Every derivative is exact (Model.d). `resid.jac(theta, idx)` is the exact Jacobian of the residuals
+    with respect to the fitted constants and nuisance values."""
     nuis = list(pack.nuisance)
+    wrt = list(model.psyms)[:k] + nuis
 
     def X_of(theta, idx):
         X = {key: v[idx] for key, v in D["X"].items()}
@@ -169,38 +190,83 @@ def residual_fns(model: Model, pack: Pack, D: dict, k: int):
             X[nm] = np.full(int(idx.sum()), theta[k + j])
         return X
 
-    def scale(theta, idx, base=None):
-        """Residual denominator: absolute sigma (no floor) or relative sigma in log space (floor).
-        Propagated input errors are measured against the law's own prediction, so a law cannot
-        widen its error bars by predicting absurdly large values."""
+    def parts(theta, idx, base=None):
+        """Prediction, measurement variance and the propagated input errors (dlaw/dinput * sigma_input)."""
         X = X_of(theta, idx)
         base = model(X, theta[:k]) if base is None else base
         y = D["y"][idx]
         meas = D["sy"][idx] ** 2 / (y ** 2 if pack.floor else 1.0)
-        prop = np.zeros_like(meas)
-        for nm, sx in D["sx"].items():  # propagate input uncertainties
-            h = 1e-6 * np.abs(X[nm]) + 1e-300
-            Xp = dict(X)
-            Xp[nm] = X[nm] + h
-            with np.errstate(all="ignore"):
-                d = (model(Xp, theta[:k]) - base) / h * sx[idx]
-                prop = prop + (d / base) ** 2 if pack.floor else prop + d ** 2
-        if pack.floor:
-            return np.sqrt(meas + prop + pack.floor ** 2)
-        return np.sqrt(meas + prop)
+        with np.errstate(all="ignore"):
+            props = [(nm, model.d(X, theta[:k], nm) * sx[idx]) for nm, sx in D["sx"].items()]
+        return X, base, y, meas, props
+
+    def scale_of(base, meas, props):
+        """Residual denominator: absolute sigma (no floor) or relative sigma in log space (floor).
+        Propagated input errors are measured against the law's own prediction, so a law cannot
+        widen its error bars by predicting absurdly large values."""
+        with np.errstate(all="ignore"):
+            if pack.floor:
+                return np.sqrt(meas + sum((d / base) ** 2 for _, d in props) + pack.floor ** 2)
+            return np.sqrt(meas + sum(d ** 2 for _, d in props))
+
+    def deviation(base, y):
+        if not pack.floor:
+            return base - y
+        with np.errstate(all="ignore"):
+            ratio = base / y
+            return np.where(ratio > 0, np.log(np.where(ratio > 0, ratio, 1.0)), np.inf)
+
+    def scale(theta, idx, base=None):
+        _, base, _, meas, props = parts(theta, idx, base)
+        return scale_of(base, meas, props)
 
     def resid(theta, idx):
-        base = model(X_of(theta, idx), theta[:k])
-        y = D["y"][idx]
-        if pack.floor:
-            with np.errstate(all="ignore"):
-                ratio = base / y
-                dev = np.where(ratio > 0, np.log(np.where(ratio > 0, ratio, 1.0)), np.inf)
-        else:
-            dev = base - y
-        return dev / scale(theta, idx, base)
+        _, base, y, meas, props = parts(theta, idx)
+        return deviation(base, y) / scale_of(base, meas, props)
 
+    def jac(theta, idx):
+        X, base, y, meas, props = parts(theta, idx)
+        s, dev, p = scale_of(base, meas, props), deviation(base, y), theta[:k]
+        cols = []
+        with np.errstate(all="ignore"):
+            for nm in wrt:
+                db = model.d(X, p, nm)
+                dvar = np.zeros_like(base)  # derivative of the propagated variance
+                for xn, d in props:
+                    dd = model.d(X, p, xn, nm) * D["sx"][xn][idx]
+                    dvar = dvar + (2 * (d / base) * (dd / base - d * db / base ** 2) if pack.floor else 2 * d * dd)
+                cols.append((db / base if pack.floor else db) / s - dev * dvar / (2 * s ** 3))
+        return np.stack(cols, axis=1) if cols else np.empty((len(base), 0))
+
+    resid.jac = jac
     return X_of, scale, resid
+
+
+def _polish(fun, jac, best, iters: int = 50):
+    """Finish a fit with Gauss-Newton steps until the steps stop shrinking: the stationary point, to
+    rounding. An optimiser that stops when the cost stops improving (scipy's default tolerance is 1e-8,
+    and a cost cannot resolve changes below 1e-16) leaves the fitted constants good to only about
+    1e-8, so they, their covariance and everything computed from them depend on the processor's
+    last-digit rounding. The exact Jacobian makes the step itself accurate. Returns (u, Jacobian)."""
+    u, r, J = best.x, best.fun, best.jac
+    cost0, last = float(r @ r), math.inf
+    with np.errstate(all="ignore"):
+        for _ in range(iters):
+            try:
+                step = np.linalg.lstsq(J, -r, rcond=None)[0]
+                u2 = u + step
+                r2, J2 = fun(u2), jac(u2)
+            except Exception:
+                break
+            size = float(np.linalg.norm(step))
+            if not (np.all(np.isfinite(r2)) and np.all(np.isfinite(J2))) or float(r2 @ r2) > cost0 * (1 + 1e-9):
+                break
+            if size >= 0.5 * last:  # no longer converging: the previous point is already at the rounding floor
+                break
+            u, r, J, last = u2, r2, J2, size
+            if size <= 1e-16 * float(np.linalg.norm(u)):
+                break
+    return u, J
 
 
 def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
@@ -216,11 +282,11 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
         train = D["train"]
         best = None
         s0 = np.where(x0 != 0, np.abs(x0), 1.0)  # fit u = theta / s0, so every variable is of order 1
+        fun, jac = (lambda u: resid(u * s0, train)), (lambda u: resid.jac(u * s0, train) * s0)
         for start in (1, 10, 0.1, 100, 0.01, 1e3, 1e-3):
             try:
                 with np.errstate(all="ignore"):
-                    r = optimize.least_squares(lambda u: resid(u * s0, train), x0 / s0 * start,
-                                               method="trf", max_nfev=3000)
+                    r = optimize.least_squares(fun, x0 / s0 * start, jac=jac, method="trf", max_nfev=3000)
             except Exception:
                 continue
             if np.all(np.isfinite(r.fun)) and (best is None or r.cost < best.cost):
@@ -228,8 +294,9 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
         if best is None:
             return GateResult("data", False, "fit to training data failed (non-finite predictions)",
                               {"n_train": int(train.sum())}), x0, None
-        theta = best.x * s0
-        cov = np.diag(s0) @ np.linalg.pinv(best.jac.T @ best.jac) @ np.diag(s0)
+        best_u, best_jac = _polish(fun, jac, best)
+        theta = best_u * s0
+        cov = np.diag(s0) @ np.linalg.pinv(best_jac.T @ best_jac) @ np.diag(s0)
         ev = ~train
         note = (f"fitted {', '.join(names)} on {int(train.sum())} training points; scored on {int(ev.sum())} "
                 "held-out points, counting the fitted constants' own uncertainty")
@@ -245,12 +312,7 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
         # Held-out residuals share the error of the fitted constants, so they are correlated:
         # cov(r) = I + G C G^T with G = dr/dtheta. Scoring with that covariance makes chi2 follow
         # chi2(dof) for a true law (measured by `nullius verify`); ignoring it kills true laws too often.
-        G = np.empty((len(r), len(names)))
-        for j in range(len(names)):
-            h = 1e-6 * max(abs(theta[j]), math.sqrt(max(cov[j, j], 0.0))) or 1e-12
-            tp = np.array(theta, float)
-            tp[j] += h
-            G[:, j] = (resid(tp, ev) - r) / h
+        G = resid.jac(theta, ev)
         if np.all(np.isfinite(G)):
             chi2 = float(r @ np.linalg.solve(np.eye(len(r)) + G @ cov @ G.T, r))
     dof = int(ev.sum())
@@ -283,13 +345,7 @@ def sim_gate(model: Model, pack: Pack, cand: Candidate, theta, cov) -> GateResul
         y = model(X, p_hat)
         if k == 0 or C is None:
             return y, np.zeros_like(y)
-        cols = []
-        for j in range(k):
-            h = 1e-6 * abs(p_hat[j]) or 1e-12
-            pp = p_hat.copy()
-            pp[j] += h
-            cols.append((model(X, pp) - y) / h)
-        J = np.stack(cols, axis=1)
+        J = np.stack([model.d(X, p_hat, nm) for nm in list(cand.params)], axis=1)  # exact dlaw/dconstant
         return y, np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", J, C, J), 0.0))
 
     checks = pack.simulate(predict)

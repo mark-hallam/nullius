@@ -72,7 +72,7 @@ nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 87 tests
+python -m pytest -q -n auto tests               # 123 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)
@@ -134,6 +134,7 @@ Every test session starts with an empty Lean cache, so each run re-proves every 
 | metamorphic | unit covariance ⇔ Lean verdict; equivalent rewrites; row and candidate order |
 | power and calibration | mutation kill rate; Monte Carlo false-kill rate and power |
 | fuzz | random text and token soup never crash or hang; garbage never survives |
+| numerics | every derivative is exact (checked against 40-digit differentiation); fits are converged to rounding and do not depend on the starting guess, so results reproduce on Linux and macOS, x86-64 and Arm |
 | simulators | two-body convergence, Schrödinger vs closed form, Boltzmann limit, energy integral |
 | interfaces | command line, Claude CLI, file and API proposers, MCP in-process and over stdio |
 | golden and Lean | every number reproduces; every verdict's certificate re-checks on its own; kernel theorems; batches beyond Lean's 100-error limit fully decided; cache on/off identical; one Lean process per batch |

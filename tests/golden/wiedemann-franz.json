@@ -33,7 +33,7 @@
       "chi2": 95.45587172672433,
       "dof": 56,
       "chi2_per_dof": 1.70456913797722,
-      "p_value": 0.0007975173818242569,
+      "p_value": 0.0007975173818242511,
       "max_abs_rel_err": 0.5511139740150264,
       "median_abs_rel_err": 0.1033593915161505,
       "worst_point": "Sr",
@@ -65,8 +65,8 @@
       {
        "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
        "predicted": 2.4430045090736663e-08,
-       "reference": 2.4429723602113955e-08,
-       "rel_err": 1.3159732297591033e-05,
+       "reference": 2.4429723602113952e-08,
+       "rel_err": 1.3159732297726473e-05,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 1.0,
@@ -75,8 +75,8 @@
       {
        "name": "electron gas kT/E_F=0.002, tau~E^1.5",
        "predicted": 2.4430045090736663e-08,
-       "reference": 2.4430237983909015e-08,
-       "rel_err": -7.89567307855499e-06,
+       "reference": 2.443023798390902e-08,
+       "rel_err": -7.895673078690424e-06,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 1.0,
@@ -95,8 +95,8 @@
       {
        "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
        "predicted": 2.4430045090736663e-08,
-       "reference": 2.442803571743108e-08,
-       "rel_err": 8.225685146470597e-05,
+       "reference": 2.4428035717431073e-08,
+       "rel_err": 8.225685146497689e-05,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 1.0,
@@ -105,8 +105,8 @@
       {
        "name": "electron gas kT/E_F=0.005, tau~E^1.5",
        "predicted": 2.4430045090736663e-08,
-       "reference": 2.4431250714406983e-08,
-       "rel_err": -4.9347603379499366e-05,
+       "reference": 2.443125071440698e-08,
+       "rel_err": -4.934760337936394e-05,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 1.0,
@@ -179,7 +179,7 @@
       {
        "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
        "predicted": 1.1138764882631051e-08,
-       "reference": 2.4429723602113955e-08,
+       "reference": 2.4429723602113952e-08,
        "rel_err": -0.5440486734910422,
        "tol": 0.01,
        "sigma_pred": 0.0,
@@ -189,7 +189,7 @@
       {
        "name": "electron gas kT/E_F=0.002, tau~E^1.5",
        "predicted": 1.1138764882631051e-08,
-       "reference": 2.4430237983909015e-08,
+       "reference": 2.443023798390902e-08,
        "rel_err": -0.5440582736047188,
        "tol": 0.01,
        "sigma_pred": 0.0,
@@ -209,8 +209,8 @@
       {
        "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
        "predicted": 1.1138764882631053e-08,
-       "reference": 2.442803571743108e-08,
-       "rel_err": -0.5440171689824909,
+       "reference": 2.4428035717431073e-08,
+       "rel_err": -0.5440171689824908,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 0.0,
@@ -219,7 +219,7 @@
       {
        "name": "electron gas kT/E_F=0.005, tau~E^1.5",
        "predicted": 1.1138764882631053e-08,
-       "reference": 2.4431250714406983e-08,
+       "reference": 2.443125071440698e-08,
        "rel_err": -0.5440771734186093,
        "tol": 0.01,
        "sigma_pred": 0.0,
@@ -293,8 +293,8 @@
       {
        "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
        "predicted": 2.2277529765262102e-08,
-       "reference": 2.4429723602113955e-08,
-       "rel_err": -0.08809734698208453,
+       "reference": 2.4429723602113952e-08,
+       "rel_err": -0.0880973469820844,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 0.0,
@@ -303,8 +303,8 @@
       {
        "name": "electron gas kT/E_F=0.002, tau~E^1.5",
        "predicted": 2.2277529765262102e-08,
-       "reference": 2.4430237983909015e-08,
-       "rel_err": -0.08811654720943755,
+       "reference": 2.443023798390902e-08,
+       "rel_err": -0.08811654720943768,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 0.0,
@@ -323,8 +323,8 @@
       {
        "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
        "predicted": 2.2277529765262105e-08,
-       "reference": 2.442803571743108e-08,
-       "rel_err": -0.08803433796498181,
+       "reference": 2.4428035717431073e-08,
+       "rel_err": -0.08803433796498156,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 0.0,
@@ -333,8 +333,8 @@
       {
        "name": "electron gas kT/E_F=0.005, tau~E^1.5",
        "predicted": 2.2277529765262105e-08,
-       "reference": 2.4431250714406983e-08,
-       "rel_err": -0.08815434683721858,
+       "reference": 2.443125071440698e-08,
+       "rel_err": -0.08815434683721846,
        "tol": 0.01,
        "sigma_pred": 0.0,
        "passed": 0.0,
@@ -410,11 +410,11 @@
    "reason": "passed formal, data and simulation gates",
    "fitted": {
     "L": [
-     2.7025195316567223e-08,
-     1.021456384668045e-09
+     2.7025195317416916e-08,
+     1.0214563706118922e-09
     ]
    },
-   "bic": 81.2868180233841,
+   "bic": 81.28681802216158,
    "gates": [
     {
      "gate": "formal",
@@ -432,20 +432,20 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 1.27 (p = 0.16); worst point Ho off by -37.7%",
      "metrics": {
-      "chi2": 35.46143618690992,
+      "chi2": 35.461436055079986,
       "dof": 28,
-      "chi2_per_dof": 1.2664798638182115,
-      "p_value": 0.1568307631955679,
-      "max_abs_rel_err": 0.3774908941208409,
-      "median_abs_rel_err": 0.16332516895055318,
+      "chi2_per_dof": 1.2664798591099995,
+      "p_value": 0.1568307668079437,
+      "max_abs_rel_err": 0.3774908941012687,
+      "median_abs_rel_err": 0.16332516898712904,
       "worst_point": "Ho",
       "fitted": {
        "L": [
-        2.7025195316567223e-08,
-        1.021456384668045e-09
+        2.7025195317416916e-08,
+        1.0214563706118922e-09
        ]
       },
-      "bic": 81.2868180233841,
+      "bic": 81.28681802216158,
       "note": "fitted L on 28 training points; scored on 28 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -461,61 +461,61 @@
      "checks": [
       {
        "name": "electron gas kT/E_F=0.002, tau~E^0",
-       "predicted": 2.7025195316567217e-08,
+       "predicted": 2.7025195317416913e-08,
        "reference": 2.4429707539785742e-08,
-       "rel_err": 0.10624309654769769,
+       "rel_err": 0.10624309658247896,
        "tol": 0.01,
-       "sigma_pred": 1.0214563849154616e-09,
+       "sigma_pred": 1.021456370611892e-09,
        "passed": 1.0,
        "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
       },
       {
        "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
-       "predicted": 2.7025195316567217e-08,
-       "reference": 2.4429723602113955e-08,
-       "rel_err": 0.10624236920259998,
+       "predicted": 2.7025195317416913e-08,
+       "reference": 2.4429723602113952e-08,
+       "rel_err": 0.10624236923738138,
        "tol": 0.01,
-       "sigma_pred": 1.0214563849154616e-09,
+       "sigma_pred": 1.021456370611892e-09,
        "passed": 1.0,
        "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
       },
       {
        "name": "electron gas kT/E_F=0.002, tau~E^1.5",
-       "predicted": 2.7025195316567217e-08,
-       "reference": 2.4430237983909015e-08,
-       "rel_err": 0.10621907712758963,
+       "predicted": 2.7025195317416913e-08,
+       "reference": 2.443023798390902e-08,
+       "rel_err": 0.10621907716237,
        "tol": 0.01,
-       "sigma_pred": 1.0214563849154616e-09,
+       "sigma_pred": 1.021456370611892e-09,
        "passed": 1.0,
        "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
       },
       {
        "name": "electron gas kT/E_F=0.005, tau~E^0",
-       "predicted": 2.7025195316567223e-08,
+       "predicted": 2.702519531741692e-08,
        "reference": 2.4427935721618994e-08,
-       "rel_err": 0.10632333507614505,
+       "rel_err": 0.10632333511092885,
        "tol": 0.01,
-       "sigma_pred": 1.021456384782931e-09,
+       "sigma_pred": 1.021456370611892e-09,
        "passed": 1.0,
        "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
       },
       {
        "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
-       "predicted": 2.7025195316567223e-08,
-       "reference": 2.442803571743108e-08,
-       "rel_err": 0.10631880635752027,
+       "predicted": 2.702519531741692e-08,
+       "reference": 2.4428035717431073e-08,
+       "rel_err": 0.10631880639230422,
        "tol": 0.01,
-       "sigma_pred": 1.021456384782931e-09,
+       "sigma_pred": 1.021456370611892e-09,
        "passed": 1.0,
        "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
       },
       {
        "name": "electron gas kT/E_F=0.005, tau~E^1.5",
-       "predicted": 2.7025195316567223e-08,
-       "reference": 2.4431250714406983e-08,
-       "rel_err": 0.10617322184944894,
+       "predicted": 2.702519531741692e-08,
+       "reference": 2.443125071440698e-08,
+       "rel_err": 0.10617322188422817,
        "tol": 0.01,
-       "sigma_pred": 1.021456384782931e-09,
+       "sigma_pred": 1.021456370611892e-09,
        "passed": 1.0,
        "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
       }

@@ -13,11 +13,11 @@
    "reason": "passed formal, data and simulation gates",
    "fitted": {
     "T": [
-     2.7250131754239817,
-     1.0765007439839568e-05
+     2.725013175424514,
+     1.0765007671816373e-05
     ]
    },
-   "bic": 48.93862508050781,
+   "bic": 48.93862504060223,
    "gates": [
     {
      "gate": "formal",
@@ -35,20 +35,20 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 1.09 (p = 0.36); worst point 20.87 cm^-1 off by +2.01%",
      "metrics": {
-      "chi2": 22.791139936371522,
+      "chi2": 22.79114003786402,
       "dof": 21,
-      "chi2_per_dof": 1.0852923779224535,
-      "p_value": 0.35521473619536476,
-      "max_abs_rel_err": 0.0200727135242911,
-      "median_abs_rel_err": 0.00017353655554655552,
+      "chi2_per_dof": 1.0852923827554295,
+      "p_value": 0.3552147306869492,
+      "max_abs_rel_err": 0.020072713526488938,
+      "median_abs_rel_err": 0.00017353655667392342,
       "worst_point": "20.87 cm^-1",
       "fitted": {
        "T": [
-        2.7250131754239817,
-        1.0765007439839568e-05
+        2.725013175424514,
+        1.0765007671816373e-05
        ]
       },
-      "bic": 48.93862508050781,
+      "bic": 48.93862504060223,
       "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -74,8 +74,8 @@
       },
       {
        "name": "finite total energy, T = 2.725 K",
-       "predicted": 1.7528071315065137e-17,
-       "reference": 1.7528071315065137e-17,
+       "predicted": 1.7528071315065186e-17,
+       "reference": 1.7528071315065186e-17,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -94,8 +94,8 @@
       },
       {
        "name": "finite total energy, T = 300 K",
-       "predicted": 2.338828492059443e-11,
-       "reference": 2.338828492059443e-11,
+       "predicted": 2.3388284920594382e-11,
+       "reference": 2.3388284920594382e-11,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -114,8 +114,8 @@
       },
       {
        "name": "finite total energy, T = 5772 K",
-       "predicted": 1.665764410236195e-07,
-       "reference": 1.665764410236195e-07,
+       "predicted": 1.6657644102361928e-07,
+       "reference": 1.6657644102361928e-07,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -137,11 +137,11 @@
    "reason": "rejected by the data: chi2/dof = 1.66e+08 (p = 0); worst point 20.87 cm^-1 off by +5.81e+03%",
    "fitted": {
     "T": [
-     0.02852307929487803,
-     1.0717325043546635e-06
+     0.028523078916483376,
+     1.0717325043803743e-06
     ]
    },
-   "bic": 7040731721.351732,
+   "bic": 7040731721.417012,
    "gates": [
     {
      "gate": "formal",
@@ -159,20 +159,20 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 1.66e+08 (p = 0); worst point 20.87 cm^-1 off by +5.81e+03%",
      "metrics": {
-      "chi2": 3490491230.0648212,
+      "chi2": 3490491230.09677,
       "dof": 21,
-      "chi2_per_dof": 166213868.09832484,
+      "chi2_per_dof": 166213868.09984618,
       "p_value": 0.0,
-      "max_abs_rel_err": 58.135969373675685,
-      "median_abs_rel_err": 0.956369897422987,
+      "max_abs_rel_err": 58.1359685891624,
+      "median_abs_rel_err": 0.9563698980017955,
       "worst_point": "20.87 cm^-1",
       "fitted": {
        "T": [
-        0.02852307929487803,
-        1.0717325043546635e-06
+        0.028523078916483376,
+        1.0717325043803743e-06
        ]
       },
-      "bic": 7040731721.351732,
+      "bic": 7040731721.417012,
       "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -180,7 +180,7 @@
     {
      "gate": "simulation",
      "passed": false,
-     "summary": "fails 3/6 simulation checks; worst: finite total energy, T = 5772 K (predicted 0.03502 vs 0.004378, +700%)",
+     "summary": "fails 3/6 simulation checks; worst: finite total energy, T = 300 K (predicted 4.917e-06 vs 6.147e-07, +700%)",
      "metrics": {
       "n_checks": 6,
       "n_failed": 3
@@ -198,9 +198,9 @@
       },
       {
        "name": "finite total energy, T = 2.725 K",
-       "predicted": 3.685229958744109e-12,
-       "reference": 4.606806538845066e-13,
-       "rel_err": 6.999532708113248,
+       "predicted": 3.685229958744111e-12,
+       "reference": 4.606806538845071e-13,
+       "rel_err": 6.999532708113244,
        "tol": 1e-06,
        "sigma_pred": 0.0,
        "passed": false,
@@ -218,9 +218,9 @@
       },
       {
        "name": "finite total energy, T = 300 K",
-       "predicted": 4.9173241438684454e-06,
-       "reference": 6.147014236070583e-07,
-       "rel_err": 6.999532708113256,
+       "predicted": 4.917324143868445e-06,
+       "reference": 6.147014236070578e-07,
+       "rel_err": 6.999532708113263,
        "tol": 1e-06,
        "sigma_pred": 0.0,
        "passed": false,
@@ -238,8 +238,8 @@
       },
       {
        "name": "finite total energy, T = 5772 K",
-       "predicted": 0.03502224972998618,
-       "reference": 0.004378036943891239,
+       "predicted": 0.03502224972998617,
+       "reference": 0.004378036943891237,
        "rel_err": 6.99953270811326,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -261,11 +261,11 @@
    "reason": "rejected by the data: chi2/dof = 7.8e+05 (p = 0); worst point 2.72 cm^-1 off by -22.9%",
    "fitted": {
     "T": [
-     2.746458252332565,
-     1.1115519093733685e-05
+     2.7464582540043576,
+     1.1115519316461376e-05
     ]
    },
-   "bic": 43959933.30525994,
+   "bic": 43959933.349822685,
    "gates": [
     {
      "gate": "formal",
@@ -283,20 +283,20 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 7.8e+05 (p = 0); worst point 2.72 cm^-1 off by -22.9%",
      "metrics": {
-      "chi2": 16373001.646448256,
+      "chi2": 16373001.847296348,
       "dof": 21,
-      "chi2_per_dof": 779666.7450689645,
+      "chi2_per_dof": 779666.7546331594,
       "p_value": 0.0,
-      "max_abs_rel_err": 0.2292816793293647,
-      "median_abs_rel_err": 0.0607013036868516,
+      "max_abs_rel_err": 0.2292816786608754,
+      "median_abs_rel_err": 0.060701308598073635,
       "worst_point": "2.72 cm^-1",
       "fitted": {
        "T": [
-        2.746458252332565,
-        1.1115519093733685e-05
+        2.7464582540043576,
+        1.1115519316461376e-05
        ]
       },
-      "bic": 43959933.30525994,
+      "bic": 43959933.349822685,
       "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -322,8 +322,8 @@
       },
       {
        "name": "finite total energy, T = 2.725 K",
-       "predicted": 1.619485821713698e-17,
-       "reference": 1.619485821713698e-17,
+       "predicted": 1.6194858217137014e-17,
+       "reference": 1.6194858217137014e-17,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -342,8 +342,8 @@
       },
       {
        "name": "finite total energy, T = 300 K",
-       "predicted": 2.1609334616609102e-11,
-       "reference": 2.1609334616609102e-11,
+       "predicted": 2.1609334616609128e-11,
+       "reference": 2.1609334616609128e-11,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -362,8 +362,8 @@
       },
       {
        "name": "finite total energy, T = 5772 K",
-       "predicted": 1.5390637088372752e-07,
-       "reference": 1.5390637088372752e-07,
+       "predicted": 1.5390637088372755e-07,
+       "reference": 1.5390637088372755e-07,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -385,11 +385,11 @@
    "reason": "rejected by the data: chi2/dof = 2.31e+06 (p = 0); worst point 2.72 cm^-1 off by -37.5%",
    "fitted": {
     "T": [
-     2.7618547284594293,
-     1.1441226136302705e-05
+     2.761854735766783,
+     1.1441226264210721e-05
     ]
    },
-   "bic": 122744298.52328561,
+   "bic": 122744298.73548843,
    "gates": [
     {
      "gate": "formal",
@@ -407,20 +407,20 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 2.31e+06 (p = 0); worst point 2.72 cm^-1 off by -37.5%",
      "metrics": {
-      "chi2": 48578687.79622088,
+      "chi2": 48578688.24664495,
       "dof": 21,
-      "chi2_per_dof": 2313270.8474390893,
+      "chi2_per_dof": 2313270.8688878547,
       "p_value": 0.0,
-      "max_abs_rel_err": 0.3747298871226132,
-      "median_abs_rel_err": 0.10607285909983234,
+      "max_abs_rel_err": 0.3747298852358792,
+      "median_abs_rel_err": 0.10607288122451643,
       "worst_point": "2.72 cm^-1",
       "fitted": {
        "T": [
-        2.7618547284594293,
-        1.1441226136302705e-05
+        2.761854735766783,
+        1.1441226264210721e-05
        ]
       },
-      "bic": 122744298.52328561,
+      "bic": 122744298.73548843,
       "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -446,8 +446,8 @@
       },
       {
        "name": "finite total energy, T = 2.725 K",
-       "predicted": 1.5337062400681943e-17,
-       "reference": 1.5337062400681943e-17,
+       "predicted": 1.533706240068198e-17,
+       "reference": 1.533706240068198e-17,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -466,8 +466,8 @@
       },
       {
        "name": "finite total energy, T = 300 K",
-       "predicted": 2.0464749305520078e-11,
-       "reference": 2.0464749305520078e-11,
+       "predicted": 2.0464749305520146e-11,
+       "reference": 2.0464749305520146e-11,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -486,8 +486,8 @@
       },
       {
        "name": "finite total energy, T = 5772 K",
-       "predicted": 1.4575438589566758e-07,
-       "reference": 1.4575438589566758e-07,
+       "predicted": 1.4575438589566745e-07,
+       "reference": 1.4575438589566745e-07,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -564,15 +564,15 @@
    "reason": "passed formal, data and simulation gates",
    "fitted": {
     "A": [
-     1.0000321478396537,
-     5.7921621875526785e-05
+     1.0000321478399157,
+     5.792162325617803e-05
     ],
     "T": [
-     2.7249913969118706,
-     4.06879460780254e-05
+     2.724991396911648,
+     4.068794796965987e-05
     ]
    },
-   "bic": 52.92241724883165,
+   "bic": 52.92241725889463,
    "gates": [
     {
      "gate": "formal",
@@ -590,24 +590,24 @@
      "passed": true,
      "summary": "consistent with the data: chi2/dof = 1.1 (p = 0.34); worst point 20.87 cm^-1 off by +2%",
      "metrics": {
-      "chi2": 23.0424957850398,
+      "chi2": 23.04249698733947,
       "dof": 21,
-      "chi2_per_dof": 1.0972617040495143,
-      "p_value": 0.3417168020290396,
-      "max_abs_rel_err": 0.020015672097954535,
-      "median_abs_rel_err": 0.00015958159887513313,
+      "chi2_per_dof": 1.0972617613018794,
+      "p_value": 0.34171673816194365,
+      "max_abs_rel_err": 0.02001567209730319,
+      "median_abs_rel_err": 0.00015958159866564728,
       "worst_point": "20.87 cm^-1",
       "fitted": {
        "A": [
-        1.0000321478396537,
-        5.7921621875526785e-05
+        1.0000321478399157,
+        5.792162325617803e-05
        ],
        "T": [
-        2.7249913969118706,
-        4.06879460780254e-05
+        2.724991396911648,
+        4.068794796965987e-05
        ]
       },
-      "bic": 52.92241724883165,
+      "bic": 52.92241725889463,
       "note": "fitted A, T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
@@ -623,18 +623,18 @@
      "checks": [
       {
        "name": "classical limit (h nu/kT = 1e-4), T = 2.725 K",
-       "predicted": 2.69909484235632e-26,
+       "predicted": 2.6990948423570266e-26,
        "reference": 2.699143029980879e-26,
-       "rel_err": -1.7852934810673373e-05,
+       "rel_err": -1.785293454890164e-05,
        "tol": 0.001,
-       "sigma_pred": 1.5633092515413564e-30,
+       "sigma_pred": 1.5633092889002112e-30,
        "passed": true,
        "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
       },
       {
        "name": "finite total energy, T = 2.725 K",
-       "predicted": 1.7528634804691195e-17,
-       "reference": 1.7528634804691195e-17,
+       "predicted": 1.7528634804695805e-17,
+       "reference": 1.7528634804695805e-17,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -643,18 +643,18 @@
       },
       {
        "name": "classical limit (h nu/kT = 1e-4), T = 300 K",
-       "predicted": 3.601491462810269e-20,
+       "predicted": 3.601491462811212e-20,
        "reference": 3.6015557611504895e-20,
-       "rel_err": -1.785293481066844e-05,
+       "rel_err": -1.7852934548808323e-05,
        "tol": 0.001,
-       "sigma_pred": 2.0859752071331653e-24,
+       "sigma_pred": 2.085975257094292e-24,
        "passed": true,
        "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
       },
       {
        "name": "finite total energy, T = 300 K",
-       "predicted": 2.3389036803427842e-11,
-       "reference": 2.3389036803427842e-11,
+       "predicted": 2.3389036803433988e-11,
+       "reference": 2.3389036803433988e-11,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,
@@ -663,18 +663,18 @@
       },
       {
        "name": "classical limit (h nu/kT = 1e-4), T = 5772 K",
-       "predicted": 2.5650603808217957e-16,
+       "predicted": 2.565060380822467e-16,
        "reference": 2.56510617549513e-16,
-       "rel_err": -1.785293481092524e-05,
+       "rel_err": -1.7852934549135745e-05,
        "tol": 0.001,
-       "sigma_pred": 1.4856768130179972e-20,
+       "sigma_pred": 1.4856768487719742e-20,
        "passed": true,
        "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
       },
       {
        "name": "finite total energy, T = 5772 K",
-       "predicted": 1.665817960963377e-07,
-       "reference": 1.665817960963377e-07,
+       "predicted": 1.6658179609637954e-07,
+       "reference": 1.6658179609637954e-07,
        "rel_err": 0.0,
        "tol": 1e-06,
        "sigma_pred": 0.0,

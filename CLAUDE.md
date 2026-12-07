@@ -11,7 +11,7 @@ Owner: Mark Hallam. MIT licence; keep his copyright notice and attribution.
 - NIST hydrogen levels download on first use to `~/.cache/nullius/data`. Never commit or redistribute them.
 
 ## Commands
-- `python -m pytest -q -n auto tests`: 87 tests, about 30 s.
+- `python -m pytest -q -n auto tests`: 123 tests, about 20 s.
 - `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
 - `nullius verify --scale full`: about 12 minutes on 2 cores. Run it after any change to `engine.py`, `lean.py`,
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
@@ -34,7 +34,9 @@ Owner: Mark Hallam. MIT licence; keep his copyright notice and attribution.
 4. A statistical change must keep the data gate calibrated: at full scale, false kills stay consistent with alpha = 0.1%
    (binomial p ≥ 0.001) and null p-values stay uniform (KS p ≥ 0.001).
 5. Never weaken a test to make it pass. Find the cause.
-6. Commit as `Mark Hallam <131664497+mark-hallam@users.noreply.github.com>`. Ask before pushing.
+6. Every derivative is exact (`Model.d`, SymPy) and every fit is finished to rounding (`engine._polish`), so numbers
+   reproduce across processors to about 1e-11. Never add a finite-difference step; `tests/test_numerics.py` guards this.
+7. Commit as `Mark Hallam <131664497+mark-hallam@users.noreply.github.com>`. Ask before pushing.
 
 ## Open work
 - Make the repo public: `gh repo edit mark-hallam/nullius --visibility public --accept-visibility-change-consequences`.
