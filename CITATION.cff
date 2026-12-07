@@ -10,7 +10,7 @@ authors:
   - family-names: Hallam
     given-names: Mark
 type: software
-license: MIT
+license: Apache-2.0
 repository-code: "https://github.com/mark-hallam/nullius"
 version: 0.1.0
 date-released: 2026-12-07

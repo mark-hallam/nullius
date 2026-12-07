@@ -172,6 +172,6 @@ To our knowledge, Nullius is the first open tool that combines an AI proposer, a
 
 ## Licence and citation
 
-MIT © 2026 Mark Hallam. Keep the copyright notice in copies; if Nullius helps your work, please cite it (GitHub's "Cite this repository" button uses `CITATION.cff`).
+Apache License 2.0, © 2026 Mark Hallam. You may use, change and redistribute Nullius, including commercially; copies and derived works must keep the copyright notice and the attribution in [NOTICE](NOTICE). If Nullius helps your work, please cite it (GitHub's "Cite this repository" button uses `CITATION.cff`).
 
 Created by **Mark Hallam**, built with Claude.

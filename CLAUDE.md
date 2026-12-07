@@ -3,7 +3,7 @@
 Nullius is a referee for AI-proposed laws of nature. A law must pass three gates, and the first failure kills it:
 a Lean 4 proof of dimensional consistency, a χ² test against real measurements (constants fitted on a training
 split, scored on held-out data), and first-principles simulation in regimes the data never reached.
-Owner: Mark Hallam. MIT licence; keep his copyright notice and attribution.
+Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE file's attribution.
 
 ## Setup
 - `python3 -m pip install -e ".[all]"`

@@ -7,8 +7,8 @@ name = "nullius"
 version = "0.1.0"
 description = "Take nobody's word for it: AI-proposed laws of nature judged by the Lean kernel, real data and first-principles simulation."
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Mark Hallam" }]
 requires-python = ">=3.10"
 dependencies = ["numpy>=2.0", "scipy>=1.11", "sympy>=1.12"]
