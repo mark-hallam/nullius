@@ -33,6 +33,15 @@ eta = log(exp(1 / g(s)) - 1)
 with an error below `0.0007 * max(1, |eta|)` for every S. Finding `eta` from `S` is the first step of
 every single-parabolic-band analysis and is normally done by numerical root-finding.
 
+**Corollary.** The same function gives the transport coefficient and the electronic quality factor.
+In this model `sigma = sigma_E0 * F_0(eta)`, so
+
+```
+sigma_E0 = sigma * g(s)        B_E = (k_B/e)^2 * sigma * g(s)
+```
+
+to the same 0.06%, from one conductivity and one Seebeck measurement.
+
 ## Why it works: two exact statements
 
 **1. Metals.** `g = 3 s / pi^2`, with an error of order `eta * exp(-eta)`, `eta = pi^2/(3 s)`:
