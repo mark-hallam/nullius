@@ -36,7 +36,7 @@ The first failure kills the law, and the reason goes back to the proposer for th
 
 ## Findings: closed forms for thermoelectric and semiconductor transport
 
-Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation. With `s = |S| e/k_B`:
+Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation; the same authors' longer fit is within 0.33% above 10 µV/K. With `s = |S| e/k_B`:
 
 `L = (k_B/e)^2 [ C + (M - C) / (1 + (sinh(s)/0.635)^7) ]`, with `M = pi^2/3 - s^2` and `C = 2 + exp(2 - s)/4`
 
@@ -53,6 +53,8 @@ The **Hall factor**, which turns a Hall measurement into a true carrier density 
 The **Pisarenko relation**, the Seebeck coefficient against carrier density that every thermoelectrics paper plots: one formula within **0.04% for every doping**, where the better of the two textbook formulas is off by up to 13% and the one published single formula (Zhu et al., 2021) by 0.2 to 2%. [docs/findings/pisarenko.md](docs/findings/pisarenko.md).
 
 The **Lorenz number for other scattering mechanisms** (polar-optical-like and ionised-impurity), where the acoustic formula is wrong by up to 33% and 50%: closed forms within **0.014%** and **0.056%**, the exact series behind them, and a first-order result for any scattering exponent. [docs/findings/lorenz-other-scattering.md](docs/findings/lorenz-other-scattering.md).
+
+The **Bloch-Gruneisen resistivity** of a metal, fitted to resistivity data throughout condensed-matter physics and needing an integral at every step: a closed form within **0.0065% at every temperature** (the 2012 fit in use: about 3% at low temperature, with twelve fitted numbers). It applies Pässler's (2021) method for the Debye function to this function; the exact series at both ends were already known. [docs/findings/bloch-gruneisen.md](docs/findings/bloch-gruneisen.md).
 
 The **generalised Einstein relation** of device physics and the Fermi level from the carrier density, built only from the two exact series and one switch: within 0.04% and 0.002%. Not a new capability: Chang and Izabelle (1989) reach 0.05% and 0.03%. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
 
@@ -121,13 +123,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # fourteen packs; see `nullius packs`
+nullius packs                                   # fifteen packs; see `nullius packs`
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 178 tests
+python -m pytest -q -n auto tests               # 180 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)

@@ -41,8 +41,20 @@ with their tails resummed.
 terms. For `lam = 1`: `s = 2 pi^2 eta/(3 eta^2 + pi^2)` and
 `L (e/k_B)^2 = pi^2 (15 eta^4 + 6 pi^2 eta^2 + 7 pi^4) / (5 (3 eta^2 + pi^2)^2) = pi^2/3 - s^2/5 + ...`.
 For `lam = 2`: `L (e/k_B)^2 = pi^2/3 + s^2/15 + 16 s^4/(225 pi^2) - ...`. In general the leading
-correction is `(3 lam - 5)/(5 (lam + 1)) s^2`, which changes sign at `lam = 5/3`; that coefficient was
-inferred from `lam = 0, 1, 2` and confirmed numerically at `lam = 0.5` and `1.5`.
+correction is `(3 lam - 5)/(5 (lam + 1)) s^2`, which changes sign at `lam = 5/3`.
+
+## What exists already
+
+- The classical limits 3 and 4 and the rise of `L` with `S` for ionised impurities: Kim et al. 2015 and
+  Thesberg et al. (arXiv:1710.03711).
+- The general first-order classical coefficient and the general leading metallic coefficient above:
+  Das Sarma and Lin, arXiv:2610.41101 (30 October 2026), Eqs. 101 and 96, written there in the fugacity
+  and in `T/E_F`; they derive the sign change (at their `s = 8/3`, which is `lam = 5/3`). Here the two
+  are rewritten in the Seebeck coefficient.
+
+A literature search on 8 December 2026 did not find the second- and third-order classical coefficients,
+the metallic branches as polynomials in the Seebeck coefficient, or a Seebeck-based closed form for
+either mechanism. To our knowledge those are new.
 
 Only the two numbers in each switch were chosen to minimise the largest error.
 

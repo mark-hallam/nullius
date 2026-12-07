@@ -1,0 +1,46 @@
+{
+ "candidates": [
+  {
+   "id": "B1",
+   "name": "High-temperature law (linear in T)",
+   "expression": "A*T/(4*Theta)",
+   "params": {},
+   "rationale": "rho proportional to T, used at every temperature."
+  },
+  {
+   "id": "B2",
+   "name": "Low-temperature law (T^5)",
+   "expression": "124.4313306172*A*(T/Theta)**5",
+   "params": {},
+   "rationale": "Bloch's T^5 law, used at every temperature."
+  },
+  {
+   "id": "B3",
+   "name": "Temperature used without Theta",
+   "expression": "A*T/4",
+   "params": {},
+   "rationale": "A units error: a resistivity times a temperature."
+  },
+  {
+   "id": "B4",
+   "name": "High-temperature branch alone",
+   "expression": "A*(T/Theta)**5*((Theta/T)**4/4*(1 - 13*(Theta/T)**2/720)/(1 + 3*(Theta/T)**2/80))",
+   "params": {},
+   "rationale": "The exact series, as a Pade form in (Theta/T)^2."
+  },
+  {
+   "id": "B5",
+   "name": "Low-temperature branch alone",
+   "expression": "A*(T/Theta)**5*(124.4313306172 - exp(-(Theta/T))*((Theta/T)**5 + 5*(Theta/T)**4 + 20*(Theta/T)**3 + 60*(Theta/T)**2 + 120*(Theta/T) + 120))",
+   "params": {},
+   "rationale": "The exact constant and the whole first exponential correction."
+  },
+  {
+   "id": "B6",
+   "name": "Two exact branches joined by one switch (Nullius, 2026)",
+   "expression": "A*(T/Theta)**5*((1/(1 + sinh((Theta/T)/4.405)**(191/20)))*((Theta/T)**4/4*(1 - 13*(Theta/T)**2/720)/(1 + 3*(Theta/T)**2/80)) + (1 - (1/(1 + sinh((Theta/T)/4.405)**(191/20))))*(124.4313306172 - exp(-(Theta/T))*((Theta/T)**5 + 5*(Theta/T)**4 + 20*(Theta/T)**3 + 60*(Theta/T)**2 + 120*(Theta/T) + 120)))",
+   "params": {},
+   "rationale": "Every number in the branches is exact; the two in the switch (4.405 and 9.55) were chosen to minimise the largest error."
+  }
+ ]
+}
