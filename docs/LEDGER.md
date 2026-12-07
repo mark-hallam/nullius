@@ -1,4 +1,4 @@
-# Nullius Ledger: the crowd-sourced record (v0.2; step 1 of the build plan is built)
+# Nullius Ledger: the crowd-sourced record (v0.2)
 
 ![How the ledger works](ledger-design.png)
 
@@ -65,7 +65,7 @@ A law that survives only in a subset is still recorded as killed for the pack's 
 
 ## Build plan
 1. **Built:** record format, fingerprint, `nullius submit`, `nullius rejudge` and the CI workflow
-   (`nullius/ledger.py`, `ledger-template/`, `tests/test_ledger.py`). Not yet done: tagging the release the
-   workflow pins, and copying `ledger-template/` into the ledger repository.
+   (`nullius/ledger.py`, `ledger-template/`, `tests/test_ledger.py`). The workflow pins the `v0.2.0` release;
+   `ledger-template/` is the content of the ledger repository.
 2. Dedupe inside `nullius loop`, the scope-of-a-kill report, plus `nullius audit` with attestations.
 3. Leaderboard site and Zenodo snapshots.

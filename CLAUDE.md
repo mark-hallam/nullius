@@ -11,18 +11,21 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - NIST hydrogen levels download on first use to `~/.cache/nullius/data`. Never commit or redistribute them.
 
 ## Commands
-- `python -m pytest -q -n auto tests`: 123 tests, about 20 s.
+- `python -m pytest -q -n auto tests`: 148 tests, about 20 s.
 - `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
 - `nullius verify --scale full`: about 12 minutes on 2 cores. Run it after any change to `engine.py`, `lean.py`,
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
 - `nullius judge <pack> <file.json>`; `nullius loop <pack> --proposer claude-cli`; `nullius-mcp` for Claude Desktop.
+- `nullius submit <run> --ledger <clone> --contributor <name>`; `nullius rejudge --ledger <clone> --base origin/main`.
+- `python scripts/discover.py <pack> --out <dir> --budget <usd>`; add `--finalists 20` to cross-validate survivors.
 
 ## Layout
 - `nullius/engine.py`: the three gates, ledger and ranking.
 - `nullius/lean.py`: the Lean bridge, with two-sided certificates and kernel theorems.
 - `nullius/NulliusKernel.lean` (the checker) and `nullius/KernelTheorems.lean` (theorems about the checker).
 - `nullius/units.py`: the safe parser. Proposal text is never executed.
-- `nullius/packs/`: kepler, blackbody, hydrogen and wiedemann_franz, plus `data/` and `SOURCES.md`.
+- `nullius/packs/`: kepler, blackbody, hydrogen, wiedemann_franz, metals_lattice and metals_magnetic, plus `data/`
+  and `SOURCES.md`.
 - `nullius/ledger.py`: v0.2 shared ledger (fingerprint, records, `submit`, `rejudge`); `ledger-template/` is the
   content of the separate `mark-hallam/nullius-ledger` repo. `scripts/discover.py`: multi-session discovery campaign.
 - `nullius/verify.py` (the verification campaign), `mutate.py`, `calibrate.py`, `proposer.py`, `mcp_server.py`.
@@ -41,7 +44,11 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 7. Commit as `Mark Hallam <131664497+mark-hallam@users.noreply.github.com>`. Ask before pushing.
 
 ## Open work
-- Make the repo public: `gh repo edit mark-hallam/nullius --visibility public --accept-visibility-change-consequences`.
-- v0.2 crowd-sourced ledger, in a separate repo `mark-hallam/nullius-ledger`. The design is in `docs/LEDGER.md`.
+- The repo is public (Apache 2.0). The `public-guard` pre-push hook scans every push; never bypass it.
+- v0.2 ledger, step 1 built (`nullius/ledger.py`). Next: copy `ledger-template/` into `mark-hallam/nullius-ledger`,
+  dedupe inside `nullius loop`, the scope-of-a-kill report, `nullius audit`. The design is in `docs/LEDGER.md`.
+- Referee fault to fix: a law written with `cosh(x) - 1` loses its digits at small x and is killed by simulation
+  (`tests/test_ledger.py::test_one_law_two_verdicts_is_flagged` pins the current behaviour).
+- Discovery campaigns on `metals-lattice` and `metals-magnetic` (`scripts/discover.py`); results in the README.
 - v0.3 materials-design pack: Claude proposes crystals, Lean checks charge balance, data comes from open materials
   databases, and simulation uses machine-learned interatomic potentials.

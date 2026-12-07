@@ -34,6 +34,19 @@ The first failure kills the law, and the reason goes back to the proposer for th
 
 **A result we did not expect:** Sommerfeld's quantum Wiedemann–Franz law is *rejected* by the metals data at the 20% tolerance fixed in advance (p = 0.0008). Rare-earth metals carry up to twice the heat free electrons explain. The surviving empirical Lorenz number, 2.70 ± 0.10 × 10⁻⁸ W Ω K⁻², sits 11% above theory: heat carried by lattice vibrations and magnetic excitations. The textbook law is right about electrons; it is not a 20%-accurate law for every metal.
 
+## Open questions: where the answer is not in a textbook
+
+Two packs ask something with no accepted closed-form answer: what carries the heat in a metal that electrons do not?
+
+| Pack | Inputs beyond electrical conductivity and temperature | Simulation gate |
+|---|---|---|
+| `metals-lattice` | atomic mass, volume per atom, sound velocity, melting point, thermal expansion (49 metals) | with the atoms made 10⁸ times heavier the law must reduce to free-electron transport; with the electrons switched off, making every atom 4 times heavier must halve the heat conduction (an exact symmetry of classical lattice dynamics, measured here by molecular dynamics); the lattice term must be positive |
+| `metals-magnetic` | the same, plus the de Gennes factor and effective moment of the 4f shell from Hund's rules | the same checks, for metals without a 4f moment |
+
+`scripts/discover.py` runs a campaign on a pack: several proposer sessions (Claude through the `claude` CLI, Grok and others through `cursor-agent`), each with its own research angle, with a spending cap. The proposer sees only the training rows, and learns from the held-out rows only whether the data gate passed. The best survivors are then re-judged on 200 random train/held-out splits and count as robust only if they survive 195.
+
+**First campaign (`metals-lattice`, 262 laws, 220 distinct).** The best law combines a Debye-temperature correction of the electronic term with a lattice term scaling as M^(3/2) v⁴ / (√(k_B T_m) V^(2/3) T (1 + γ²)), where γ = α M v² / k_B is a Grüneisen factor built from the thermal expansion. It brings 43 of 49 metals within 20% (Sommerfeld's law alone: 35) and survives 153 of 200 random splits, short of the 195 a robust law needs. The same six metals break each of the ten best laws: Sm, Ho, Er and Yb conduct 26–28% more heat than any lattice law predicts, and V and Hf less. Lattice properties alone do not account for the rare earths; `metals-magnetic` tests whether 4f magnetism does.
+
 ## Who checks the referee? `nullius verify`
 
 One command re-proves and re-measures the referee itself from scratch and writes a report: [docs/VERIFICATION.md](docs/VERIFICATION.md) is the latest full run. The first two rows are proofs checked by the Lean kernel; the rest are measurements, with exact 95% confidence intervals in the report.
@@ -66,13 +79,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # kepler, blackbody, hydrogen, wiedemann-franz
+nullius packs                                   # kepler, blackbody, hydrogen, wiedemann-franz, metals-lattice, metals-magnetic
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 123 tests
+python -m pytest -q -n auto tests               # 148 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)
@@ -92,6 +105,19 @@ claude mcp add nullius -- nullius-mcp               # Claude Code (this repo als
 { "mcpServers": { "nullius": { "command": "nullius-mcp" } } }
 ```
 (add to `claude_desktop_config.json` for Claude Desktop). Then ask: *"Use Nullius. Read the hydrogen brief, propose laws, judge them, and iterate on the kill reasons."*
+
+### The shared ledger
+
+Every law judged can go into a public, append-only record, so nobody re-tries a dead law and survivors gather independent replications. Design: [docs/LEDGER.md](docs/LEDGER.md).
+
+```bash
+nullius submit runs/kepler/<timestamp> --ledger ../nullius-ledger --contributor <you>   # records -> a branch of your clone
+nullius rejudge --ledger ../nullius-ledger --base origin/main                            # what CI runs on a pull request
+```
+
+- **One law, one fingerprint.** A law is identified by its values at fixed points, computed to 60 digits, so `a**3/(G*M)` and `a*a*a/(M*G)`, or `tanh(log(x)/2)` and `(x-1)/(x+1)`, are the same law. Of the first 80 orbital laws Claude proposed, 67 were Newton's law rewritten: 10 distinct fingerprints.
+- **Nobody's word is taken.** `rejudge` judges every submitted record again from scratch with the pinned referee and accepts it only if it reproduces. A change that edits or removes a record, or adds anything but records, is refused.
+- **One law, two verdicts, is the referee's fault.** If two ways of writing a law get different verdicts, both records reproduce and the conflict is flagged. First case found: Planck's law written with `cosh(x) - 1` loses its digits at small x.
 
 ### A real session: two rounds on one-electron atoms
 
@@ -137,6 +163,8 @@ Every test session starts with an empty Lean cache, so each run re-proves every 
 | numerics | every derivative is exact (checked against 40-digit differentiation); fits are converged to rounding and do not depend on the starting guess, so results reproduce on Linux and macOS, x86-64 and Arm |
 | simulators | two-body convergence, Schrödinger vs closed form, Boltzmann limit, energy integral |
 | interfaces | command line, Claude CLI, file and API proposers, MCP in-process and over stdio |
+| numerics | exact derivatives against 50-digit arithmetic; fits converged to rounding; identical numbers on Linux x86-64 and Apple silicon |
+| ledger | fingerprints of rewritten, renamed and different laws; submit and re-judge; tampered records refused; append-only, data-only |
 | golden and Lean | every number reproduces; every verdict's certificate re-checks on its own; kernel theorems; batches beyond Lean's 100-error limit fully decided; cache on/off identical; one Lean process per batch |
 
 **50 consecutive full runs (v0.1.0): 50 of 50 passed, 4,250 of 4,250 tests** (about 25 seconds per run on 2 CPU cores). Across them: about 15,000 random laws checked by both Lean and Python with zero disagreements, about 35,000 fuzzed inputs, and 24,000 synthetic-data calibration trials. The published tree adds only packaging to the code those runs used (NIST data downloaded on first use) and passes the same 85 tests.
@@ -166,8 +194,8 @@ To our knowledge, Nullius is the first open tool that combines an AI proposer, a
 
 ## Roadmap
 
-1. **A shared, crowd-sourced ledger** of every law tried, kept as append-only files in a public GitHub repository: contributors donate their own Claude usage to propose; CI re-judges every submitted verdict before it is merged; laws are fingerprinted so no one re-tries a dead law; a public leaderboard credits contributors. Design: [docs/LEDGER.md](docs/LEDGER.md).
-2. **Materials design**: Claude proposes crystals; charge balance in Lean; stability from machine-learned interatomic potentials and the Materials Project convex hull.
+1. **The shared ledger** (v0.2). Built: fingerprints, records, `nullius submit`, `nullius rejudge` and the CI workflow that re-judges every pull request. Next: skipping known laws inside the proposer loop, the scope in which a killed law still holds, independent audits with attestations, and a public leaderboard. Design: [docs/LEDGER.md](docs/LEDGER.md).
+2. **Materials**: the two open-question metals packs above are the start. Next, materials design: Claude proposes crystals; charge balance in Lean; stability from machine-learned interatomic potentials and the Materials Project convex hull.
 3. **Deeper formal gate** with Physlib and Mathlib: limits, symmetries, conservation laws.
 
 ## Licence and citation
