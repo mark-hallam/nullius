@@ -1,0 +1,436 @@
+[
+ {
+  "key": "lorenz",
+  "title": "Lorenz number from the Seebeck coefficient",
+  "doc": "lorenz-seebeck.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Kim et al. 2015",
+    "text": "L = 1.5 + exp(-|S|/116), L in 1e-8 W Ohm K^-2, S in uV/K",
+    "expression": "A + B*exp(-S/S0)",
+    "worst_percent": 3.6505753690874387,
+    "at": 221.60665486370945,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "lorenz-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": {
+     "verdict": "proved NOT homogeneous",
+     "theorem": "not_homogeneous_law",
+     "file": "lorenz-old1-as-printed.lean",
+     "why": "exp() of a dimensional quantity [kg m^2 s^-3 A^-1 K^-1]"
+    }
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026",
+    "text": null,
+    "expression": "(k_B/e)**2*((2 + exp(2 - (S*e/k_B))/4) + ((pi**2/3 - (S*e/k_B)**2) - (2 + exp(2 - (S*e/k_B))/4))/(1 + (sinh(S*e/k_B)/0.635)**7))",
+    "worst_percent": 0.04989745565282533,
+    "at": 55.694252343230005,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "lorenz-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "S from 20 to 600 \u00b5V/K"
+ },
+ {
+  "key": "weighted-mobility",
+  "title": "Weighted mobility",
+  "doc": "weighted-mobility.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Snyder et al. 2020",
+    "text": "logistic join of exp(s-2) and 3s/pi^2, s = S e/k_B",
+    "expression": "3*h**3*sigma/(8*pi*e*(2*m_e*k_B*T)**(3/2))*(exp((S*e/k_B) - 2)/(1 + exp(-5*((S*e/k_B) - 1))) + 3*(S*e/k_B)/pi**2/(1 + exp(5*((S*e/k_B) - 1))))",
+    "worst_percent": 3.185012873738713,
+    "at": 46.65601055346155,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "weighted-mobility-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026",
+    "text": null,
+    "expression": "3*h**3*sigma/(8*pi*e*(2*m_e*k_B*T)**(3/2))*((exp((S*e/k_B) - 2) - exp(2 - (S*e/k_B))/72) + ((3*(S*e/k_B)/pi**2) - (exp((S*e/k_B) - 2) - exp(2 - (S*e/k_B))/72))/(1 + (2*sinh((S*e/k_B)/2)/0.72)**(15/2)))",
+    "worst_percent": 0.057008835318872464,
+    "at": 90.31479808464255,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "weighted-mobility-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "S from 20 to 600 \u00b5V/K"
+ },
+ {
+  "key": "hall-factor",
+  "title": "Hall factor",
+  "doc": "hall-factor.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Lim et al. 2022",
+    "text": "r_H = 1.17 - 0.216/(1 + exp((|S| - 101)/67.1)), S in uV/K",
+    "expression": "1.17 - 0.216/(1 + exp(((S*e/k_B) - 101e-6/8.617333262e-05)/(67.1e-6/8.617333262e-05)))",
+    "worst_percent": 0.6518285544618085,
+    "at": 587.9226893088999,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "hall-factor-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": {
+     "verdict": "proved NOT homogeneous",
+     "theorem": "not_homogeneous_law",
+     "file": "hall-factor-old1-as-printed.lean",
+     "why": "adds [dimensionless] to [kg m^2 s^-3 A^-1 K^-1] (term 10000000*S/671)"
+    }
+   },
+   {
+    "role": "old",
+    "label": "r_H = 1",
+    "text": null,
+    "expression": "1 + 0*(S*e/k_B)",
+    "worst_percent": 15.07598047677976,
+    "at": 587.9226893088999,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "hall-factor-old2.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "old",
+    "label": "r_H = 3\u03c0/8",
+    "text": null,
+    "expression": "3*pi/8 + 0*(S*e/k_B)",
+    "worst_percent": 17.313645608169793,
+    "at": 20.416498718588034,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "hall-factor-old3.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026, short",
+    "text": null,
+    "expression": "(3*pi/8*(1 - (3*sqrt(2)/4 - 1)*exp(2 - (S*e/k_B)))) + ((1 + 3*(S*e/k_B)**2/(4*pi**2)) - (3*pi/8*(1 - (3*sqrt(2)/4 - 1)*exp(2 - (S*e/k_B)))))/(1 + (3*sinh((S*e/k_B)/2)/2)**(24/5))",
+    "worst_percent": 0.03132486462342765,
+    "at": 51.45694184126437,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "hall-factor-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026, precise",
+    "text": null,
+    "expression": "(3*pi/8*(1 + 0.139528*exp(2 - (S*e/k_B)))/(1 + 0.200188*exp(2 - (S*e/k_B)))) + ((1 + 3*(S*e/k_B)**2/(4*pi**2)) - (3*pi/8*(1 + 0.139528*exp(2 - (S*e/k_B)))/(1 + 0.200188*exp(2 - (S*e/k_B)))))/(1 + (2*sinh((S*e/k_B)/2)/0.7)**(29/5))",
+    "worst_percent": 0.005407235568366531,
+    "at": 66.32623965971268,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "hall-factor-new2.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "S from 20 to 600 \u00b5V/K"
+ },
+ {
+  "key": "seebeck-mass",
+  "title": "Seebeck effective mass",
+  "doc": "seebeck-mass.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Snyder et al. 2022",
+    "text": "fit with logistic switches in (s - 1/s)",
+    "expression": "h**2/(2*k_B*T)*(n_H/(4*pi))**(2/3)*(3/2)**(2/3)*3/pi**2*(3*(exp((S*e/k_B) - 2) - 0.17)**(2/3)/(1 + exp(-5*((S*e/k_B) - 1/(S*e/k_B)))) + (S*e/k_B)/(1 + exp(5*((S*e/k_B) - 1/(S*e/k_B)))))",
+    "worst_percent": 2.6974635670967917,
+    "at": 83.8956767447204,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "seebeck-mass-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026 (campaign)",
+    "text": null,
+    "expression": "h**2/(2*k_B*T)*(n_H/(4*pi))**(2/3)*((1 - tanh(4*(S*e/k_B - k_B/(2*S*e))))/2*(3/2)*(3*S*e/(pi**2*k_B))**(3/2)*(1 - 3*(S*e/k_B)**2/(8*pi**2) - 567*(S*e/k_B)**4/(384*pi**4))*(1 + (9/pi**2 + 3*k_B/(2*S*e) - 3*S*e/(2*pi**2*k_B))*exp(-pi**2*k_B/(3*S*e))) + (1 + tanh(4*(S*e/k_B - k_B/(2*S*e))))/2*(3*sqrt(pi)/4)*(exp(S*e/k_B - 2) - (sqrt(2) - 1)/2 + (11/72 - 1/sqrt(2) + 1/sqrt(3))*exp(2 - S*e/k_B)/(1 + 0.20794*exp(2 - S*e/k_B) + 0.005*exp(4 - 2*S*e/k_B))))**(2/3)",
+    "worst_percent": 0.03910452599300562,
+    "at": 50.173170847990576,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "seebeck-mass-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026, short",
+    "text": null,
+    "expression": "h**2/(2*k_B*T)*(n_H/(4*pi))**(2/3)*(((3*sqrt(pi)/4)**(2/3)*exp(2*((S*e/k_B) - 2)/3)*(1 + 0.810367*exp(2 - (S*e/k_B)))/(1 + 0.948438*exp(2 - (S*e/k_B)))) + (((3/2)**(2/3)*3/pi**2*(S*e/k_B)*(1 + 3*(S*e/k_B)**2/(8*pi**2))**(-2/3)) - ((3*sqrt(pi)/4)**(2/3)*exp(2*((S*e/k_B) - 2)/3)*(1 + 0.810367*exp(2 - (S*e/k_B)))/(1 + 0.948438*exp(2 - (S*e/k_B)))))/(1 + ((S*e/k_B)/1.45)**4.9))",
+    "worst_percent": 0.37579978133633896,
+    "at": 294.8275664155612,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "seebeck-mass-new2.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "S from 20 to 600 \u00b5V/K"
+ },
+ {
+  "key": "pisarenko",
+  "title": "Seebeck coefficient from carrier density (Pisarenko relation)",
+  "doc": "pisarenko.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Pisarenko's formula",
+    "text": null,
+    "expression": "k_B/e*(2 - log((n/N_c)))",
+    "worst_percent": 17435.30430429858,
+    "at": 955.6397536860051,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "pisarenko-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "old",
+    "label": "degenerate (Mott) formula",
+    "text": null,
+    "expression": "k_B/e*pi**2/(3*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))",
+    "worst_percent": 2896.4183604968493,
+    "at": 0.0010354150255474273,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "pisarenko-old2.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "old",
+    "label": "the better of those two, at each density",
+    "text": null,
+    "expression": null,
+    "worst_percent": 12.270824787074464,
+    "at": 1.6277535695491674,
+    "lean": null,
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026",
+    "text": null,
+    "expression": "k_B/e*((2 - log((n/N_c)) + (n/N_c)*(0.146447 + 0.036502*(n/N_c))/(1 + 0.336092*(n/N_c) + 0.013859*(n/N_c)**2)) + ((pi**2/(3*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))*(1 + pi**2/(12*((3*sqrt(pi)*(n/N_c)/4)**(2/3))**2))) - (2 - log((n/N_c)) + (n/N_c)*(0.146447 + 0.036502*(n/N_c))/(1 + 0.336092*(n/N_c) + 0.013859*(n/N_c)**2)))/(1 + (9.04*N_c/n)**7))",
+    "worst_percent": 0.0391671063495469,
+    "at": 5.54833685220841,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "pisarenko-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "n/N_c from 0.001 to 1000"
+ },
+ {
+  "key": "lorenz-lam1",
+  "title": "Lorenz number, polar-optical-like scattering",
+  "doc": "lorenz-other-scattering.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Kim et al. 2015 (acoustic formula)",
+    "text": "L = 1.5 + exp(-|S|/116), L in 1e-8 W Ohm K^-2, S in uV/K",
+    "expression": "A + B*exp(-S/S0)",
+    "worst_percent": 32.40980838636679,
+    "at": 598.5153052897032,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "lorenz-lam1-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": {
+     "verdict": "proved NOT homogeneous",
+     "theorem": "not_homogeneous_law",
+     "file": "lorenz-lam1-old1-as-printed.lean",
+     "why": "exp() of a dimensional quantity [kg m^2 s^-3 A^-1 K^-1]"
+    }
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026",
+    "text": null,
+    "expression": "(k_B/e)**2*((3 + 13/1728*exp(3 - (S*e/k_B))**2/(1 + 11/52*exp(3 - (S*e/k_B)))) + ((pi**2/3 - (S*e/k_B)**2/5) - (3 + 13/1728*exp(3 - (S*e/k_B))**2/(1 + 11/52*exp(3 - (S*e/k_B)))))/(1 + (sinh(S*e/k_B)/0.864)**(147/25)))",
+    "worst_percent": 0.013556124731584074,
+    "at": 40.14817095661398,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "lorenz-lam1-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "S from 20 to 600 \u00b5V/K"
+ },
+ {
+  "key": "lorenz-lam2",
+  "title": "Lorenz number, ionised-impurity scattering",
+  "doc": "lorenz-other-scattering.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "Kim et al. 2015 (acoustic formula)",
+    "text": "L = 1.5 + exp(-|S|/116), L in 1e-8 W Ohm K^-2, S in uV/K",
+    "expression": "A + B*exp(-S/S0)",
+    "worst_percent": 49.21989889674552,
+    "at": 596.7162244910944,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "lorenz-lam2-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": {
+     "verdict": "proved NOT homogeneous",
+     "theorem": "not_homogeneous_law",
+     "file": "lorenz-lam2-old1-as-printed.lean",
+     "why": "exp() of a dimensional quantity [kg m^2 s^-3 A^-1 K^-1]"
+    }
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026",
+    "text": null,
+    "expression": "(k_B/e)**2*((4 - exp(4 - (S*e/k_B))/8 + 347/15552*exp(4 - (S*e/k_B))**2/(1 + 701/2776*exp(4 - (S*e/k_B)))) + ((pi**2/3 + (S*e/k_B)**2/15 + 16*(S*e/k_B)**4/(225*pi**2)) - (4 - exp(4 - (S*e/k_B))/8 + 347/15552*exp(4 - (S*e/k_B))**2/(1 + 701/2776*exp(4 - (S*e/k_B)))))/(1 + (sinh(S*e/k_B)/3.16)**(23/5)))",
+    "worst_percent": 0.056204629339262624,
+    "at": 100.9246131471646,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "lorenz-lam2-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "S from 20 to 600 \u00b5V/K"
+ },
+ {
+  "key": "einstein",
+  "title": "Einstein relation: diffusion coefficient over mobility",
+  "doc": "einstein-relation.md",
+  "laws": [
+   {
+    "role": "old",
+    "label": "classical Einstein relation",
+    "text": null,
+    "expression": "k_B*T/e + 0*(n/N_c)*k_B*T/e",
+    "worst_percent": 98.74101749237775,
+    "at": 978.2128993768582,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "einstein-old1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "old",
+    "label": "degenerate limit",
+    "text": null,
+    "expression": "k_B*T/e*2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3",
+    "worst_percent": 99.1753868952197,
+    "at": 0.0010354150255474273,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "einstein-old2.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   },
+   {
+    "role": "old",
+    "label": "the better of those two, at each density",
+    "text": null,
+    "expression": null,
+    "worst_percent": 31.349757449053705,
+    "at": 1.3389617458070926,
+    "lean": null,
+    "lean_as_printed": null
+   },
+   {
+    "role": "new",
+    "label": "Nullius 2026",
+    "text": null,
+    "expression": "k_B*T/e*((2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3 + pi**2/(18*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))) + ((1 + sqrt(2)/4*(n/N_c) + (3/8 - 2*sqrt(3)/9)*(n/N_c)**2 + (3/8 + 5*sqrt(2)/16 - sqrt(6)/3)*(n/N_c)**3) - (2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3 + pi**2/(18*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))))/(1 + ((n/N_c)/7)**(11/2)))",
+    "worst_percent": 0.036694637055911805,
+    "at": 4.409152964544349,
+    "lean": {
+     "verdict": "proved homogeneous",
+     "theorem": "homogeneous_law",
+     "file": "einstein-new1.lean",
+     "why": ""
+    },
+    "lean_as_printed": null
+   }
+  ],
+  "range": "n/N_c from 0.001 to 1000"
+ }
+]
