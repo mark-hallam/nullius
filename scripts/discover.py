@@ -72,6 +72,32 @@ def claude(prompt: str, log: Path, model: str | None) -> str:
     return out["result"]
 
 
+def cursor(prompt: str, log: Path, model: str | None) -> str:
+    """One `cursor-agent -p` call (Grok and other models on the user's Cursor plan): read-only ask mode, run in
+    an empty folder so the agent has no files to look at. Cursor reports tokens, not a price."""
+    binary = os.environ.get("CURSOR_AGENT_BIN", str(Path.home() / ".local/bin/cursor-agent"))
+    env = {"HOME": str(Path.home()), "USER": os.environ.get("USER", ""), "TERM": "dumb",
+           "PATH": f"{Path(binary).parent}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"}
+    empty = log.parent / "empty"
+    empty.mkdir(exist_ok=True)
+    cmd = [binary, "-p", "--trust", "--mode", "ask", "--output-format", "json", "--model", model or "grok-4.7-xhigh",
+           SYSTEM + "\n\n" + prompt]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, env=env, cwd=str(empty))
+    try:
+        out = json.loads(proc.stdout)
+    except ValueError:
+        raise RuntimeError((proc.stdout + proc.stderr)[-300:]) from None
+    with open(log, "a") as fh:
+        fh.write(json.dumps({"time": time.strftime("%F %T"), "cost_usd": 0.0, "ms": out.get("duration_ms"),
+                             "tokens": out.get("usage"), "error": out.get("is_error")}) + "\n")
+    if out.get("is_error") or "result" not in out:
+        raise RuntimeError(str(out.get("result"))[:300])
+    return out["result"]
+
+
+BACKENDS = {"claude": claude, "cursor": cursor}
+
+
 def spent(outdir: Path) -> float:
     total = 0.0
     for f in outdir.glob("*/cost.jsonl"):
@@ -180,36 +206,41 @@ def build_prompt(pack, D, mine: list[dict], everyone: list[dict], angle: str, n:
 def read(outdir: Path) -> list[dict]:
     out = []
     for f in sorted(outdir.glob("*/verdicts.json")):
-        out += json.loads(f.read_text())["verdicts"]
+        try:
+            out += json.loads(f.read_text())["verdicts"]
+        except ValueError:      # another session is writing this file right now: its laws appear next round
+            continue
     return out
 
 
 def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budget: float, model,
-            n_sessions: int = 1):
-    sdir = outdir / angle
+            n_sessions: int = 1, backend: str = "claude"):
+    tag = angle if backend == "claude" else f"{angle}-{backend}"   # one ledger per (angle, proposer)
+    ask, angle_text = BACKENDS[backend], angle
+    sdir = outdir / tag
     sdir.mkdir(parents=True, exist_ok=True)
     ledger = sdir / "verdicts.json"
     mine = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
     start = 1 + max([int(v["id"].split(".")[1][1:]) for v in mine], default=0)   # ids are <angle>.R<round>.<n>
     for r in range(start, start + rounds):
         if spent(outdir) + 0.6 * n_sessions >= budget:      # leave room for the calls already in flight
-            print(f"[{angle}] budget reached", flush=True)
+            print(f"[{tag}] budget reached", flush=True)
             return
         try:
-            text = claude(build_prompt(pack, D, mine, read(outdir), angle, per_round), sdir / "cost.jsonl", model)
+            text = ask(build_prompt(pack, D, mine, read(outdir), angle_text, per_round), sdir / "cost.jsonl", model)
             items = parse_candidates(text)
         except Exception as exc:  # a failed call or an unreadable reply costs one round, not the session
-            print(f"[{angle}] round {r}: {exc}", flush=True)
+            print(f"[{tag}] round {r}: {exc}", flush=True)
             continue
         cands = []
         for j, c in enumerate(items, start=1):
-            cand = Candidate.from_dict(c, f"{angle}.R{r}.{j}")
-            cand.id = f"{angle}.R{r}.{j}"
+            cand = Candidate.from_dict(c, f"{tag}.R{r}.{j}")
+            cand.id = f"{tag}.R{r}.{j}"
             cands.append(cand)
         new = judge_many(pack, cands, D, sdir)
         mine += new
         write_ledger(pack, mine, sdir)
-        print(f"[{angle}] round {r}: {sum(v['survived'] for v in new)}/{len(new)} survive; "
+        print(f"[{tag}] round {r}: {sum(v['survived'] for v in new)}/{len(new)} survive; "
               f"spent ${spent(outdir):.2f}", flush=True)
 
 
@@ -252,6 +283,8 @@ def main(argv=None):
     ap.add_argument("--budget", type=float, default=20.0, help="stop when the campaign has spent this many USD")
     ap.add_argument("--angles", default=",".join(ANGLES))
     ap.add_argument("--model", default=None)
+    ap.add_argument("--backend", choices=sorted(BACKENDS), default="claude",
+                    help="claude: the claude CLI; cursor: cursor-agent (e.g. --model grok-4.7-xhigh)")
     ap.add_argument("--finalists", type=int, default=0, help="cross-validate the best N distinct survivors and exit")
     a = ap.parse_args(argv)
     pack = PACKS[a.pack]
@@ -262,7 +295,8 @@ def main(argv=None):
     D = pack.load()
     with ThreadPoolExecutor(len(a.angles.split(","))) as pool:
         angles = a.angles.split(",")
-        for f in [pool.submit(session, pack, D, a.out, angle, a.rounds, a.per_round, a.budget, a.model, len(angles))
+        for f in [pool.submit(session, pack, D, a.out, angle, a.rounds, a.per_round, a.budget, a.model, len(angles),
+                              a.backend)
                   for angle in angles]:
             f.result()
     hist = read(a.out)
