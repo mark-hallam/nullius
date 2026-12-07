@@ -19,9 +19,9 @@ C(s) = exp(s - 2) - exp(2 - s) / 72      classical branch
 
 gives the weighted mobility to **within 0.06% for every value of S**.
 
-The formula in general use (Snyder, Snyder, Wood, Witting, Hanus and Dunham, *Advanced Materials* 32,
-2001537, 2020) joins `exp(s - 2)` and `3 s / pi^2` with a logistic switch. It is within 3.2% of the
-exact relation for `|S| > 20 µV/K`, as its authors state, and departs from it below that. The same two
+The formula in general use (Snyder, Snyder, Wood, Gurunathan, Snyder and Niu, *Advanced Materials* 32,
+2001537, 2020) joins `exp(s - 2)` and `3 s / pi^2` with a logistic switch. Its authors state 3% for
+`|S| > 20 µV/K`; we measure 3.2% there, and it departs from the exact relation below that. The same two
 branches, each good to about 5% in its own range, are in Kang and Snyder (arXiv:1710.06896, 2017). With
 retuned switch numbers the authors report better: 1.5% for 5.33 and 1.09 (Zhang, Snyder, Pei and
 co-authors, *Science Advances* 2020), and Snyder 2020 mentions 5.34 and 1.14, which we measure at 1.25%.

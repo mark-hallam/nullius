@@ -43,7 +43,10 @@ formula found, so the fair comparison is 0.05% at every `S` against 0.33% above 
 - **The metallic branch**, in an equivalent form. For a transport weight linear in energy the Sommerfeld
   series of the Lorenz ratio stops after one term, `L/L0 = 1 - pi^2 T^2/(3 E_F^2)` up to exponentially
   small terms (Das Sarma and Lin, arXiv:2610.41101, 30 October 2026); with `S = pi^2 k_B T/(3 e E_F)`
-  that is `L = L0 - S^2`. The general identity behind it is Price's (*IBM J. Res. Dev.* 1, 147, 1957).
+  that is `L = L0 - S^2`. The general identity behind it is Price's (*IBM J. Res. Dev.* 1, 147, 1957),
+  and `L0 - S^2` is in print as an approximation (Chen and Podloucky, arXiv:1212.0803; Yao, Wilson,
+  Zebarjadi and Opeil, arXiv:1704.03029). What is stated here is how good it is for this model: exact up
+  to exponentially small terms.
 - **The first classical correction**, `u/4`, is the same preprint's Eq. 101 written in the Seebeck
   coefficient in place of the fugacity.
 

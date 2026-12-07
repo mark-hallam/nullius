@@ -46,7 +46,7 @@ correction is `(3 lam - 5)/(5 (lam + 1)) s^2`, which changes sign at `lam = 5/3`
 ## What exists already
 
 - The classical limits 3 and 4 and the rise of `L` with `S` for ionised impurities: Kim et al. 2015 and
-  Thesberg et al. (arXiv:1710.03711).
+  Wang, Askarpour, Maassen and Lundstrom (arXiv:1710.03711).
 - The general first-order classical coefficient and the general leading metallic coefficient above:
   Das Sarma and Lin, arXiv:2610.41101 (30 October 2026), Eqs. 101 and 96, written there in the fugacity
   and in `T/E_F`; they derive the sign change (at their `s = 8/3`, which is `lam = 5/3`). Here the two

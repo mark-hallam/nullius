@@ -35,7 +35,8 @@ and the switch works by cancelling the two errors, so a 1% change in `a` raises 
 ## What exists already
 
 - **The exact series at both ends.** The low-temperature form, the constant `n! zeta(n)` minus `exp(-k x)`
-  times polynomials, is Deutsch's series (*J. Phys. A* 20, L811, 1987) and is written out in a 2024
+  times polynomials, is Deutsch's series (*J. Phys. A* 20, L811, 1987; truncated to 20 terms its author
+  states under 0.1% for `T <= 10 Theta`, and under 1% with one term for `T <= Theta/4`) and is written out in a 2024
   paper from the Das Sarma group (*Phys. Rev. B* 110, 075151, Eq. 12). The high-temperature power series
   in `x^2` is in the same paper and in Paszkowski (1999); the exact polylogarithm sum is Cvijovic's (2011).
 - **The method.** Joining an exact high-temperature form to the exact low-temperature exponential series
@@ -48,8 +49,9 @@ and the switch works by cancelling the two errors, so a 1% change in `a` raises 
   Numerical libraries compute the integral itself (the "transport integrals" of GSL and of ACM
   Algorithm 757).
 
-So the fair statement is: against the best published closed form found, a formula about five hundred
-times closer at low temperature, with two tuned numbers in place of twelve and both limits exact.
+So the fair statement is: a short formula, two tuned numbers and both limits exact, about five hundred
+times closer at low temperature than the fitted closed form in use, and more than ten times closer than
+the published 20-term series.
 
 ## What is exact in it
 
