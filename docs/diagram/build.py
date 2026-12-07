@@ -1,4 +1,4 @@
-"""Render docs/how-nullius-works.png from template.html and a verification report.
+"""Render docs/how-nullius-works.png (from template.html and a verification report) and docs/ledger-design.png.
 
     python docs/diagram/build.py runs/verify/<stamp>/verification.json
 """
@@ -48,19 +48,34 @@ def fill(report: dict) -> str:
     return html
 
 
-def main(report_path: str, out: str = str(HERE.parent / "how-nullius-works.png")) -> None:
-    page_path = HERE / "rendered.html"
-    page_path.write_text(fill(json.loads(Path(report_path).read_text())))
+def shoot(page_path: Path, out: Path) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=2)
         page.goto(page_path.as_uri())
         page.wait_for_timeout(300)
-        page.screenshot(path=out, full_page=True)
+        height = page.evaluate("document.documentElement.scrollHeight")
+        assert height < 4000, f"{page_path.name} is {height}px tall: layout is broken"
+        page.screenshot(path=str(out), full_page=True)
         browser.close()
-    page_path.unlink()
     print(out)
 
 
+def main(report_path: str) -> None:
+    """Both diagrams: how a law is judged (with numbers from a verification report) and the ledger design."""
+    page_path = HERE / "rendered.html"
+    page_path.write_text(fill(json.loads(Path(report_path).read_text())))
+    try:
+        shoot(page_path, HERE.parent / "how-nullius-works.png")
+    finally:
+        page_path.unlink()
+    ledger = HERE / "ledger-rendered.html"
+    ledger.write_text((HERE / "ledger.html").read_text().replace("ARROW", ARROW))
+    try:
+        shoot(ledger, HERE.parent / "ledger-design.png")
+    finally:
+        ledger.unlink()
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main(sys.argv[1])

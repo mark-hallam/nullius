@@ -435,12 +435,12 @@ def _env() -> dict:
     try:
         commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True,
                                 text=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"], capture_output=True,
-                                    text=True).stdout.strip())
+        dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "nullius", "tests",
+                                     "candidates", "pyproject.toml"], capture_output=True, text=True).stdout.strip())
     except OSError:
         commit, dirty = "", False
     data = sorted((Path(__file__).parent / "packs" / "data").glob("*.csv")) + [hydrogen.data_path()]
-    return {"nullius_commit": commit + ("+local changes" if dirty else ""), "lean": lean.lean_version(),
+    return {"nullius_commit": commit + ("+uncommitted code changes" if dirty else ""), "lean": lean.lean_version(),
             "python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
             "sympy": sp.__version__, "platform": platform.platform(),
             "kernel_sha256": hashlib.sha256(lean.KERNEL.encode()).hexdigest(),

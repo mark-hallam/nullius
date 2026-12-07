@@ -1,0 +1,52 @@
+# Nullius Ledger: the crowd-sourced record (v0.2 design, not built yet)
+
+![How the ledger works](ledger-design.png)
+
+**Goal:** keep every law anyone tries with Nullius, so that no one re-tries a dead law, survivors accumulate
+independent evidence, and contributors get credit. Nobody's word is taken, including the contributor's own
+machine: every record is re-judged before it is accepted.
+
+## Where it lives
+A separate public GitHub repository, `mark-hallam/nullius-ledger`, holding append-only JSON Lines files:
+`ledger/<pack>/<first two hex digits of the fingerprint>.jsonl`. Git history is the audit trail. There's no server
+and no running cost, anyone can fork or audit it, and snapshots go to Zenodo for a citable DOI. Move to Postgres,
+keeping git as the audit log, only if the ledger grows past about a million records.
+
+## One record per law
+`fingerprint`, `pack`, `expression`, `params` (units and guesses), `verdict` (`survived` or the gate that killed it,
+with the reason), every gate's numbers (χ², dof, p, fitted constants, simulation checks), `certificate` (the Lean
+theorem proved and the sha256 of the certificate file), `versions` (Nullius commit, Lean, data sha256s),
+`contributor`, `proposer` (the model) and `time`.
+
+**Fingerprint:** sha256 of the pack, the pack's data hashes, the canonical law (SymPy's canonical form with symbols
+sorted) and the declared parameter units. The same law written differently, such as `a**3/(G*M)` and `a*a*a/(M*G)`,
+gets the same fingerprint.
+
+## Flow
+1. **Contribute:** `nullius loop` pulls the ledger first. Proposals whose fingerprint is already known are skipped
+   before any tokens are spent, and Claude is told what died in this pack and why.
+2. **Judge locally:** the three gates run on the contributor's machine, which writes the records and certificates.
+3. **Submit:** `nullius submit <run>` opens a pull request adding the records. Records are data only, never code.
+4. **Re-judge in CI:** a GitHub Actions workflow with read-only permissions installs the *pinned Nullius release*
+   (never code from the pull request) and re-judges every record from scratch. Each record must reproduce under
+   `nullius.verify.compare` tolerances, and `nullius verify --scale quick` must pass on the same runner.
+   - Reproduces, and the fingerprint is new: the record is merged.
+   - Reproduces, and the fingerprint is known: it's merged as an independent replication of the existing entry.
+   - Doesn't reproduce: not merged. CI comments with the differences.
+5. **Validators:** anyone can run `nullius audit`, which re-judges a random sample of records plus every survivor on
+   their own machine and submits a signed attestation. Each survivor shows how many independent machines
+   reproduced it, so trust doesn't rest on GitHub's runners alone.
+6. **Public site:** a GitHub Pages site built from the ledger shows survivors ranked per pack (by BIC), kill
+   statistics, and credit for contributors (laws judged, survivors found, validations run).
+7. **Science moves:** when a pack's data or Nullius itself changes version, CI re-judges the whole ledger and appends
+   new versioned verdicts, so a law can die later. Nothing is edited or deleted.
+
+## Safety
+- Proposal text is parsed, never executed (`nullius.units.parse`).
+- CI uses the pinned referee, so a pull request can't change the judge.
+- Only CI can merge, on a protected branch, and records are size-limited and rate-limited per contributor.
+
+## Build plan
+1. Record format, fingerprint, `nullius submit`, and the CI re-judge workflow, with tests: one focused session.
+2. Dedupe inside `nullius loop`, plus `nullius audit` with attestations.
+3. Leaderboard site and Zenodo snapshots.

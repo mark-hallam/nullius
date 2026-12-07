@@ -6,11 +6,13 @@
 
 | Gate | Authority | What it catches |
 |---|---|---|
-| **1. Lean** | The Lean 4 kernel computes the SI dimensions of both sides of the law and proves they match (`by decide`). Python only transcribes; it never does the dimension algebra. | Wrong exponents, missing constants, `exp()` of a quantity with units, fitted powers of dimensional quantities |
+| **1. Lean** | The Lean 4 kernel computes the SI dimensions of both sides of the law and proves they match, or proves they don't. Every verdict is a theorem, saved as a certificate anyone can re-check with `lean`. Python only transcribes; it never does the dimension algebra. | Wrong exponents, missing constants, `exp()` of a quantity with units, fitted powers of dimensional quantities |
 | **2. Data** | Weighted χ² test against published measurements with their uncertainties. Fitted constants are learned on one part of the data and scored on held-out data. | Laws that are well-formed but wrong where we have measured |
 | **3. Simulation** | Trusted first-principles physics run where nobody has measured: N-body integration, the Schrödinger equation, Boltzmann transport, thermodynamic limits. | Laws that fit every measurement and are still wrong |
 
 The first failure kills the law, and the reason goes back to the proposer for the next round. Survivors are ranked by an information criterion that charges for every fitted constant.
+
+![How Nullius judges a proposed law](docs/how-nullius-works.png)
 
 ## First results: 32 laws, 4 domains, real data
 
@@ -32,16 +34,28 @@ The first failure kills the law, and the reason goes back to the proposer for th
 
 **A result we did not expect:** Sommerfeld's quantum Wiedemann–Franz law is *rejected* by the metals data at the 20% tolerance fixed in advance (p = 0.0008). Rare-earth metals carry up to twice the heat free electrons explain. The surviving empirical Lorenz number, 2.70 ± 0.10 × 10⁻⁸ W Ω K⁻², sits 11% above theory: heat carried by lattice vibrations and magnetic excitations. The textbook law is right about electrons; it is not a 20%-accurate law for every metal.
 
-## The referee is tested as hard as the laws
+## Who checks the referee? `nullius verify`
 
-- **Mutation testing (power).** 223 corrupted versions of the accepted laws (changed exponents, swapped quantities, dropped factors, flipped signs, constants nudged by 0.1%–10%): **all 223 killed**: 162 by Lean, 57 by data, 4 by simulation. Algebraically identical rewrites are detected numerically and skipped (`nullius mutate`).
-- **Monte Carlo calibration (false kills).** On synthetic data drawn from the pack's own noise model, the true law is wrongly killed 0–0.25% of the time (design: 0.1%). Smallest error caught 95% of the time: 3% (orbits), 0.1% (CMB), 0.01% (atoms), 30% (metals) (`nullius calibrate`).
-- **Differential testing.** Every run, 300 fresh random laws go through both the Lean kernel and an independent Python dimension checker; they must agree on every one.
-- **Metamorphic testing.** Every law Lean proves homogeneous must give identical physics in any system of units (kg, m, s, A, K rescaled independently), and every law it rejects must not. Equivalent rewrites, row order and candidate order must not change any verdict.
-- **Fuzzing, golden master, simulator convergence, every interface** (command line, Claude CLI, file mode, API, MCP over stdio).
-- **50 consecutive full runs** of the 85-test suite, each with fresh random seeds and a cold Lean cache: see [Testing](#testing).
+One command re-proves and re-measures the referee itself from scratch and writes a report: [docs/VERIFICATION.md](docs/VERIFICATION.md) is the latest full run. The first two rows are proofs checked by the Lean kernel; the rest are measurements, with exact 95% confidence intervals in the report.
 
-Building these tests found real bugs, all fixed: a parser hang on `1e99999999999` (fuzzer), a χ² bias that would have wrongly killed true laws a third of the time under large error floors (calibration), a loophole that let a wildly wrong law widen its own error bars, and fits that silently failed for tiny constants such as 2×10⁻¹⁸ J.
+| | Check | Result (`--scale full`, seed 2026) |
+|---|---|---|
+| Proof | 13 theorems about the dimension checker itself: symmetric, adding unlike quantities is rejected, `exp` of a length is rejected, exponents add and scale correctly … Only Lean's three standard axioms, no `sorry` | 13/13 proved, in 20/20 fresh runs |
+| Proof | Every verdict is a theorem, `homogeneous = true` or `= false`, re-checked in its own fresh Lean process | 32/32 certificates (25 consistent, 7 not) |
+| Measured | The reference laws end exactly where physics says they should | 32/32 |
+| Measured | Random laws: Lean vs an independent Python dimension checker | 10,000/10,000 agree |
+| Measured | Unit covariance, an oracle that uses no unit algebra at all: each law evaluated in 6 random systems of units | 0 contradictions in 2,000 laws |
+| Measured | True law wrongly killed (designed: 0.1%), 50,000 synthetic data sets per pack | 0.088%–0.122% (every pack consistent with 0.1%); p-values uniform |
+| Measured | Corrupted laws killed, with the unmutated law as a positive control in every batch | 1,110/1,110 killed; 15/15 controls survive |
+| Measured | Simulators vs closed-form solutions | worst error 1.4×10⁻⁵ (Boltzmann integrals); the others ≤ 1.3×10⁻⁹ |
+| Measured | Judge everything twice from scratch | bit-identical; golden master matches |
+| Measured | Fuzzing: random text and token soup | 0 crashes in 5,000; 0 garbage laws survive |
+
+The quick campaign (about a minute) runs on every push in CI and uploads its report and certificates; the full one takes about 12 minutes on 2 cores.
+
+Building these checks found real bugs, all fixed:
+- **Found by `nullius verify`:** the held-out χ² ignored the uncertainty of the fitted constants, so the true blackbody law was killed twice as often as designed (0.2% instead of 0.1%) and its p-values were visibly non-uniform; Lean stops after 100 errors by default, and every law makes one statement fail on purpose, so any batch of more than 100 laws came back undecided (it failed safe: those laws were killed, never passed); and the kernel-theorem checker could skip a theorem proved without a tactic block.
+- **Found earlier:** a parser hang on `1e99999999999` (fuzzer); a χ² bias that would have wrongly killed true laws a third of the time under large error floors (calibration); a loophole that let a wildly wrong law widen its own error bars; fits that silently failed for tiny constants such as 2×10⁻¹⁸ J.
 
 ## Quick start
 
@@ -57,7 +71,8 @@ nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
-python -m pytest -q -n auto tests               # 85 tests
+nullius verify --scale quick                    # prove and measure the referee (about a minute)
+python -m pytest -q -n auto tests               # 87 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)
@@ -121,9 +136,9 @@ Every test session starts with an empty Lean cache, so each run re-proves every 
 | fuzz | random text and token soup never crash or hang; garbage never survives |
 | simulators | two-body convergence, Schrödinger vs closed form, Boltzmann limit, energy integral |
 | interfaces | command line, Claude CLI, file and API proposers, MCP in-process and over stdio |
-| golden and Lean | every number reproduces; standalone proof files agree with batch checks; cache on/off identical; one Lean process per batch |
+| golden and Lean | every number reproduces; every verdict's certificate re-checks on its own; kernel theorems; batches beyond Lean's 100-error limit fully decided; cache on/off identical; one Lean process per batch |
 
-**50 consecutive full runs: 50 of 50 passed, 4,250 of 4,250 tests** (about 25 seconds per run on 2 CPU cores). Across them: about 15,000 random laws checked by both Lean and Python with zero disagreements, about 35,000 fuzzed inputs, and 24,000 synthetic-data calibration trials. The published tree adds only packaging to the code those runs used (NIST data downloaded on first use) and passes the same 85 tests.
+**50 consecutive full runs (v0.1.0): 50 of 50 passed, 4,250 of 4,250 tests** (about 25 seconds per run on 2 CPU cores). Across them: about 15,000 random laws checked by both Lean and Python with zero disagreements, about 35,000 fuzzed inputs, and 24,000 synthetic-data calibration trials. The published tree adds only packaging to the code those runs used (NIST data downloaded on first use) and passes the same 85 tests.
 
 ## Speed
 
@@ -131,6 +146,7 @@ All formal checks in a batch run in one Lean process, results are cached by a ha
 
 ## Honest scope
 
+- The data and simulation gates have measured error rates, not zero ones: a true law is killed about 1 time in 1,000 by design, and errors below each pack's resolution can survive the data gate. [docs/VERIFICATION.md](docs/VERIFICATION.md) has the numbers.
 - Lean proves **dimensional consistency**: necessary for a law to be true, not sufficient. Deeper proofs (limits, symmetries, conservation laws) need Mathlib or Physlib and are on the roadmap.
 - Simulations are trusted only inside their own regime (Newtonian gravity, non-relativistic quantum mechanics, free-electron transport). They cannot judge new fundamental physics on their own.
 - Error floors are judgement calls made before fitting and stated in each pack; the CMB temperature uncertainty is statistical only (FIRAS calibration adds about 1 mK).
@@ -149,7 +165,7 @@ To our knowledge, Nullius is the first open tool that combines an AI proposer, a
 
 ## Roadmap
 
-1. **A shared, crowd-sourced ledger** of every law tried: contributors donate their own Claude usage to propose; every submitted verdict is re-judged automatically before it is accepted; laws are fingerprinted so no one re-tries a dead law; a public leaderboard credits contributors.
+1. **A shared, crowd-sourced ledger** of every law tried, kept as append-only files in a public GitHub repository: contributors donate their own Claude usage to propose; CI re-judges every submitted verdict before it is merged; laws are fingerprinted so no one re-tries a dead law; a public leaderboard credits contributors. Design: [docs/LEDGER.md](docs/LEDGER.md).
 2. **Materials design**: Claude proposes crystals; charge balance in Lean; stability from machine-learned interatomic potentials and the Materials Project convex hull.
 3. **Deeper formal gate** with Physlib and Mathlib: limits, symmetries, conservation laws.
 

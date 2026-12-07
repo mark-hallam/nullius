@@ -1,0 +1,43 @@
+# Nullius: notes for Claude Code
+
+Nullius is a referee for AI-proposed laws of nature. A law must pass three gates, and the first failure kills it:
+a Lean 4 proof of dimensional consistency, a χ² test against real measurements (constants fitted on a training
+split, scored on held-out data), and first-principles simulation in regimes the data never reached.
+Owner: Mark Hallam. MIT licence; keep his copyright notice and attribution.
+
+## Setup
+- `python3 -m pip install -e ".[all]"`
+- Lean 4.36.0 via elan, no Mathlib: `curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0`
+- NIST hydrogen levels download on first use to `~/.cache/nullius/data`. Never commit or redistribute them.
+
+## Commands
+- `python -m pytest -q -n auto tests`: 87 tests, about 30 s.
+- `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
+- `nullius verify --scale full`: about 12 minutes on 2 cores. Run it after any change to `engine.py`, `lean.py`,
+  `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
+- `nullius judge <pack> <file.json>`; `nullius loop <pack> --proposer claude-cli`; `nullius-mcp` for Claude Desktop.
+
+## Layout
+- `nullius/engine.py`: the three gates, ledger and ranking.
+- `nullius/lean.py`: the Lean bridge, with two-sided certificates and kernel theorems.
+- `nullius/NulliusKernel.lean` (the checker) and `nullius/KernelTheorems.lean` (theorems about the checker).
+- `nullius/units.py`: the safe parser. Proposal text is never executed.
+- `nullius/packs/`: kepler, blackbody, hydrogen and wiedemann_franz, plus `data/` and `SOURCES.md`.
+- `nullius/verify.py` (the verification campaign), `mutate.py`, `calibrate.py`, `proposer.py`, `mcp_server.py`.
+- `docs/`: diagrams (built by `docs/diagram/build.py` from a verification.json), `VERIFICATION.md`, `LEDGER.md`.
+
+## Invariants: do not break these
+1. Lean decides and Python only transcribes. Every formal verdict is a Lean theorem (`= true` or `= false`).
+   If Lean ever proves both, the run must stop.
+2. Known answers (`verify.KNOWN_ANSWERS`) change only for a physics reason, stated in the commit message.
+3. Regenerate the golden master (`tests/golden`) only after `verify.compare` shows every difference is understood.
+4. A statistical change must keep the data gate calibrated: at full scale, false kills stay consistent with alpha = 0.1%
+   (binomial p ≥ 0.001) and null p-values stay uniform (KS p ≥ 0.001).
+5. Never weaken a test to make it pass. Find the cause.
+6. Commit as `Mark Hallam <131664497+mark-hallam@users.noreply.github.com>`. Ask before pushing.
+
+## Open work
+- Make the repo public: `gh repo edit mark-hallam/nullius --visibility public --accept-visibility-change-consequences`.
+- v0.2 crowd-sourced ledger, in a separate repo `mark-hallam/nullius-ledger`. The design is in `docs/LEDGER.md`.
+- v0.3 materials-design pack: Claude proposes crystals, Lean checks charge balance, data comes from open materials
+  databases, and simulation uses machine-learned interatomic potentials.

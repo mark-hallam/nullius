@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Nullius ledger</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.flow5{display:grid;grid-template-columns:250px 26px 250px 26px 250px 26px 268px 26px 348px;margin-top:30px;align-items:stretch}
+.branch{display:grid;grid-template-columns:250px 26px 250px 26px 250px 26px 268px 26px 348px}
+.rec{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:"DejaVu Sans Mono",monospace;font-size:10.3px;line-height:1.55;white-space:nowrap;color:#2c2924}
+.rec .c{color:#8a8170}
+.dup{background:#eef0f7;border:1.5px solid var(--lean);border-radius:10px;padding:9px 11px;font-size:12.3px;line-height:1.4;color:#262a5c;width:100%;margin-top:8px}
+.dup b{color:var(--lean);font-size:12px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.stem{display:flex;justify-content:center}.stem div{width:2.2px;background:var(--ok)}
+.fan{position:relative;height:58px;margin-top:0}
+.fan svg{position:absolute;left:0;top:0;width:1496px;height:58px}
+.outs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:4px}
+.out{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px}
+.out .step{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.out h4{font-size:16px;margin-bottom:5px}
+.out p{font-size:12.6px;line-height:1.45;color:#3a362e}
+.badge{display:inline-block;background:var(--kill);color:#fff;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin:12px 0 0 2px;white-space:nowrap}
+</style></head><body>
+<div class="top">
+  <div><div style="display:flex;align-items:baseline;white-space:nowrap"><h1>Nullius Ledger</h1><span class="sub">how the crowd-sourced record works</span></div>
+    <span class="badge">v0.2 design · not built yet</span></div>
+  <div class="motto" style="max-width:520px"><b>Every law anyone tries, kept forever, trusted by no one.</b> Contributors spend their own Claude usage; a referee in CI re-judges every submission from scratch before it is accepted.</div>
+</div>
+
+<div class="flow5">
+  <div class="card claude"><div class="step">1 · Contribute</div><h2>Anyone, their own Claude</h2>
+    <p>Contributors propose laws with their own subscription (Claude Code, Claude Desktop) or an API key. <span class="mono">nullius loop</span> first pulls the ledger, so Claude is told what already died and why.</p>
+    <div class="ev">Nobody pays for anyone else's tokens.</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card lean"><div class="step">2 · Judge locally</div><h2>Three gates at home</h2>
+    <p>Nullius runs the Lean proof, the data and the simulations on the contributor's machine and writes one record per law, with its Lean certificate.</p>
+    <div class="rec">fingerprint <span class="c">9f3a…c1</span><br>law <span class="c">2π√(a³/G(M+m))</span><br>verdict <span class="c">survived · χ²/dof 0.42</span><br>certificate <span class="c">Lean · 3b1e…</span><br>versions <span class="c">e927aed · Lean 4.36</span><br>by <span class="c">@contributor</span></div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card"><div class="step">3 · Submit</div><h2>A pull request</h2>
+    <p><span class="mono">nullius submit</span> adds the records as lines of text to <span class="mono">mark-hallam/nullius-ledger</span>. The same law written differently gets the same fingerprint, so duplicates are caught.</p>
+    <div class="ev">Records are data only. Nothing in them is ever executed.</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card data"><div class="step">4 · Re-judge</div><h2>The referee in CI</h2>
+    <p>GitHub Actions re-judges every submitted law from scratch with the pinned Nullius release, never code from the pull request. Every number must match.</p>
+    <div class="ev">Only CI can merge. It is one validator of many (see Validators below).</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card ledger"><div class="step">5 · Record</div><h2>Append-only ledger</h2>
+    <p>One line per law, per pack, keyed by its fingerprint, in a public git repository. Lines are never edited or deleted. A correction is a new line, and git history is the audit trail.</p>
+    <div class="ev">Free, serverless, tamper-evident and forkable. Move to Postgres only past about a million laws.</div></div>
+</div>
+
+<div class="branch">
+  <div></div><div></div><div></div><div></div><div></div><div></div>
+  <div class="drop"><div class="stem" style="display:block;width:2px;height:22px;background:var(--kill)"></div><div class="head"></div>
+    <div class="kill"><b>✕ Not merged</b>CI posts the mismatch, e.g. a χ² that doesn't reproduce or a certificate that fails in Lean.</div>
+    <div class="dup"><b>≡ Already in the ledger</b>Counted as an independent replication of the existing entry.</div></div>
+  <div></div>
+  <div class="stem"><div></div></div>
+</div>
+
+<div class="fan"><svg viewBox="0 0 1496 58">
+  <path d="M1296 0 V26 M1314 26 H190 Q182 26 182 34 V56" fill="none" stroke="#2f6b2a" stroke-width="2.2"/>
+  <path d="M559 26 V56 M937 26 V56 M1314 26 V56" fill="none" stroke="#2f6b2a" stroke-width="2.2"/>
+  <path d="M176 46 L182 57 L188 46 Z M553 46 L559 57 L565 46 Z M931 46 L937 57 L943 46 Z M1308 46 L1314 57 L1320 46 Z" fill="#2f6b2a"/>
+</svg></div>
+
+<div class="outs">
+  <div class="out" style="border-color:var(--claude);background:var(--claude-bg)"><div class="step" style="color:var(--claude)">Back to every proposer</div><h4>No one re-tries a dead law</h4>
+    <p>Proposals matching a known fingerprint are skipped before any tokens are spent. Claude starts each round knowing every kill in that pack and the reason for it.</p></div>
+  <div class="out" style="border-color:var(--lean);background:var(--lean-bg)"><div class="step" style="color:var(--lean)">Validators</div><h4>Trust no single machine</h4>
+    <p>Anyone can run <span class="mono">nullius audit</span> to re-judge a random sample of records, plus every survivor, on their own computer and post a signed attestation. A survivor shows how many independent machines reproduced it.</p></div>
+  <div class="out"><div class="step">Public site</div><h4>Leaderboard and credit</h4>
+    <p>Survivors are ranked per pack. Contributors are credited for laws judged, survivors found and validations run, which is how donated tokens and computer time get recognised.</p></div>
+  <div class="out"><div class="step">Science moves</div><h4>Versioned, citable, re-judged</h4>
+    <p>When a pack's data or Nullius itself changes, CI re-judges the whole ledger, so a law can die later. Snapshots go to Zenodo for a DOI anyone can cite.</p></div>
+</div>
+
+<div class="foot"><span>Proposed v0.2 for github.com/mark-hallam/nullius · the ledger lives in a separate repository, mark-hallam/nullius-ledger</span><span>Design only: built after your go-ahead</span></div>
+</body></html>
