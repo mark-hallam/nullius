@@ -14,20 +14,31 @@ from nullius.packs import PACKS
 SKIP = {"proof_file", "lean_output", "residuals"}  # residuals omitted: no per-level NIST data in the repo
 
 
-def _same(a, b, path=""):
+REL = 1e-6  # every number must reproduce to 1 part in a million on any machine, except:
+NEAR_ZERO = {"rel_err": 1e-12, "p_value": 1e-12}  # tiny by nature: compared on an absolute floor
+
+
+def _same(a, b, path="", key=""):
     if isinstance(a, dict):
         keys = set(a) - SKIP
         assert keys == set(b) - SKIP, (path, keys ^ (set(b) - SKIP))
         for k in keys:
             if k in ("summary", "reason"):
-                continue  # derived text; the numbers it is built from are compared exactly below
-            _same(a[k], b[k], f"{path}.{k}")
+                continue  # derived text; the numbers it is built from are compared below
+            if k == "fitted":  # a fitted constant only reproduces to its optimiser tolerance:
+                for name, (va, sa) in a[k].items():  # require agreement to 0.1% of its uncertainty
+                    vb, sb = b[k][name]
+                    assert abs(va - vb) <= 1e-3 * max(sa, sb) + REL * abs(va), f"{path}.fitted.{name}: {va} vs {vb}"
+                    assert math.isclose(sa, sb, rel_tol=1e-3), f"{path}.fitted.{name} sigma: {sa} vs {sb}"
+                continue
+            _same(a[k], b[k], f"{path}.{k}", k)
     elif isinstance(a, list):
         assert len(a) == len(b), path
         for i, (x, y) in enumerate(zip(a, b)):
-            _same(x, y, f"{path}[{i}]")
+            _same(x, y, f"{path}[{i}]", key)
     elif isinstance(a, float) and isinstance(b, float):
-        assert (math.isnan(a) and math.isnan(b)) or math.isclose(a, b, rel_tol=1e-7, abs_tol=1e-300), f"{path}: {a} vs {b}"
+        ok = (math.isnan(a) and math.isnan(b)) or math.isclose(a, b, rel_tol=REL, abs_tol=NEAR_ZERO.get(key, 0.0))
+        assert ok, f"{path}: {a} vs {b}"
     else:
         assert a == b, f"{path}: {a!r} vs {b!r}"
 
