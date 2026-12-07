@@ -1,0 +1,66 @@
+{
+ "candidates": [
+  {
+   "id": "S21",
+   "name": "Kim et al. 2015 (fitted for acoustic scattering), refitted",
+   "expression": "A + B*exp(-S/S0)",
+   "params": {
+    "A": {
+     "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+     "guess": 1.5e-08
+    },
+    "B": {
+     "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+     "guess": 1e-08
+    },
+    "S0": {
+     "unit": "kg*m**2/(s**3*A*K)",
+     "guess": 0.000116
+    }
+   },
+   "rationale": "The shape of the formula in general use, with its three numbers refitted to this scattering mechanism."
+  },
+  {
+   "id": "S22",
+   "name": "Sommerfeld value (metals)",
+   "expression": "pi**2/3*(k_B/e)**2",
+   "params": {},
+   "rationale": "The degenerate limit, used for every material."
+  },
+  {
+   "id": "S23",
+   "name": "Classical value",
+   "expression": "4*(k_B/e)**2",
+   "params": {},
+   "rationale": "The non-degenerate limit, used for every material."
+  },
+  {
+   "id": "S24",
+   "name": "Missing square",
+   "expression": "pi**2/3*(k_B/e)",
+   "params": {},
+   "rationale": "A transcription error."
+  },
+  {
+   "id": "S25",
+   "name": "Metallic branch alone",
+   "expression": "(k_B/e)**2*(pi**2/3 + (S*e/k_B)**2/15 + 16*(S*e/k_B)**4/(225*pi**2))",
+   "params": {},
+   "rationale": "The exact degenerate expansion, truncated."
+  },
+  {
+   "id": "S26",
+   "name": "Classical branch alone",
+   "expression": "(k_B/e)**2*(4 - exp(4 - (S*e/k_B))/8 + 347/15552*exp(4 - (S*e/k_B))**2/(1 + 701/2776*exp(4 - (S*e/k_B))))",
+   "params": {},
+   "rationale": "The exact non-degenerate series, resummed."
+  },
+  {
+   "id": "S27",
+   "name": "Two exact branches joined by one switch (Nullius, 2026)",
+   "expression": "(k_B/e)**2*((4 - exp(4 - (S*e/k_B))/8 + 347/15552*exp(4 - (S*e/k_B))**2/(1 + 701/2776*exp(4 - (S*e/k_B)))) + ((pi**2/3 + (S*e/k_B)**2/15 + 16*(S*e/k_B)**4/(225*pi**2)) - (4 - exp(4 - (S*e/k_B))/8 + 347/15552*exp(4 - (S*e/k_B))**2/(1 + 701/2776*exp(4 - (S*e/k_B)))))/(1 + (sinh(S*e/k_B)/3.16)**(23/5)))",
+   "params": {},
+   "rationale": "Every number in the branches is derived; the two in the switch were chosen to minimise the largest error."
+  }
+ ]
+}

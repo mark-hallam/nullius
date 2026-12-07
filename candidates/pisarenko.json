@@ -1,0 +1,46 @@
+{
+ "candidates": [
+  {
+   "id": "P1",
+   "name": "Pisarenko's formula (lightly doped)",
+   "expression": "k_B/e*(2 - log((n/N_c)))",
+   "params": {},
+   "rationale": "The non-degenerate limit, used for every doping."
+  },
+  {
+   "id": "P2",
+   "name": "Degenerate (Mott) formula (heavily doped)",
+   "expression": "k_B/e*pi**2/(3*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))",
+   "params": {},
+   "rationale": "The degenerate limit, used for every doping."
+  },
+  {
+   "id": "P3",
+   "name": "Density used without N_c",
+   "expression": "k_B/e*(2 - log(n))",
+   "params": {},
+   "rationale": "A units error: the logarithm of a density."
+  },
+  {
+   "id": "P4",
+   "name": "Classical branch alone",
+   "expression": "k_B/e*(2 - log((n/N_c)) + (n/N_c)*(0.146447 + 0.036502*(n/N_c))/(1 + 0.336092*(n/N_c) + 0.013859*(n/N_c)**2))",
+   "params": {},
+   "rationale": "Pisarenko's formula with its series of corrections, as a Pade form."
+  },
+  {
+   "id": "P5",
+   "name": "Degenerate branch alone",
+   "expression": "k_B/e*(pi**2/(3*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))*(1 + pi**2/(12*((3*sqrt(pi)*(n/N_c)/4)**(2/3))**2)))",
+   "params": {},
+   "rationale": "The degenerate form with its first correction."
+  },
+  {
+   "id": "P6",
+   "name": "Two branches joined by one switch (Nullius, 2026)",
+   "expression": "k_B/e*((2 - log((n/N_c)) + (n/N_c)*(0.146447 + 0.036502*(n/N_c))/(1 + 0.336092*(n/N_c) + 0.013859*(n/N_c)**2)) + ((pi**2/(3*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))*(1 + pi**2/(12*((3*sqrt(pi)*(n/N_c)/4)**(2/3))**2))) - (2 - log((n/N_c)) + (n/N_c)*(0.146447 + 0.036502*(n/N_c))/(1 + 0.336092*(n/N_c) + 0.013859*(n/N_c)**2)))/(1 + (9.04*N_c/n)**7))",
+   "params": {},
+   "rationale": "Classical branch below n/N_c of about 9, degenerate branch above; the four numbers of the classical branch are the Pade form of its exact series."
+  }
+ ]
+}

@@ -50,6 +50,10 @@ is within **0.06% for every S**, and the reduced chemical potential follows in c
 
 The **Hall factor**, which turns a Hall measurement into a true carrier density and is usually just set to 1 or 1.18 (wrong by up to 15% and 18%): `r_H = C + (M - C)/(1 + ((3/2) sinh(s/2))^4.8)` with `M = 1 + 3s^2/(4 pi^2)` and `C = (3 pi/8)(1 - (3 sqrt(2)/4 - 1) exp(2 - s))` is within **0.03% for every S** (a fitted sigmoid published in 2022: 0.69%). [docs/findings/hall-factor.md](docs/findings/hall-factor.md).
 
+The **Pisarenko relation**, the Seebeck coefficient against carrier density that every thermoelectrics paper plots: one formula within **0.04% for every doping**, where the better of the two textbook formulas (Pisarenko's and the degenerate one) is off by up to 13% in the range where the materials actually work. [docs/findings/pisarenko.md](docs/findings/pisarenko.md).
+
+The **Lorenz number for other scattering mechanisms** (polar-optical-like and ionised-impurity), where the acoustic formula is wrong by up to 33% and 50%: closed forms within **0.014%** and **0.056%**, the exact series behind them, and a first-order result for any scattering exponent. [docs/findings/lorenz-other-scattering.md](docs/findings/lorenz-other-scattering.md).
+
 A further formula from the same method is an improvement, not yet at that level: the **Seebeck effective mass** from the Seebeck coefficient and the Hall carrier density, within 0.38% for every S (the 2022 formula in use: 2.70%, and no real value below 20 µV/K). The pack `seebeck-mass` keeps the 0.1% bar open. [docs/findings/seebeck-mass.md](docs/findings/seebeck-mass.md).
 
 ## Open questions: where the answer is not in a textbook
@@ -115,13 +119,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # ten packs, including lorenz-seebeck, weighted-mobility, hall-factor and seebeck-mass
+nullius packs                                   # thirteen packs; see `nullius packs`
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 171 tests
+python -m pytest -q -n auto tests               # 176 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)

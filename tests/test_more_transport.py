@@ -1,0 +1,66 @@
+"""Packs built on nullius.packs._exact: the Pisarenko relation and the Lorenz number for other scattering
+mechanisms (docs/findings/pisarenko.md, docs/findings/lorenz-other-scattering.md)."""
+import mpmath as mp
+import numpy as np
+import pytest
+from _util import candidates, needs_lean
+
+from nullius.engine import judge_all
+from nullius.packs import PACKS, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
+
+worst = lambda v: next(g for g in v["gates"] if g["gate"] == "simulation")["checks"][0]["predicted"] - 1
+
+
+def test_pisarenko_data_and_limits():
+    D = PACKS["pisarenko"].load()
+    assert len(D["y"]) == 80 and set(D["X"]) == {"n", "N_c"}
+    for i in (0, 40, 79):
+        p = mp.mpf(float(D["X"]["n"][i])) / mp.mpf(float(D["X"]["N_c"][i]))
+        s, _ = pk.sp_exact(pk.eta_of_p(p))
+        assert D["y"][i] == pytest.approx(float(s) * ls.K_E, rel=1e-12)
+    for name, p, S, limit in pk._far():                      # the textbook limits, and how far the truth is from them
+        s, lim = S / ls.K_E, limit / ls.K_E
+        if p < 1:
+            assert (s - lim) / p == pytest.approx((2 - np.sqrt(2)) / 4, rel=1e-3)        # first Pisarenko correction
+        else:
+            t = (3 * np.sqrt(np.pi) * p / 4) ** (2 / 3)
+            assert (s / lim - 1) * t ** 2 == pytest.approx(np.pi ** 2 / 12, rel=1e-2)     # first degenerate correction
+
+
+def test_lorenz_scattering_data_and_limits():
+    for lam, classical in ((1, 3.0), (2, 4.0)):
+        pack = PACKS[lsc.NAMES[lam][0]]
+        D = pack.load()
+        assert len(D["y"]) == 80
+        s = mp.mpf(float(D["X"]["S"][37])) / mp.mpf(ls.K_E)
+        assert D["y"][37] == pytest.approx(float(lsc.exact_lam(lsc.eta_of(s, lam), lam)[1]) * ls.K_E ** 2, rel=1e-12)
+        assert float(lsc.exact_lam(-30, lam)[1]) == pytest.approx(classical, abs=1e-9)
+        assert float(lsc.exact_lam(3000, lam)[1]) == pytest.approx(np.pi ** 2 / 3, abs=1e-4)
+        ss = [float(lsc.exact_lam(e, lam)[0]) for e in np.linspace(-20, 200, 400)]
+        assert np.all(np.diff(ss) < 0)                       # S falls steadily as the band fills: L(S) is single-valued
+    # lam = 0 through the same code path reproduces the acoustic relation
+    a, b = lsc.exact_lam(0.7, 0), ls.exact(0.7)
+    assert float(a[0]) == pytest.approx(float(b[0]), rel=1e-30) and float(a[1]) == pytest.approx(float(b[1]), rel=1e-30)
+
+
+@needs_lean
+def test_pisarenko_verdicts(tmp_path):
+    v = {x["id"]: x for x in judge_all(PACKS["pisarenko"], candidates("pisarenko"), tmp_path)}
+    assert v["P3"]["killed_by"] == "formal"                              # log of a density: Lean refutes it
+    assert v["P1"]["killed_by"] == "data" and v["P2"]["killed_by"] == "data"     # the two textbook formulas
+    assert not v["P4"]["survived"] and not v["P5"]["survived"]
+    assert v["P6"]["survived"] and worst(v["P6"]) < 5e-4
+    approach = [c for c in v["P6"]["gates"][2]["checks"] if "approach" in c["name"]]
+    assert len(approach) == 4 and all(abs(c["predicted"] - 1) < 1e-3 for c in approach)
+
+
+@needs_lean
+@pytest.mark.parametrize("lam,bound", [(1, 2e-4), (2, 7e-4)])
+def test_lorenz_scattering_verdicts(tmp_path, lam, bound):
+    name = lsc.NAMES[lam][0]
+    v = {x["id"][2:]: x for x in judge_all(PACKS[name], candidates(name), tmp_path)}
+    assert v["4"]["killed_by"] == "formal"
+    assert v["1"]["killed_by"] == "data"                                 # the acoustic formula's shape, even refitted
+    assert v["2"]["killed_by"] == "data" and v["3"]["killed_by"] == "data"
+    assert not v["5"]["survived"] and not v["6"]["survived"]
+    assert v["7"]["survived"] and worst(v["7"]) < bound

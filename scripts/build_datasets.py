@@ -214,6 +214,36 @@ def hall_factor_spb(_raw=None):
     write(OUT / "hall_factor_spb.csv", out)
 
 
+def pisarenko_spb(_raw=None):
+    """Exact Seebeck coefficient against carrier density for a parabolic band with acoustic-phonon scattering:
+    80 points, n/N_c from 1e-3 to 1e3 on a logarithmic grid. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import lorenz_seebeck as ls, pisarenko as pk
+    out = []
+    for i in range(80):
+        p = mp.mpf(10) ** (mp.mpf(-3) + mp.mpf(6) * i / 79)
+        nc = (2.5e24, 2.5e25, 1.0e26, 5.0e25)[i % 4]
+        s, _ = pk.sp_exact(pk.eta_of_p(p))
+        out.append(dict(p=mp.nstr(p, 17), n=mp.nstr(p * mp.mpf(nc), 17), N_c=repr(nc), S=mp.nstr(s * mp.mpf(ls.K_E), 17)))
+    write(OUT / "pisarenko_spb.csv", out)
+
+
+def lorenz_scattering_spb(_raw=None):
+    """Exact Lorenz number against Seebeck coefficient for tau ~ E^(lam - 1/2), lam = 1 and 2: 80 points each,
+    equally spaced in S. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import lorenz_scattering as lsc, lorenz_seebeck as ls
+    for lam in (1, 2):
+        out = []
+        for i in range(80):
+            S = mp.mpf(2 + i * (1200 - 2) / 79) * mp.mpf("1e-6")
+            s, ell = lsc.exact_lam(lsc.eta_of(S / mp.mpf(ls.K_E), lam), lam)
+            out.append(dict(S=mp.nstr(s * mp.mpf(ls.K_E), 17), L=mp.nstr(ell * mp.mpf(ls.K_E) ** 2, 17)))
+        write(OUT / f"lorenz_lam{lam}_spb.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""
