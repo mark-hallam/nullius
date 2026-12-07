@@ -8,6 +8,9 @@
   nullius calibrate kepler --n 100                  false-kill rate and sensitivity of the data gate
   nullius report runs/kepler/...                    HTML report of a run
   nullius verify --scale full                       prove and measure that the referee itself is right
+  nullius submit runs/kepler/... --ledger ../nullius-ledger --contributor you
+                                                    add a run's records to your clone of the shared ledger
+  nullius rejudge --ledger . --base origin/main     judge submitted records again from scratch (what CI runs)
   nullius-mcp                                       MCP server for Claude Desktop / Claude Code
 """
 import argparse
@@ -50,6 +53,16 @@ def main(argv=None):
     vp.add_argument("--scale", choices=["quick", "standard", "full"], default="standard")
     vp.add_argument("--seed", type=int, default=2026)
     vp.add_argument("--out", type=Path)
+    sb = sub.add_parser("submit", help="add a run's records to a clone of the shared ledger, on a new branch")
+    sb.add_argument("run_dir", type=Path)
+    sb.add_argument("--ledger", type=Path, required=True, help="your clone of the ledger repository")
+    sb.add_argument("--contributor", required=True, help="the name to credit, e.g. your GitHub login")
+    sb.add_argument("--proposer", default="unknown", help="who or what proposed the laws, e.g. a model name")
+    sb.add_argument("--open-pr", action="store_true", help="also push the branch and open a pull request (gh)")
+    rj = sub.add_parser("rejudge", help="re-judge ledger records from scratch; exit 1 if any does not reproduce")
+    rj.add_argument("--ledger", type=Path, required=True)
+    rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
+    rj.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
 
     if a.cmd == "packs":
@@ -62,6 +75,34 @@ def main(argv=None):
     if a.cmd == "verify":
         from . import verify
         return 0 if verify.run(a.scale, a.out, a.seed)["passed"] else 1
+    if a.cmd == "submit":
+        from . import ledger
+        try:
+            r = ledger.submit(a.run_dir, a.ledger, a.contributor, a.proposer, a.open_pr)
+        except ledger.LedgerError as exc:
+            print(f"not submitted: {exc}")
+            return 1
+        if not r["branch"]:
+            print("nothing to submit: every record is already in the ledger")
+            return 0
+        print(f"{r['records']} record(s) committed on branch {r['branch']} of {a.ledger}: "
+              f"{r['new']} new law(s), {r['replications']} already known (replications).")
+        print(r["url"] or f"To propose them: git -C {a.ledger} push -u origin {r['branch']}, then open a pull request "
+              "(or run submit again with --open-pr).")
+        return 0
+    if a.cmd == "rejudge":
+        from . import ledger
+        out = a.out or Path("runs") / "rejudge" / time.strftime("%Y%m%d-%H%M%S")
+        try:
+            result = ledger.rejudge(a.ledger, a.base, out)
+        except ledger.LedgerError as exc:
+            print(f"could not re-judge: {exc}")
+            return 1
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "rejudge.json").write_text(json.dumps(result, indent=1))
+        (out / "rejudge.md").write_text(ledger.summary(result) + "\n")
+        print(ledger.summary(result))
+        return 0 if result["passed"] else 1
     pack = PACKS[a.pack]
     out = a.out or Path("runs") / pack.name / time.strftime("%Y%m%d-%H%M%S")
     if a.cmd == "judge":

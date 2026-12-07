@@ -1,4 +1,4 @@
-# Nullius Ledger: the crowd-sourced record (v0.2 design, not built yet)
+# Nullius Ledger: the crowd-sourced record (v0.2; step 1 of the build plan is built)
 
 ![How the ledger works](ledger-design.png)
 
@@ -18,9 +18,19 @@ with the reason), every gate's numbers (χ², dof, p, fitted constants, simulati
 theorem proved and the sha256 of the certificate file), `versions` (Nullius commit, Lean, data sha256s),
 `contributor`, `proposer` (the model) and `time`.
 
-**Fingerprint:** sha256 of the pack, the pack's data hashes, the canonical law (SymPy's canonical form with symbols
-sorted) and the declared parameter units. The same law written differently, such as `a**3/(G*M)` and `a*a*a/(M*G)`,
-gets the same fingerprint.
+**Fingerprint:** sha256 of the pack, the pack's data hashes, the declared units of the fitted constants and the
+*values of the law* at three fixed points, computed with 60 significant digits and rounded to 40. Every declared
+quantity gets a fixed pseudo-random value derived from its name, so equal functions always agree and unequal ones
+agree by accident with negligible probability. The same law written differently, such as `a**3/(G*M)` and
+`a*a*a/(M*G)`, or `tanh(log(x)/2)` and `(x-1)/(x+1)`, gets the same fingerprint, and so does a law whose fitted
+constants are renamed or reordered. (The first design used SymPy's canonical form; rewriting formulas cannot
+recognise identities like the second one, evaluating them can.) On the first 320 laws Claude proposed for the four
+physics packs, 80 orbital laws had 10 distinct fingerprints: 67 were Newton's law rewritten. Not recognised: a
+reparametrisation (`c` versus `2*c`) or an identity between constants (`h` versus `2*pi*hbar`).
+
+**One law, two verdicts.** If two records share a fingerprint but not a verdict, both reproduce and the referee is
+at fault: the two ways of writing the law are being computed differently. CI flags it. The first case found:
+Planck's law written with `cosh(x) - 1` loses all its digits at small x and was killed by simulation.
 
 ## Flow
 1. **Contribute:** `nullius loop` pulls the ledger first. Proposals whose fingerprint is already known are skipped
@@ -54,6 +64,8 @@ A law that survives only in a subset is still recorded as killed for the pack's 
 - Only CI can merge, on a protected branch, and records are size-limited and rate-limited per contributor.
 
 ## Build plan
-1. Record format, fingerprint, `nullius submit`, and the CI re-judge workflow, with tests: one focused session.
+1. **Built:** record format, fingerprint, `nullius submit`, `nullius rejudge` and the CI workflow
+   (`nullius/ledger.py`, `ledger-template/`, `tests/test_ledger.py`). Not yet done: tagging the release the
+   workflow pins, and copying `ledger-template/` into the ledger repository.
 2. Dedupe inside `nullius loop`, the scope-of-a-kill report, plus `nullius audit` with attestations.
 3. Leaderboard site and Zenodo snapshots.

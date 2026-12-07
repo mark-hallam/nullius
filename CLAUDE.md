@@ -23,6 +23,8 @@ Owner: Mark Hallam. MIT licence; keep his copyright notice and attribution.
 - `nullius/NulliusKernel.lean` (the checker) and `nullius/KernelTheorems.lean` (theorems about the checker).
 - `nullius/units.py`: the safe parser. Proposal text is never executed.
 - `nullius/packs/`: kepler, blackbody, hydrogen and wiedemann_franz, plus `data/` and `SOURCES.md`.
+- `nullius/ledger.py`: v0.2 shared ledger (fingerprint, records, `submit`, `rejudge`); `ledger-template/` is the
+  content of the separate `mark-hallam/nullius-ledger` repo. `scripts/discover.py`: multi-session discovery campaign.
 - `nullius/verify.py` (the verification campaign), `mutate.py`, `calibrate.py`, `proposer.py`, `mcp_server.py`.
 - `docs/`: diagrams (built by `docs/diagram/build.py` from a verification.json), `VERIFICATION.md`, `LEDGER.md`.
 
