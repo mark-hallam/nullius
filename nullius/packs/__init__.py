@@ -1,7 +1,7 @@
-from . import (blackbody, hall_factor, hydrogen, kepler, lorenz_scattering, lorenz_seebeck, metals_lattice, metals_magnetic,
+from . import (blackbody, einstein_relation, hall_factor, hydrogen, kepler, lorenz_scattering, lorenz_seebeck, metals_lattice, metals_magnetic,
                pisarenko, seebeck_mass, weighted_mobility, wiedemann_franz)
 
 PACKS = {p.name: p for p in (kepler.PACK, blackbody.PACK, hydrogen.PACK, wiedemann_franz.PACK, metals_lattice.PACK,
                              metals_magnetic.PACK, lorenz_seebeck.PACK, weighted_mobility.PACK, seebeck_mass.PACK,
                              hall_factor.PACK, pisarenko.PACK,
-                             lorenz_scattering.POLAR, lorenz_scattering.IMPURITY)}
+                             lorenz_scattering.POLAR, lorenz_scattering.IMPURITY, einstein_relation.PACK)}

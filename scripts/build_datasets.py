@@ -244,6 +244,22 @@ def lorenz_scattering_spb(_raw=None):
         write(OUT / f"lorenz_lam{lam}_spb.csv", out)
 
 
+def einstein_relation(_raw=None):
+    """Exact diffusion-coefficient-over-mobility ratio for a parabolic band: 80 points, n/N_c from 1e-3 to 1e3 on a
+    logarithmic grid, N_c and temperature cycled over fixed values. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import einstein_relation as er, lorenz_seebeck as ls
+    out = []
+    for i in range(80):
+        u = mp.mpf(10) ** (mp.mpf(-3) + mp.mpf(6) * i / 79)
+        nc, T = (2.5e24, 2.5e25, 1.0e26, 5.0e25)[i % 4], (300.0, 77.0, 500.0)[i % 3]
+        _, R = er.ur_exact(er.eta_of_u(u))
+        out.append(dict(u=mp.nstr(u, 17), n=mp.nstr(u * mp.mpf(nc), 17), N_c=repr(nc), T=repr(T),
+                        D_mu=mp.nstr(R * mp.mpf(ls.KB) * mp.mpf(T) / mp.mpf(ls.QE), 17)))
+    write(OUT / "einstein_relation.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

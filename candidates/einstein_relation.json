@@ -1,0 +1,46 @@
+{
+ "candidates": [
+  {
+   "id": "D1",
+   "name": "Classical Einstein relation",
+   "expression": "k_B*T/e + 0*(n/N_c)*k_B*T/e",
+   "params": {},
+   "rationale": "D/mu = k_B T/e, used at every doping."
+  },
+  {
+   "id": "D2",
+   "name": "Degenerate limit",
+   "expression": "k_B*T/e*2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3",
+   "params": {},
+   "rationale": "D/mu = (2/3) E_F/e, used at every doping."
+  },
+  {
+   "id": "D3",
+   "name": "Density used without N_c",
+   "expression": "k_B*T/e*(1 + sqrt(2)/4*n)",
+   "params": {},
+   "rationale": "A units error: a density added to a number."
+  },
+  {
+   "id": "D4",
+   "name": "Joyce-Dixon series alone (to third order)",
+   "expression": "k_B*T/e*(1 + sqrt(2)/4*(n/N_c) + (3/8 - 2*sqrt(3)/9)*(n/N_c)**2 + (3/8 + 5*sqrt(2)/16 - sqrt(6)/3)*(n/N_c)**3)",
+   "params": {},
+   "rationale": "The classical series for D/mu, which diverges for heavy doping."
+  },
+  {
+   "id": "D5",
+   "name": "Degenerate branch alone",
+   "expression": "k_B*T/e*(2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3 + pi**2/(18*((3*sqrt(pi)*(n/N_c)/4)**(2/3))))",
+   "params": {},
+   "rationale": "The Sommerfeld form with its first correction."
+  },
+  {
+   "id": "D6",
+   "name": "Two branches joined by one switch (Nullius, 2026)",
+   "expression": "k_B*T/e*((2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3 + pi**2/(18*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))) + ((1 + sqrt(2)/4*(n/N_c) + (3/8 - 2*sqrt(3)/9)*(n/N_c)**2 + (3/8 + 5*sqrt(2)/16 - sqrt(6)/3)*(n/N_c)**3) - (2*((3*sqrt(pi)*(n/N_c)/4)**(2/3))/3 + pi**2/(18*((3*sqrt(pi)*(n/N_c)/4)**(2/3)))))/(1 + ((n/N_c)/7)**(11/2)))",
+   "params": {},
+   "rationale": "Classical series below n/N_c of about 7, degenerate form above; every number in the branches is exact, the two in the switch were chosen to minimise the largest error."
+  }
+ ]
+}

@@ -6,7 +6,7 @@ import pytest
 from _util import candidates, needs_lean
 
 from nullius.engine import judge_all
-from nullius.packs import PACKS, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
+from nullius.packs import PACKS, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
 
 worst = lambda v: next(g for g in v["gates"] if g["gate"] == "simulation")["checks"][0]["predicted"] - 1
 
@@ -64,3 +64,28 @@ def test_lorenz_scattering_verdicts(tmp_path, lam, bound):
     assert v["2"]["killed_by"] == "data" and v["3"]["killed_by"] == "data"
     assert not v["5"]["survived"] and not v["6"]["survived"]
     assert v["7"]["survived"] and worst(v["7"]) < bound
+
+
+def test_einstein_relation_data_and_limits():
+    D = PACKS["einstein-relation"].load()
+    assert len(D["y"]) == 80 and set(D["X"]) == {"n", "N_c", "T"}
+    i = 51
+    u = mp.mpf(float(D["X"]["n"][i])) / mp.mpf(float(D["X"]["N_c"][i]))
+    _, R = er.ur_exact(er.eta_of_u(u))
+    assert D["y"][i] == pytest.approx(float(R) * ls.KB * D["X"]["T"][i] / ls.QE, rel=1e-12)
+    kT = ls.KB * er.T0 / ls.QE
+    for name, u, y, limit in er._far():
+        if u < 1:
+            assert (y / kT - 1) / u == pytest.approx(np.sqrt(2) / 4, rel=1e-3)           # Joyce-Dixon first term
+        else:
+            v = (3 * np.sqrt(np.pi) * u / 4) ** (2 / 3)
+            assert (y / kT - 2 * v / 3) * v == pytest.approx(np.pi ** 2 / 18, rel=1e-2)   # first Sommerfeld correction
+
+
+@needs_lean
+def test_einstein_relation_verdicts(tmp_path):
+    v = {x["id"]: x for x in judge_all(PACKS["einstein-relation"], candidates("einstein-relation"), tmp_path)}
+    assert v["D3"]["killed_by"] == "formal"                              # a density added to a number
+    assert v["D1"]["killed_by"] == "data" and v["D2"]["killed_by"] == "data"
+    assert not v["D4"]["survived"] and not v["D5"]["survived"]
+    assert v["D6"]["survived"] and worst(v["D6"]) < 5e-4

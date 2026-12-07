@@ -11,6 +11,7 @@
 | `seebeck_mass_spb.csv` | Computed, not measured: `scripts/build_datasets.py` (`seebeck_mass_spb`) | 80 points of the exact Seebeck effective mass of a single parabolic band with acoustic-phonon scattering, Hall factor included; Hall density and temperature cycled over fixed values. |
 | `hall_factor_spb.csv` | Computed, not measured: `scripts/build_datasets.py` (`hall_factor_spb`) | 80 points of the exact Hall factor of a single parabolic band with acoustic-phonon scattering against its Seebeck coefficient. |
 | `pisarenko_spb.csv`, `lorenz_lam1_spb.csv`, `lorenz_lam2_spb.csv` | Computed, not measured: `scripts/build_datasets.py` | 80 exact points each: Seebeck coefficient against carrier density (acoustic scattering), and Lorenz number against Seebeck coefficient for relaxation time ~ E^(1/2) and E^(3/2). |
+| `einstein_relation.csv` | Computed, not measured: `scripts/build_datasets.py` (`einstein_relation`) | 80 exact points of the diffusion-coefficient-over-mobility ratio of a parabolic band against carrier density. |
 | hydrogen and He+ levels | [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/levels_form.html) (H I, He II) | NIST Standard Reference Data: **not redistributed here**. The hydrogen pack downloads them from NIST on first use into `~/.cache/nullius/data` (override with `NULLIUS_DATA`). |
 
 Physical constants: CODATA 2018 / SI 2019 exact values; masses and other measured constants from `scipy.constants` (CODATA 2022).

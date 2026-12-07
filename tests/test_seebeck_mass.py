@@ -36,3 +36,4 @@ def test_verdicts(tmp_path):
     worst = sim("E6")["checks"][0]["predicted"] - 1
     assert 1e-3 < worst < 4e-3 and not v["E6"]["survived"]                # the improvement: within 0.4%, bar is 0.1%
     assert v["E6"]["gates"][0]["passed"]                                   # Lean: dimensionally homogeneous
+    assert v["E7"]["survived"] and sim("E7")["checks"][0]["predicted"] - 1 < 5e-4   # the long form: within 0.05%
