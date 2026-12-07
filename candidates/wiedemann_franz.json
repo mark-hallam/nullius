@@ -1,0 +1,53 @@
+{
+  "pack": "wiedemann-franz",
+  "proposer": "Claude, proposing in-session (2026-12-07). Includes the textbook law, historical rivals and typical AI-style slips.",
+  "candidates": [
+    {
+      "id": "W1",
+      "name": "Sommerfeld (quantum free electrons)",
+      "expression": "pi**2/3*(k_B/e)**2*sigma*T",
+      "params": {},
+      "rationale": "Fermi-Dirac electrons carry both heat and charge; Lorenz number pi^2/3 (k_B/e)^2."
+    },
+    {
+      "id": "W2",
+      "name": "Drude classical",
+      "expression": "3/2*(k_B/e)**2*sigma*T",
+      "params": {},
+      "rationale": "Classical Maxwell-Boltzmann electron gas."
+    },
+    {
+      "id": "W3",
+      "name": "Drude 1900 (two compensating errors)",
+      "expression": "3*(k_B/e)**2*sigma*T",
+      "params": {},
+      "rationale": "Drude's published value, which matched experiment by luck."
+    },
+    {
+      "id": "W4",
+      "name": "Missing square",
+      "expression": "pi**2/3*(k_B/e)*sigma*T",
+      "params": {},
+      "rationale": "Lorenz number with (k_B/e) to the first power."
+    },
+    {
+      "id": "W5",
+      "name": "No temperature",
+      "expression": "pi**2/3*(k_B/e)**2*sigma",
+      "params": {},
+      "rationale": "Drops the linear temperature dependence."
+    },
+    {
+      "id": "W6",
+      "name": "Fitted Lorenz number",
+      "expression": "L*sigma*T",
+      "params": {
+        "L": {
+          "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+          "guess": 2.5e-08
+        }
+      },
+      "rationale": "Empirical: let the metals choose the Lorenz number."
+    }
+  ]
+}

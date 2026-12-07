@@ -1,0 +1,60 @@
+{
+  "pack": "blackbody",
+  "proposer": "Claude, proposing in-session (2026-12-07). Includes the textbook law, historical rivals and typical AI-style slips.",
+  "candidates": [
+    {
+      "id": "B1",
+      "name": "Planck 1900",
+      "expression": "2*h*nu**3/c**2/(exp(h*nu/(k_B*T))-1)",
+      "params": {},
+      "rationale": "Quantised oscillator energies with Bose-Einstein occupation."
+    },
+    {
+      "id": "B2",
+      "name": "Rayleigh-Jeans",
+      "expression": "2*nu**2*k_B*T/c**2",
+      "params": {},
+      "rationale": "Classical equipartition: kT per electromagnetic mode."
+    },
+    {
+      "id": "B3",
+      "name": "Wien approximation",
+      "expression": "2*h*nu**3/c**2*exp(-h*nu/(k_B*T))",
+      "params": {},
+      "rationale": "Boltzmann tail without the -1; Wien's 1896 law in modern form."
+    },
+    {
+      "id": "B4",
+      "name": "Fermi-Dirac mix-up",
+      "expression": "2*h*nu**3/c**2/(exp(h*nu/(k_B*T))+1)",
+      "params": {},
+      "rationale": "Wrong quantum statistics for photons."
+    },
+    {
+      "id": "B5",
+      "name": "Missing k_B in the exponent",
+      "expression": "2*h*nu**3/c**2/(exp(h*nu/T)-1)",
+      "params": {},
+      "rationale": "A typical transcription slip."
+    },
+    {
+      "id": "B6",
+      "name": "Wrong power of frequency",
+      "expression": "2*h*nu**2/c**2/(exp(h*nu/(k_B*T))-1)",
+      "params": {},
+      "rationale": "Mode density counted in one dimension too few."
+    },
+    {
+      "id": "B7",
+      "name": "Planck with fitted emissivity",
+      "expression": "A*2*h*nu**3/c**2/(exp(h*nu/(k_B*T))-1)",
+      "params": {
+        "A": {
+          "unit": "1",
+          "guess": 0.9
+        }
+      },
+      "rationale": "Grey-body: lets the data decide whether the CMB is a perfect blackbody."
+    }
+  ]
+}

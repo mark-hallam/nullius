@@ -1,1 +1,160 @@
-# nullius
+# Nullius
+
+**Take nobody's word for it — not even an AI's.**
+
+*Nullius in verba* is the Royal Society's motto. Nullius applies it to AI-proposed laws of nature: Claude (or anyone) proposes a law, and three independent gates try to kill it. A law is believed only once it is **proven**, **measured** and **simulated**.
+
+| Gate | Authority | What it catches |
+|---|---|---|
+| **1. Lean** | The Lean 4 kernel computes the SI dimensions of both sides of the law and proves they match (`by decide`). Python only transcribes; it never does the dimension algebra. | Wrong exponents, missing constants, `exp()` of a quantity with units, fitted powers of dimensional quantities |
+| **2. Data** | Weighted χ² test against published measurements with their uncertainties. Fitted constants are learned on one part of the data and scored on held-out data. | Laws that are well-formed but wrong where we have measured |
+| **3. Simulation** | Trusted first-principles physics run where nobody has measured: N-body integration, the Schrödinger equation, Boltzmann transport, thermodynamic limits. | Laws that fit every measurement and are still wrong |
+
+The first failure kills the law, and the reason goes back to the proposer for the next round. Survivors are ranked by an information criterion that charges for every fitted constant.
+
+## First results: 32 laws, 4 domains, real data
+
+| Pack | Data | Laws | Killed by Lean | by data | by simulation | Survive |
+|---|---|---|---|---|---|---|
+| Orbital periods | NASA: 9 planets (fit), 12 moons of Jupiter and Saturn (held out) | 9 | 2 | 2 | 3 | 2 |
+| Thermal radiation | COBE/FIRAS cosmic microwave background spectrum, 43 frequencies | 7 | 2 | 3 | 0 | 2 |
+| One-electron atoms | NIST: 66 hydrogen levels (fit), 148 He⁺ levels (held out) | 10 | 1 | 5 | 2 | 2 |
+| Metals (materials) | 56 metallic elements at 300 K | 6 | 2 | 3 | 0 | 1 |
+
+**Five laws fit every real measurement and still died in simulation:**
+- Kepler with the central mass alone (41% wrong for an equal-mass binary star)
+- the reduced-mass mix-up (100% wrong for an equal-mass binary)
+- a spurious eccentricity factor (49% wrong on an eccentric orbit)
+- the empirical Rydberg formula (wrong by a factor of 207 for muonic hydrogen: it quietly bakes in the electron's mass)
+- a first-order reduced mass (collapses for positronium)
+
+**What the survivors measured:** 2π = 6.268 ± 0.021 from planetary orbits alone; the CMB temperature as 2.72501 ± 0.00001 K (statistical) with emissivity 1.00003 ± 0.00006; the Rydberg energy to 4 parts in a million from hydrogen levels.
+
+**A result we did not expect:** Sommerfeld's quantum Wiedemann–Franz law is *rejected* by the metals data at the 20% tolerance fixed in advance (p = 0.0008). Rare-earth metals carry up to twice the heat free electrons explain. The surviving empirical Lorenz number, 2.70 ± 0.10 × 10⁻⁸ W Ω K⁻², sits 11% above theory: heat carried by lattice vibrations and magnetic excitations. The textbook law is right about electrons; it is not a 20%-accurate law for every metal.
+
+## The referee is tested as hard as the laws
+
+- **Mutation testing (power).** 223 corrupted versions of the accepted laws (changed exponents, swapped quantities, dropped factors, flipped signs, constants nudged by 0.1%–10%): **all 223 killed**: 162 by Lean, 57 by data, 4 by simulation. Algebraically identical rewrites are detected numerically and skipped (`nullius mutate`).
+- **Monte Carlo calibration (false kills).** On synthetic data drawn from the pack's own noise model, the true law is wrongly killed 0–0.25% of the time (design: 0.1%). Smallest error caught 95% of the time: 3% (orbits), 0.1% (CMB), 0.01% (atoms), 30% (metals) (`nullius calibrate`).
+- **Differential testing.** Every run, 300 fresh random laws go through both the Lean kernel and an independent Python dimension checker; they must agree on every one.
+- **Metamorphic testing.** Every law Lean proves homogeneous must give identical physics in any system of units (kg, m, s, A, K rescaled independently), and every law it rejects must not. Equivalent rewrites, row order and candidate order must not change any verdict.
+- **Fuzzing, golden master, simulator convergence, every interface** (command line, Claude CLI, file mode, API, MCP over stdio).
+- **50 consecutive full runs** of the 85-test suite, each with fresh random seeds and a cold Lean cache: see [Testing](#testing).
+
+Building these tests found real bugs, all fixed: a parser hang on `1e99999999999` (fuzzer), a χ² bias that would have wrongly killed true laws a third of the time under large error floors (calibration), a loophole that let a wildly wrong law widen its own error bars, and fits that silently failed for tiny constants such as 2×10⁻¹⁸ J.
+
+## Quick start
+
+```bash
+git clone https://github.com/mark-hallam/nullius && cd nullius
+pip install -e ".[all]"
+# Lean 4 (no Mathlib needed)
+curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+  | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+
+nullius packs                                   # kepler, blackbody, hydrogen, wiedemann-franz
+nullius judge kepler candidates/kepler.json     # judge a file of laws
+nullius report runs/kepler/<timestamp>          # shareable HTML report
+nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
+nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
+python -m pytest -q -n auto tests               # 85 tests
+```
+
+### Let Claude propose (on your own Claude subscription)
+
+```bash
+nullius loop hydrogen --rounds 3                    # default: your Claude Code CLI (`claude -p`), no API key
+nullius loop hydrogen --proposer file               # paste each round's prompt into any Claude chat
+nullius loop hydrogen --proposer api                # Anthropic API (ANTHROPIC_API_KEY)
+```
+
+Or use it from **Claude Desktop** or **Claude Code** as tools (MCP): Claude proposes, Nullius judges, and Claude reads the kill reasons and tries again.
+
+```bash
+claude mcp add nullius -- nullius-mcp               # Claude Code (this repo also ships .mcp.json)
+```
+```json
+{ "mcpServers": { "nullius": { "command": "nullius-mcp" } } }
+```
+(add to `claude_desktop_config.json` for Claude Desktop). Then ask: *"Use Nullius. Read the hydrogen brief, propose laws, judge them, and iterate on the kill reasons."*
+
+### A real session: two rounds on one-electron atoms
+
+[`examples/live-session-hydrogen/`](examples/live-session-hydrogen/) is a complete file-mode run with Claude proposing:
+
+| Round | Claude proposed | Verdict |
+|---|---|---|
+| 1 | Bohr, fixed nucleus | killed by data: NIST levels are 0.054% off, because the nucleus moves |
+| 1 | Bohr with reduced mass | **survives** (best) |
+| 1 | Empirical Rydberg, `-R Z²/n²` | killed by data: He⁺ off by +0.047% |
+| 1 | Screened nuclear charge | survives, screening fitted as 0.000002 ± 0.000006 (none) |
+| 2 | Rydberg scaled by `M/(m+M)`, built from round 1's He⁺ kill reason | fits all 214 levels; **killed by simulation**, 207× wrong for muonic hydrogen |
+| 2 | Reduced-mass Bohr × (1 + c Z²/n) | survives, c = 0.00002 ± 0.00005 (no correction needed) |
+| 2 | First-order reduced mass | fits all data; **killed by simulation** for positronium |
+| 2 | Reduced-mass Bohr written with ħ | survives: an equivalent rewrite gets the same verdict |
+
+The kill reason from round 1 pointed Claude at the reduced-mass effect; the simulation then caught the data-driven fix that only works for electrons.
+
+## Candidate format
+
+```json
+{"name": "Fitted prefactor", "expression": "C*sqrt(a**3/(G*(M+m)))",
+ "params": {"C": {"unit": "1", "guess": 6.0}}, "rationale": "Let the data choose the constant."}
+```
+
+Expressions are tokenised against a whitelist (declared quantities, numbers, `+ - * / ** ( )`, `pi`, `exp log sqrt sin cos tan sinh cosh tanh`), parsed unevaluated and checked for size before SymPy evaluates them. Units are SI base-unit expressions (`kg m s A K mol cd`).
+
+## Adding a pack
+
+A pack is one Python file (see `nullius/packs/kepler.py`): the target and input quantities with units, a `load()` returning measurements with uncertainties and a train/held-out split, a `simulate(predict)` returning checks against trusted physics, and a model-error floor **fixed in advance from physics, never tuned to make a law pass**. New packs (new datasets and simulators) are the most valuable contribution: each one is a new verifier.
+
+## Testing
+
+Every test session starts with an empty Lean cache, so each run re-proves every law with the Lean kernel; every randomised test draws fresh seeds (reproduce with `NULLIUS_SEED`).
+
+| Test type | What it checks |
+|---|---|
+| core | parser safety, units, expected verdicts for all 32 laws, malformed proposals, data integrity |
+| differential | Lean kernel vs Python dimension checker on 300 random laws per run |
+| metamorphic | unit covariance ⇔ Lean verdict; equivalent rewrites; row and candidate order |
+| power and calibration | mutation kill rate; Monte Carlo false-kill rate and power |
+| fuzz | random text and token soup never crash or hang; garbage never survives |
+| simulators | two-body convergence, Schrödinger vs closed form, Boltzmann limit, energy integral |
+| interfaces | command line, Claude CLI, file and API proposers, MCP in-process and over stdio |
+| golden and Lean | every number reproduces; standalone proof files agree with batch checks; cache on/off identical; one Lean process per batch |
+
+**50 consecutive full runs: 50 of 50 passed, 4,250 of 4,250 tests** (about 25 seconds per run on 2 CPU cores). Across them: about 15,000 random laws checked by both Lean and Python with zero disagreements, about 35,000 fuzzed inputs, and 24,000 synthetic-data calibration trials. The published tree adds only packaging to the code those runs used (NIST data downloaded on first use) and passes the same 85 tests.
+
+## Speed
+
+All formal checks in a batch run in one Lean process, results are cached by a hash of (Lean version, kernel, law), and each simulation runs once per pack instead of once per law. A pack now judges in about 1 second instead of 3–5. The speed-up was verified bit-identical against the previous engine before any statistical change.
+
+## Honest scope
+
+- Lean proves **dimensional consistency**: necessary for a law to be true, not sufficient. Deeper proofs (limits, symmetries, conservation laws) need Mathlib or Physlib and are on the roadmap.
+- Simulations are trusted only inside their own regime (Newtonian gravity, non-relativistic quantum mechanics, free-electron transport). They cannot judge new fundamental physics on their own.
+- Error floors are judgement calls made before fitting and stated in each pack; the CMB temperature uncertainty is statistical only (FIRAS calibration adds about 1 mK).
+
+## Related work
+
+Nullius builds on, and differs from:
+
+- **[Principia](https://github.com/AshishKumar4/Principia)** (2026): AI agents write candidate theories in Lean; the Lean kernel and pinned real evidence judge them (its pilot refutes local realism with the NIST loophole-free Bell test). Far deeper Lean formalisation than Nullius; no independent simulation gate.
+- **[Simul](https://github.com/dni/simul)** (2026): a Claude agent derives laws on bench electronics and a Lean-inspired trusted kernel certifies them on fresh measurements.
+- **[Albert](https://arxiv.org/abs/2603.28935)** (2026): an RL agent explores particle-physics theories under theoretical constraints, scored against LHC data.
+- **[AI-Descartes](https://arxiv.org/pdf/2210.12150)** and **[AI-Hilbert](https://arxiv.org/abs/2308.09474v3)**: symbolic regression or polynomial optimisation, checked against background theory and data.
+- **[PhysLean / Physlib](https://github.com/leanprover-community/physlib)**, **[SciExplorer](https://journals.aps.org/prx/pdf/10.1103/xnqc-q6nt)**, **[OpenEvolve](https://github.com/codelion/openevolve)**, and the position papers [*Can AI follow in Einstein's footsteps?*](https://arxiv.org/pdf/2607.27794) and [*The Future of AI-assisted Physics*](https://arxiv.org/abs/2610.14059), which argues that a checked proof does not establish that its definitions capture the intended physics. That gap is exactly what the data and simulation gates are for.
+
+To our knowledge, Nullius is the first open tool that combines an AI proposer, a Lean kernel check, real data and an independent first-principles simulation gate, and that measures its own power and false-kill rate.
+
+## Roadmap
+
+1. **A shared, crowd-sourced ledger** of every law tried: contributors donate their own Claude usage to propose; every submitted verdict is re-judged automatically before it is accepted; laws are fingerprinted so no one re-tries a dead law; a public leaderboard credits contributors.
+2. **Materials design**: Claude proposes crystals; charge balance in Lean; stability from machine-learned interatomic potentials and the Materials Project convex hull.
+3. **Deeper formal gate** with Physlib and Mathlib: limits, symmetries, conservation laws.
+
+## Licence and citation
+
+MIT © 2026 Mark Hallam. Keep the copyright notice in copies; if Nullius helps your work, please cite it (GitHub's "Cite this repository" button uses `CITATION.cff`).
+
+Created by **Mark Hallam**, built with Claude.

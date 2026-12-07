@@ -1,0 +1,521 @@
+{
+ "pack": "wiedemann-franz",
+ "title": "Heat and charge transport in metals (materials)",
+ "verdicts": [
+  {
+   "id": "W1",
+   "name": "Sommerfeld (quantum free electrons)",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T",
+   "params": {},
+   "rationale": "Fermi-Dirac electrons carry both heat and charge; Lorenz number pi^2/3 (k_B/e)^2.",
+   "survived": false,
+   "killed_by": "data",
+   "reason": "rejected by the data: chi2/dof = 1.7 (p = 0.0008); worst point Sr off by +55.1%",
+   "fitted": {},
+   "bic": 95.45587172672433,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": false,
+     "summary": "rejected by the data: chi2/dof = 1.7 (p = 0.0008); worst point Sr off by +55.1%",
+     "metrics": {
+      "chi2": 95.45587172672433,
+      "dof": 56,
+      "chi2_per_dof": 1.70456913797722,
+      "p_value": 0.0007975173818242569,
+      "max_abs_rel_err": 0.5511139740150264,
+      "median_abs_rel_err": 0.1033593915161505,
+      "worst_point": "Sr",
+      "fitted": {},
+      "bic": 95.45587172672433,
+      "note": "no free constants; scored on all 56 points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": true,
+     "summary": "agrees with simulation in all 6 regimes",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 0
+     },
+     "checks": [
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^0",
+       "predicted": 2.4430045090736663e-08,
+       "reference": 2.4429707539785742e-08,
+       "rel_err": 1.3817232579284089e-05,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
+       "predicted": 2.4430045090736663e-08,
+       "reference": 2.4429723602113955e-08,
+       "rel_err": 1.3159732297591033e-05,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^1.5",
+       "predicted": 2.4430045090736663e-08,
+       "reference": 2.4430237983909015e-08,
+       "rel_err": -7.89567307855499e-06,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^0",
+       "predicted": 2.4430045090736663e-08,
+       "reference": 2.4427935721618994e-08,
+       "rel_err": 8.635069052528922e-05,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
+       "predicted": 2.4430045090736663e-08,
+       "reference": 2.442803571743108e-08,
+       "rel_err": 8.225685146470597e-05,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^1.5",
+       "predicted": 2.4430045090736663e-08,
+       "reference": 2.4431250714406983e-08,
+       "rel_err": -4.9347603379499366e-05,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "W2",
+   "name": "Drude classical",
+   "expression": "3/2*(k_B/e)**2*sigma*T",
+   "params": {},
+   "rationale": "Classical Maxwell-Boltzmann electron gas.",
+   "survived": false,
+   "killed_by": "data",
+   "reason": "rejected by the data: chi2/dof = 21.6 (p = 1e-216); worst point Gd off by -76.8%",
+   "fitted": {},
+   "bic": 1211.558773999373,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": false,
+     "summary": "rejected by the data: chi2/dof = 21.6 (p = 1e-216); worst point Gd off by -76.8%",
+     "metrics": {
+      "chi2": 1211.558773999373,
+      "dof": 56,
+      "chi2_per_dof": 21.634978107131662,
+      "p_value": 1.0438305689185835e-216,
+      "max_abs_rel_err": 0.7681034375579934,
+      "median_abs_rel_err": 0.56655676719838,
+      "worst_point": "Gd",
+      "fitted": {},
+      "bic": 1211.558773999373,
+      "note": "no free constants; scored on all 56 points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": false,
+     "summary": "fails 6/6 simulation checks; worst: electron gas kT/E_F=0.005, tau~E^1.5 (predicted 1.114e-08 vs 2.443e-08, -54.4%)",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 6
+     },
+     "checks": [
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^0",
+       "predicted": 1.1138764882631051e-08,
+       "reference": 2.4429707539785742e-08,
+       "rel_err": -0.5440483737068618,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
+       "predicted": 1.1138764882631051e-08,
+       "reference": 2.4429723602113955e-08,
+       "rel_err": -0.5440486734910422,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^1.5",
+       "predicted": 1.1138764882631051e-08,
+       "reference": 2.4430237983909015e-08,
+       "rel_err": -0.5440582736047188,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^0",
+       "predicted": 1.1138764882631053e-08,
+       "reference": 2.4427935721618994e-08,
+       "rel_err": -0.5440153024157043,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
+       "predicted": 1.1138764882631053e-08,
+       "reference": 2.442803571743108e-08,
+       "rel_err": -0.5440171689824909,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^1.5",
+       "predicted": 1.1138764882631053e-08,
+       "reference": 2.4431250714406983e-08,
+       "rel_err": -0.5440771734186093,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "W3",
+   "name": "Drude 1900 (two compensating errors)",
+   "expression": "3*(k_B/e)**2*sigma*T",
+   "params": {},
+   "rationale": "Drude's published value, which matched experiment by luck.",
+   "survived": false,
+   "killed_by": "data",
+   "reason": "rejected by the data: chi2/dof = 2.45 (p = 9.7e-09); worst point Gd off by -53.6%",
+   "fitted": {},
+   "bic": 137.0252468755035,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": false,
+     "summary": "rejected by the data: chi2/dof = 2.45 (p = 9.7e-09); worst point Gd off by -53.6%",
+     "metrics": {
+      "chi2": 137.0252468755035,
+      "dof": 56,
+      "chi2_per_dof": 2.4468794084911343,
+      "p_value": 9.671067342051182e-09,
+      "max_abs_rel_err": 0.5362068751159867,
+      "median_abs_rel_err": 0.13707346655294161,
+      "worst_point": "Gd",
+      "fitted": {},
+      "bic": 137.0252468755035,
+      "note": "no free constants; scored on all 56 points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": false,
+     "summary": "fails 6/6 simulation checks; worst: electron gas kT/E_F=0.005, tau~E^1.5 (predicted 2.228e-08 vs 2.443e-08, -8.82%)",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 6
+     },
+     "checks": [
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^0",
+       "predicted": 2.2277529765262102e-08,
+       "reference": 2.4429707539785742e-08,
+       "rel_err": -0.08809674741372346,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
+       "predicted": 2.2277529765262102e-08,
+       "reference": 2.4429723602113955e-08,
+       "rel_err": -0.08809734698208453,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^1.5",
+       "predicted": 2.2277529765262102e-08,
+       "reference": 2.4430237983909015e-08,
+       "rel_err": -0.08811654720943755,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^0",
+       "predicted": 2.2277529765262105e-08,
+       "reference": 2.4427935721618994e-08,
+       "rel_err": -0.08803060483140847,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
+       "predicted": 2.2277529765262105e-08,
+       "reference": 2.442803571743108e-08,
+       "rel_err": -0.08803433796498181,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^1.5",
+       "predicted": 2.2277529765262105e-08,
+       "reference": 2.4431250714406983e-08,
+       "rel_err": -0.08815434683721858,
+       "tol": 0.01,
+       "sigma_pred": 0.0,
+       "passed": 0.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "W4",
+   "name": "Missing square",
+   "expression": "pi**2/3*(k_B/e)*sigma*T",
+   "params": {},
+   "rationale": "Lorenz number with (k_B/e) to the first power.",
+   "survived": false,
+   "killed_by": "formal",
+   "reason": "Lean proved the law is NOT dimensionally homogeneous: right side is [m^-1 A] but kappa is [kg m s^-3 K^-1]",
+   "fitted": {},
+   "bic": null,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": false,
+     "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [m^-1 A] but kappa is [kg m s^-3 K^-1]",
+     "metrics": {
+      "python_diagnosis": "right side is [m^-1 A] but kappa is [kg m s^-3 K^-1]",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    }
+   ]
+  },
+  {
+   "id": "W5",
+   "name": "No temperature",
+   "expression": "pi**2/3*(k_B/e)**2*sigma",
+   "params": {},
+   "rationale": "Drops the linear temperature dependence.",
+   "survived": false,
+   "killed_by": "formal",
+   "reason": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg m s^-3 K^-2] but kappa is [kg m s^-3 K^-1]",
+   "fitted": {},
+   "bic": null,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": false,
+     "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg m s^-3 K^-2] but kappa is [kg m s^-3 K^-1]",
+     "metrics": {
+      "python_diagnosis": "right side is [kg m s^-3 K^-2] but kappa is [kg m s^-3 K^-1]",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    }
+   ]
+  },
+  {
+   "id": "W6",
+   "name": "Fitted Lorenz number",
+   "expression": "L*sigma*T",
+   "params": {
+    "L": {
+     "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+     "guess": 2.5e-08
+    }
+   },
+   "rationale": "Empirical: let the metals choose the Lorenz number.",
+   "survived": true,
+   "killed_by": null,
+   "reason": "passed formal, data and simulation gates",
+   "fitted": {
+    "L": [
+     2.7025195316567223e-08,
+     1.021456384668045e-09
+    ]
+   },
+   "bic": 81.2868180233841,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": true,
+     "summary": "consistent with the data: chi2/dof = 1.28 (p = 0.15); worst point Ho off by -37.7%",
+     "metrics": {
+      "chi2": 35.73141858919508,
+      "dof": 28,
+      "chi2_per_dof": 1.2761220924712529,
+      "p_value": 0.14956530512023922,
+      "max_abs_rel_err": 0.3774908941208409,
+      "median_abs_rel_err": 0.16332516895055318,
+      "worst_point": "Ho",
+      "fitted": {
+       "L": [
+        2.7025195316567223e-08,
+        1.021456384668045e-09
+       ]
+      },
+      "bic": 81.2868180233841,
+      "note": "fitted L on 28 training points; scored on 28 held-out points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": true,
+     "summary": "agrees with simulation in all 6 regimes",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 0
+     },
+     "checks": [
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^0",
+       "predicted": 2.7025195316567217e-08,
+       "reference": 2.4429707539785742e-08,
+       "rel_err": 0.10624309654769769,
+       "tol": 0.01,
+       "sigma_pred": 1.0214563849154616e-09,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^-0.5",
+       "predicted": 2.7025195316567217e-08,
+       "reference": 2.4429723602113955e-08,
+       "rel_err": 0.10624236920259998,
+       "tol": 0.01,
+       "sigma_pred": 1.0214563849154616e-09,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.002, tau~E^1.5",
+       "predicted": 2.7025195316567217e-08,
+       "reference": 2.4430237983909015e-08,
+       "rel_err": 0.10621907712758963,
+       "tol": 0.01,
+       "sigma_pred": 1.0214563849154616e-09,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^0",
+       "predicted": 2.7025195316567223e-08,
+       "reference": 2.4427935721618994e-08,
+       "rel_err": 0.10632333507614505,
+       "tol": 0.01,
+       "sigma_pred": 1.021456384782931e-09,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^-0.5",
+       "predicted": 2.7025195316567223e-08,
+       "reference": 2.442803571743108e-08,
+       "rel_err": 0.10631880635752027,
+       "tol": 0.01,
+       "sigma_pred": 1.021456384782931e-09,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      },
+      {
+       "name": "electron gas kT/E_F=0.005, tau~E^1.5",
+       "predicted": 2.7025195316567223e-08,
+       "reference": 2.4431250714406983e-08,
+       "rel_err": 0.10617322184944894,
+       "tol": 0.01,
+       "sigma_pred": 1.021456384782931e-09,
+       "passed": 1.0,
+       "note": "kappa/(sigma T) from Boltzmann transport, Fermi-Dirac statistics"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+  "pack": "kepler",
+  "proposer": "Claude, proposing in-session (2026-12-07). Includes the textbook law, historical rivals and typical AI-style slips.",
+  "candidates": [
+    {
+      "id": "K1",
+      "name": "Newton two-body law",
+      "expression": "2*pi*sqrt(a**3/(G*(M+m)))",
+      "params": {},
+      "rationale": "Newton's gravitation for two bodies orbiting their common centre of mass."
+    },
+    {
+      "id": "K2",
+      "name": "Kepler with central mass only",
+      "expression": "2*pi*sqrt(a**3/(G*M))",
+      "params": {},
+      "rationale": "Treat the central body as fixed; the usual textbook simplification."
+    },
+    {
+      "id": "K3",
+      "name": "Reduced-mass mix-up",
+      "expression": "2*pi*sqrt(a**3*(M+m)/(G*M**2))",
+      "params": {},
+      "rationale": "Puts the mass correction on the wrong side; identical to K2 when m << M."
+    },
+    {
+      "id": "K4",
+      "name": "Missing 2 pi",
+      "expression": "sqrt(a**3/(G*(M+m)))",
+      "params": {},
+      "rationale": "Right scaling, angular frequency confused with period."
+    },
+    {
+      "id": "K5",
+      "name": "Wrong exponent on a",
+      "expression": "2*pi*sqrt(a**2/(G*M))",
+      "params": {},
+      "rationale": "Period proportional to distance; a dimensional slip."
+    },
+    {
+      "id": "K6",
+      "name": "Pure power law",
+      "expression": "K*a**1.5",
+      "params": {
+        "K": {
+          "unit": "s/m**1.5",
+          "guess": 5e-10
+        }
+      },
+      "rationale": "Kepler's 1619 empirical law with a fitted constant; no mass dependence."
+    },
+    {
+      "id": "K7",
+      "name": "Spurious eccentricity factor",
+      "expression": "2*pi*sqrt(a**3/(G*(M+m)))/(1-e**2)**0.75",
+      "params": {},
+      "rationale": "Confuses the semi-major axis with the semi-latus rectum."
+    },
+    {
+      "id": "K8",
+      "name": "Fitted prefactor",
+      "expression": "C*sqrt(a**3/(G*(M+m)))",
+      "params": {
+        "C": {
+          "unit": "1",
+          "guess": 6.0
+        }
+      },
+      "rationale": "Let the data choose the dimensionless constant."
+    },
+    {
+      "id": "K9",
+      "name": "Fitted power on a dimensional quantity",
+      "expression": "2*pi*(a**3/(G*(M+m)))**p",
+      "params": {
+        "p": {
+          "unit": "1",
+          "guess": 0.5
+        }
+      },
+      "rationale": "Let the data choose the exponent."
+    }
+  ]
+}

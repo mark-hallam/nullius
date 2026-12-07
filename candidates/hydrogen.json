@@ -1,0 +1,91 @@
+{
+  "pack": "hydrogen",
+  "proposer": "Claude, proposing in-session (2026-12-07). Includes the textbook law, historical rivals and typical AI-style slips.",
+  "candidates": [
+    {
+      "id": "H1",
+      "name": "Bohr with reduced mass",
+      "expression": "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*h**2*n**2)",
+      "params": {},
+      "rationale": "Schrodinger/Bohr levels with the two-body reduced mass."
+    },
+    {
+      "id": "H2",
+      "name": "Bohr, infinite nuclear mass",
+      "expression": "-m*Z**2*e**4/(8*eps0**2*h**2*n**2)",
+      "params": {},
+      "rationale": "The textbook simplification: the nucleus does not move."
+    },
+    {
+      "id": "H3",
+      "name": "No nuclear charge",
+      "expression": "-(m*M/(m+M))*e**4/(8*eps0**2*h**2*n**2)",
+      "params": {},
+      "rationale": "Hydrogen-only formula applied to every ion."
+    },
+    {
+      "id": "H4",
+      "name": "1/n instead of 1/n^2",
+      "expression": "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*h**2*n)",
+      "params": {},
+      "rationale": "Wrong quantum-number scaling."
+    },
+    {
+      "id": "H5",
+      "name": "e^2 instead of e^4",
+      "expression": "-(m*M/(m+M))*Z**2*e**2/(8*eps0**2*h**2*n**2)",
+      "params": {},
+      "rationale": "A dimensional slip in the Coulomb coupling."
+    },
+    {
+      "id": "H6",
+      "name": "h and hbar mixed up",
+      "expression": "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*hbar**2*n**2)",
+      "params": {},
+      "rationale": "Writes hbar where the formula needs h."
+    },
+    {
+      "id": "H7",
+      "name": "Fitted Rydberg energy, no mass correction",
+      "expression": "-R*Z**2/n**2",
+      "params": {
+        "R": {
+          "unit": "kg*m**2/s**2",
+          "guess": 2.2e-18
+        }
+      },
+      "rationale": "Empirical Rydberg formula with Z^2 scaling."
+    },
+    {
+      "id": "H8",
+      "name": "Fitted Rydberg energy with reduced mass",
+      "expression": "-R*Z**2*M/((m+M)*n**2)",
+      "params": {
+        "R": {
+          "unit": "kg*m**2/s**2",
+          "guess": 2.2e-18
+        }
+      },
+      "rationale": "Let the data choose the Rydberg energy; keep the mass correction."
+    },
+    {
+      "id": "H9",
+      "name": "Quantum defect, fitted",
+      "expression": "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*h**2*(n-d)**2)",
+      "params": {
+        "d": {
+          "unit": "1",
+          "guess": 0.01
+        }
+      },
+      "rationale": "Alkali-style quantum defect, as if hydrogen had a core."
+    },
+    {
+      "id": "H10",
+      "name": "First-order reduced mass",
+      "expression": "-m*(1-m/M)*Z**2*e**4/(8*eps0**2*h**2*n**2)",
+      "params": {},
+      "rationale": "Expands the reduced mass to first order in m/M."
+    }
+  ]
+}

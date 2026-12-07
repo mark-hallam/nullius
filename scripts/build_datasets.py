@@ -1,0 +1,152 @@
+"""Rebuild the packaged CSV datasets from the raw public sources.
+
+Usage:
+  python scripts/build_datasets.py RAW_DIR
+
+RAW_DIR must contain (downloaded unmodified, see nullius/packs/data/SOURCES.md):
+  nasa/planetary_index.html     https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  nasa/sunfact.html             https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html
+  nasa/joviansatfact.html       https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html
+  nasa/saturniansatfact.html    https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html
+  firas/firas_monopole_spec_v1.txt
+      https://lambda.gsfc.nasa.gov/data/cobe/firas/monopole_spec/firas_monopole_spec_v1.txt
+  pymatgen_periodic_table.json  pymatgen 2025.1.9 wheel: pymatgen/core/periodic_table.json
+  nist/h1.csv, nist/he2.csv     NIST ASD energy levels, H I and He II (optional: the pack downloads them itself)
+"""
+import csv
+import html
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent.parent / "nullius" / "packs" / "data"
+
+
+def table_rows(path):
+    text = Path(path).read_text(encoding="latin-1")
+    text = re.sub(r"(?is)<(script|style).*?</\1>", "", text)
+    rows = []
+    for tr in re.findall(r"(?is)<tr.*?>(.*?)</tr>", text):
+        cells = [html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c))).strip()
+                 for c in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", tr)]
+        if any(cells):
+            rows.append(cells)
+    return rows
+
+
+def num_and_sigma(s):
+    """Parse a published number; sigma = std of rounding to its last digit (unit/sqrt 12)."""
+    s = s.replace(",", "").replace("*", "").strip()
+    m = re.fullmatch(r"-?\d+(\.(\d*))?", s)
+    if not m:
+        raise ValueError(f"not a number: {s!r}")
+    decimals = len(m.group(2)) if m.group(2) is not None else 0
+    return float(s), 10.0 ** (-decimals) / math.sqrt(12)
+
+
+def kepler(raw):
+    rows = table_rows(raw / "nasa/planetary_index.html")
+    header = next(r for r in rows if len(r) > 1 and r[1] == "MERCURY")
+    get = {r[0].split(" (")[0]: r for r in rows if r and r[0]}
+    sun = {r[0].split(" (")[0]: r for r in table_rows(raw / "nasa/sunfact.html") if r}
+    M_sun, sM_sun = num_and_sigma(sun["Mass"][1])
+    out = []
+    for j, body in enumerate(header[1:], start=1):
+        if body == "MOON":  # orbits Earth, not the Sun
+            continue
+        m, sm = num_and_sigma(get["Mass"][j])
+        a, sa = num_and_sigma(get["Distance from Sun"][j])
+        T, sT = num_and_sigma(get["Orbital Period"][j])
+        e, _ = num_and_sigma(get["Orbital Eccentricity"][j])
+        out.append(dict(body=body.title(), primary="Sun", a_m=a * 1e9, sigma_a_m=sa * 1e9,
+                        M_kg=M_sun * 1e24, sigma_M_kg=sM_sun * 1e24, m_kg=m * 1e24,
+                        sigma_m_kg=sm * 1e24, e=e, T_s=T * 86400, sigma_T_s=sT * 86400))
+    planets = {o["body"]: o for o in out}
+    for fname, primary, section in [("joviansatfact.html", "Jupiter", "Galilean Satellites"),
+                                    ("saturniansatfact.html", "Saturn", "Major Satellites")]:
+        rows = table_rows(raw / "nasa" / fname)
+        masses, orbits, where = {}, {}, None
+        for r in rows:
+            if r[0] in ("Galilean Satellites", "Major Satellites"):
+                where = "first" if where is None else "second"
+                continue
+            if r[0] == "Lesser Satellites":
+                where = where + "-done" if where else where
+                continue
+            if where == "first" and len(r) >= 2:
+                masses[r[0].split(" (")[0]] = r[1]
+            elif where == "second" and len(r) >= 7:
+                orbits[r[0].split(" (")[0]] = r
+        P = planets[primary]
+        for name, r in orbits.items():
+            m, sm = num_and_sigma(masses[name])
+            a, sa = num_and_sigma(r[1])
+            T, sT = num_and_sigma(r[3])
+            e, _ = num_and_sigma(r[6])
+            out.append(dict(body=name, primary=primary, a_m=a * 1e6, sigma_a_m=sa * 1e6,
+                            M_kg=P["m_kg"], sigma_M_kg=P["sigma_m_kg"], m_kg=m * 1e20,
+                            sigma_m_kg=sm * 1e20, e=e, T_s=T * 86400, sigma_T_s=sT * 86400))
+    write(OUT / "kepler_orbits.csv", out)
+
+
+def firas(raw):
+    out = []
+    for line in (raw / "firas/firas_monopole_spec_v1.txt").read_text().splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            f, I, res, sig, gal = line.split()
+            out.append(dict(freq_cm1=f, intensity_MJy_sr=I, residual_kJy_sr=res,
+                            sigma_kJy_sr=sig, galaxy_kJy_sr=gal))
+    write(OUT / "firas_monopole.csv", out)
+
+
+# Metals by standard periodic-table classification, fixed before looking at any fit.
+METALS = ("Li Na K Rb Cs Be Mg Ca Sr Ba "
+          "Sc Ti V Cr Mn Fe Co Ni Cu Zn Y Zr Nb Mo Ru Rh Pd Ag Cd Hf Ta W Re Os Ir Pt Au "
+          "Al Ga In Sn Tl Pb Bi "
+          "La Ce Pr Nd Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Th U").split()
+# Excluded a priori: Hg (liquid at 300 K); Tc, Pm and short-lived actinides (no stable
+# isotopes, tabulated values are largely estimates).
+
+
+def metals(raw):
+    data = json.loads((raw / "pymatgen_periodic_table.json").read_text())
+    out = []
+    for el in METALS:
+        rho_s, k_s = data[el].get("Electrical resistivity"), data[el].get("Thermal conductivity")
+        if not rho_s or not k_s or "no data" in (rho_s + k_s).lower():
+            continue
+        m = re.match(r"\s*([\d.]+)\s*10<sup>(-?\d+)</sup>", rho_s)
+        k = re.match(r"\s*([\d.]+)", k_s)
+        if not (m and k):
+            continue
+        rho = float(m.group(1)) * 10.0 ** int(m.group(2))
+        out.append(dict(element=el, resistivity_ohm_m=f"{rho:.4g}", thermal_conductivity_W_mK=k.group(1)))
+    write(OUT / "metals_transport.csv", out)
+
+
+def hydrogenic(raw):
+    """NIST ASD levels are not redistributed: this writes them to the user data cache
+    (the hydrogen pack downloads them itself on first use if they are missing)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from nullius.packs import hydrogen
+    texts = {sp: (raw / f).read_text() for sp, f in [("H I", "nist/h1.csv"), ("He II", "nist/he2.csv")]}
+    print("wrote", hydrogen.build(texts, hydrogen.data_path()))
+
+
+def write(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {len(rows):3d} rows -> {path}")
+
+
+if __name__ == "__main__":
+    raw = Path(sys.argv[1])
+    kepler(raw)
+    firas(raw)
+    metals(raw)
+    hydrogenic(raw)

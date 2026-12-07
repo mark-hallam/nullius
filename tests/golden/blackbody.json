@@ -1,0 +1,682 @@
+{
+ "pack": "blackbody",
+ "title": "Thermal radiation spectrum (physics)",
+ "verdicts": [
+  {
+   "id": "B1",
+   "name": "Planck 1900",
+   "expression": "2*h*nu**3/c**2/(exp(h*nu/(k_B*T))-1)",
+   "params": {},
+   "rationale": "Quantised oscillator energies with Bose-Einstein occupation.",
+   "survived": true,
+   "killed_by": null,
+   "reason": "passed formal, data and simulation gates",
+   "fitted": {
+    "T": [
+     2.7250131754239817,
+     1.0765007439839568e-05
+    ]
+   },
+   "bic": 48.93862508050781,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": true,
+     "summary": "consistent with the data: chi2/dof = 1.09 (p = 0.35); worst point 20.87 cm^-1 off by +2.01%",
+     "metrics": {
+      "chi2": 22.872143103568295,
+      "dof": 21,
+      "chi2_per_dof": 1.0891496715984903,
+      "p_value": 0.35083322476259055,
+      "max_abs_rel_err": 0.0200727135242911,
+      "median_abs_rel_err": 0.00017353655554655552,
+      "worst_point": "20.87 cm^-1",
+      "fitted": {
+       "T": [
+        2.7250131754239817,
+        1.0765007439839568e-05
+       ]
+      },
+      "bic": 48.93862508050781,
+      "note": "fitted T on 22 training points; scored on 21 held-out points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": true,
+     "summary": "agrees with simulation in all 6 regimes",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 0
+     },
+     "checks": [
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 2.725 K",
+       "predicted": 2.699008075077498e-26,
+       "reference": 2.699143029980879e-26,
+       "rel_err": -4.999916709924809e-05,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 2.725 K",
+       "predicted": 1.7528071315065137e-17,
+       "reference": 1.7528071315065137e-17,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 300 K",
+       "predicted": 3.6013756863621704e-20,
+       "reference": 3.6015557611504895e-20,
+       "rel_err": -4.999916709927151e-05,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 300 K",
+       "predicted": 2.338828492059443e-11,
+       "reference": 2.338828492059443e-11,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 5772 K",
+       "predicted": 2.564977922322833e-16,
+       "reference": 2.56510617549513e-16,
+       "rel_err": -4.999916709957414e-05,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 5772 K",
+       "predicted": 1.665764410236195e-07,
+       "reference": 1.665764410236195e-07,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Rayleigh-Jeans",
+   "expression": "2*nu**2*k_B*T/c**2",
+   "params": {},
+   "rationale": "Classical equipartition: kT per electromagnetic mode.",
+   "survived": false,
+   "killed_by": "data",
+   "reason": "rejected by the data: chi2/dof = 1.66e+08 (p = 0); worst point 20.87 cm^-1 off by +5.81e+03%",
+   "fitted": {
+    "T": [
+     0.02852307929487803,
+     1.0717325043546635e-06
+    ]
+   },
+   "bic": 7040731721.351732,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": false,
+     "summary": "rejected by the data: chi2/dof = 1.66e+08 (p = 0); worst point 20.87 cm^-1 off by +5.81e+03%",
+     "metrics": {
+      "chi2": 3490495475.1854806,
+      "dof": 21,
+      "chi2_per_dof": 166214070.24692765,
+      "p_value": 0.0,
+      "max_abs_rel_err": 58.135969373675685,
+      "median_abs_rel_err": 0.956369897422987,
+      "worst_point": "20.87 cm^-1",
+      "fitted": {
+       "T": [
+        0.02852307929487803,
+        1.0717325043546635e-06
+       ]
+      },
+      "bic": 7040731721.351732,
+      "note": "fitted T on 22 training points; scored on 21 held-out points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": false,
+     "summary": "fails 3/6 simulation checks; worst: finite total energy, T = 5772 K (predicted 0.03502 vs 0.004378, +700%)",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 3
+     },
+     "checks": [
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 2.725 K",
+       "predicted": 2.699143029980879e-26,
+       "reference": 2.699143029980879e-26,
+       "rel_err": 0.0,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 2.725 K",
+       "predicted": 3.685229958744109e-12,
+       "reference": 4.606806538845066e-13,
+       "rel_err": 6.999532708113248,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 300 K",
+       "predicted": 3.6015557611504895e-20,
+       "reference": 3.6015557611504895e-20,
+       "rel_err": 0.0,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 300 K",
+       "predicted": 4.9173241438684454e-06,
+       "reference": 6.147014236070583e-07,
+       "rel_err": 6.999532708113256,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 5772 K",
+       "predicted": 2.56510617549513e-16,
+       "reference": 2.56510617549513e-16,
+       "rel_err": 0.0,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 5772 K",
+       "predicted": 0.03502224972998618,
+       "reference": 0.004378036943891239,
+       "rel_err": 6.99953270811326,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "name": "Wien approximation",
+   "expression": "2*h*nu**3/c**2*exp(-h*nu/(k_B*T))",
+   "params": {},
+   "rationale": "Boltzmann tail without the -1; Wien's 1896 law in modern form.",
+   "survived": false,
+   "killed_by": "data",
+   "reason": "rejected by the data: chi2/dof = 7.8e+05 (p = 0); worst point 2.72 cm^-1 off by -22.9%",
+   "fitted": {
+    "T": [
+     2.746458252332565,
+     1.1115519093733685e-05
+    ]
+   },
+   "bic": 43959933.30525994,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": false,
+     "summary": "rejected by the data: chi2/dof = 7.8e+05 (p = 0); worst point 2.72 cm^-1 off by -22.9%",
+     "metrics": {
+      "chi2": 16383847.622482508,
+      "dof": 21,
+      "chi2_per_dof": 780183.2201182147,
+      "p_value": 0.0,
+      "max_abs_rel_err": 0.2292816793293647,
+      "median_abs_rel_err": 0.0607013036868516,
+      "worst_point": "2.72 cm^-1",
+      "fitted": {
+       "T": [
+        2.746458252332565,
+        1.1115519093733685e-05
+       ]
+      },
+      "bic": 43959933.30525994,
+      "note": "fitted T on 22 training points; scored on 21 held-out points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": false,
+     "summary": "fails 3/6 simulation checks; worst: classical limit (h nu/kT = 1e-4), T = 300 K (predicted 3.601e-24 vs 3.602e-20, -100%)",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 3
+     },
+     "checks": [
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 2.725 K",
+       "predicted": 2.6988731291731462e-30,
+       "reference": 2.699143029980879e-26,
+       "rel_err": -0.9999000099995,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 2.725 K",
+       "predicted": 1.619485821713698e-17,
+       "reference": 1.619485821713698e-17,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 300 K",
+       "predicted": 3.6011956235815535e-24,
+       "reference": 3.6015557611504895e-20,
+       "rel_err": -0.9999000099995001,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 300 K",
+       "predicted": 2.1609334616609102e-11,
+       "reference": 2.1609334616609102e-11,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 5772 K",
+       "predicted": 2.564849677702683e-20,
+       "reference": 2.56510617549513e-16,
+       "rel_err": -0.9999000099994999,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 5772 K",
+       "predicted": 1.5390637088372752e-07,
+       "reference": 1.5390637088372752e-07,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B4",
+   "name": "Fermi-Dirac mix-up",
+   "expression": "2*h*nu**3/c**2/(exp(h*nu/(k_B*T))+1)",
+   "params": {},
+   "rationale": "Wrong quantum statistics for photons.",
+   "survived": false,
+   "killed_by": "data",
+   "reason": "rejected by the data: chi2/dof = 2.31e+06 (p = 0); worst point 2.72 cm^-1 off by -37.5%",
+   "fitted": {
+    "T": [
+     2.7618547284594293,
+     1.1441226136302705e-05
+    ]
+   },
+   "bic": 122744298.52328561,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": false,
+     "summary": "rejected by the data: chi2/dof = 2.31e+06 (p = 0); worst point 2.72 cm^-1 off by -37.5%",
+     "metrics": {
+      "chi2": 48592312.369868316,
+      "dof": 21,
+      "chi2_per_dof": 2313919.636660396,
+      "p_value": 0.0,
+      "max_abs_rel_err": 0.3747298871226132,
+      "median_abs_rel_err": 0.10607285909983234,
+      "worst_point": "2.72 cm^-1",
+      "fitted": {
+       "T": [
+        2.7618547284594293,
+        1.1441226136302705e-05
+       ]
+      },
+      "bic": 122744298.52328561,
+      "note": "fitted T on 22 training points; scored on 21 held-out points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": false,
+     "summary": "fails 3/6 simulation checks; worst: classical limit (h nu/kT = 1e-4), T = 2.725 K (predicted 1.35e-30 vs 2.699e-26, -100%)",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 3
+     },
+     "checks": [
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 2.725 K",
+       "predicted": 1.3495040364147464e-30,
+       "reference": 2.699143029980879e-26,
+       "rel_err": -0.9999500025000001,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 2.725 K",
+       "predicted": 1.5337062400681943e-17,
+       "reference": 1.5337062400681943e-17,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 300 K",
+       "predicted": 1.800687841681291e-24,
+       "reference": 3.6015557611504895e-20,
+       "rel_err": -0.9999500025,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 300 K",
+       "predicted": 2.0464749305520078e-11,
+       "reference": 2.0464749305520078e-11,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 5772 K",
+       "predicted": 1.2824889600932307e-20,
+       "reference": 2.56510617549513e-16,
+       "rel_err": -0.9999500025,
+       "tol": 0.001,
+       "sigma_pred": 0.0,
+       "passed": false,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 5772 K",
+       "predicted": 1.4575438589566758e-07,
+       "reference": 1.4575438589566758e-07,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B5",
+   "name": "Missing k_B in the exponent",
+   "expression": "2*h*nu**3/c**2/(exp(h*nu/T)-1)",
+   "params": {},
+   "rationale": "A typical transcription slip.",
+   "survived": false,
+   "killed_by": "formal",
+   "reason": "Lean proved the law is NOT dimensionally homogeneous: exp() of a dimensional quantity [kg m^2 s^-2 K^-1]",
+   "fitted": {},
+   "bic": null,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": false,
+     "summary": "Lean proved the law is NOT dimensionally homogeneous: exp() of a dimensional quantity [kg m^2 s^-2 K^-1]",
+     "metrics": {
+      "python_diagnosis": "exp() of a dimensional quantity [kg m^2 s^-2 K^-1]",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    }
+   ]
+  },
+  {
+   "id": "B6",
+   "name": "Wrong power of frequency",
+   "expression": "2*h*nu**2/c**2/(exp(h*nu/(k_B*T))-1)",
+   "params": {},
+   "rationale": "Mode density counted in one dimension too few.",
+   "survived": false,
+   "killed_by": "formal",
+   "reason": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg s^-1] but B is [kg s^-2]",
+   "fitted": {},
+   "bic": null,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": false,
+     "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg s^-1] but B is [kg s^-2]",
+     "metrics": {
+      "python_diagnosis": "right side is [kg s^-1] but B is [kg s^-2]",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    }
+   ]
+  },
+  {
+   "id": "B7",
+   "name": "Planck with fitted emissivity",
+   "expression": "A*2*h*nu**3/c**2/(exp(h*nu/(k_B*T))-1)",
+   "params": {
+    "A": {
+     "unit": "1",
+     "guess": 0.9
+    }
+   },
+   "rationale": "Grey-body: lets the data decide whether the CMB is a perfect blackbody.",
+   "survived": true,
+   "killed_by": null,
+   "reason": "passed formal, data and simulation gates",
+   "fitted": {
+    "A": [
+     1.0000321478396537,
+     5.7921621875526785e-05
+    ],
+    "T": [
+     2.7249913969118706,
+     4.06879460780254e-05
+    ]
+   },
+   "bic": 52.92241724883165,
+   "gates": [
+    {
+     "gate": "formal",
+     "passed": true,
+     "summary": "Lean kernel proved the law dimensionally homogeneous",
+     "metrics": {
+      "python_diagnosis": "consistent",
+      "lean_and_python_agree": true
+     },
+     "checks": []
+    },
+    {
+     "gate": "data",
+     "passed": true,
+     "summary": "consistent with the data: chi2/dof = 1.11 (p = 0.32); worst point 20.87 cm^-1 off by +2%",
+     "metrics": {
+      "chi2": 23.40278977950542,
+      "dof": 21,
+      "chi2_per_dof": 1.1144185609288295,
+      "p_value": 0.32288415855683483,
+      "max_abs_rel_err": 0.020015672097954535,
+      "median_abs_rel_err": 0.00015958159887513313,
+      "worst_point": "20.87 cm^-1",
+      "fitted": {
+       "A": [
+        1.0000321478396537,
+        5.7921621875526785e-05
+       ],
+       "T": [
+        2.7249913969118706,
+        4.06879460780254e-05
+       ]
+      },
+      "bic": 52.92241724883165,
+      "note": "fitted A, T on 22 training points; scored on 21 held-out points"
+     },
+     "checks": []
+    },
+    {
+     "gate": "simulation",
+     "passed": true,
+     "summary": "agrees with simulation in all 6 regimes",
+     "metrics": {
+      "n_checks": 6,
+      "n_failed": 0
+     },
+     "checks": [
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 2.725 K",
+       "predicted": 2.69909484235632e-26,
+       "reference": 2.699143029980879e-26,
+       "rel_err": -1.7852934810673373e-05,
+       "tol": 0.001,
+       "sigma_pred": 1.5633092515413564e-30,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 2.725 K",
+       "predicted": 1.7528634804691195e-17,
+       "reference": 1.7528634804691195e-17,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 300 K",
+       "predicted": 3.601491462810269e-20,
+       "reference": 3.6015557611504895e-20,
+       "rel_err": -1.785293481066844e-05,
+       "tol": 0.001,
+       "sigma_pred": 2.0859752071331653e-24,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 300 K",
+       "predicted": 2.3389036803427842e-11,
+       "reference": 2.3389036803427842e-11,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      },
+      {
+       "name": "classical limit (h nu/kT = 1e-4), T = 5772 K",
+       "predicted": 2.5650603808217957e-16,
+       "reference": 2.56510617549513e-16,
+       "rel_err": -1.785293481092524e-05,
+       "tol": 0.001,
+       "sigma_pred": 1.4856768130179972e-20,
+       "passed": true,
+       "note": "Rayleigh-Jeans equipartition must hold as nu -> 0"
+      },
+      {
+       "name": "finite total energy, T = 5772 K",
+       "predicted": 1.665817960963377e-07,
+       "reference": 1.665817960963377e-07,
+       "rel_err": 0.0,
+       "tol": 1e-06,
+       "sigma_pred": 0.0,
+       "passed": true,
+       "note": "integral to h nu = 160 kT vs 80 kT must have converged"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

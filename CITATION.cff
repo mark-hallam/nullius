@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Nullius in your work, please cite it as below."
+title: "Nullius: take nobody's word for it"
+abstract: >-
+  An open falsification engine for AI-proposed laws of nature. Claude proposes;
+  the Lean kernel proves dimensional consistency, real measurements test the law,
+  and first-principles simulation tests it where no data exists. The first failure
+  kills the law, and the reason goes back to the proposer.
+authors:
+  - family-names: Hallam
+    given-names: Mark
+type: software
+license: MIT
+repository-code: "https://github.com/mark-hallam/nullius"
+version: 0.1.0
+date-released: 2026-12-07
+keywords:
+  - falsification
+  - physics
+  - materials science
+  - Lean 4
+  - AI for science
+  - Claude

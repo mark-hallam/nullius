@@ -1,0 +1,13 @@
+[
+  {"name": "Rydberg scaled by the nuclear mass ratio", "expression": "-R*Z**2*M/((m+M)*n**2)",
+   "params": {"R": {"unit": "kg*m**2/s**2", "guess": 2.18e-18}},
+   "rationale": "The He+ residual (+0.047%) matches the reduced-mass ratio, so put M/(m+M) into the empirical scale."},
+  {"name": "Reduced-mass Bohr with a relativistic-style correction",
+   "expression": "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*h**2*n**2)*(1 + c*Z**2/n)",
+   "params": {"c": {"unit": "1", "guess": 1e-5}},
+   "rationale": "Fine structure grows like Z^2/n; test whether the data want such a term."},
+  {"name": "First-order reduced mass", "expression": "-m*(1-m/M)*Z**2*e**4/(8*eps0**2*h**2*n**2)", "params": {},
+   "rationale": "Cheaper expansion of the reduced mass, since m/M is tiny for real atoms."},
+  {"name": "Reduced-mass Bohr written with hbar", "expression": "-(m*M/(m+M))*Z**2*e**4/(32*pi**2*eps0**2*hbar**2*n**2)",
+   "params": {}, "rationale": "Same physics as the survivor in hbar form, as a consistency check."}
+]

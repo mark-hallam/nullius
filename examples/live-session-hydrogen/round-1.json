@@ -1,0 +1,12 @@
+[
+  {"name": "Bohr, fixed nucleus", "expression": "-m*Z**2*e**4/(8*eps0**2*h**2*n**2)", "params": {},
+   "rationale": "Coulomb bound states with an infinitely heavy nucleus: the textbook Bohr levels."},
+  {"name": "Bohr with reduced mass", "expression": "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*h**2*n**2)", "params": {},
+   "rationale": "Both bodies orbit their centre of mass, so the electron mass becomes the reduced mass."},
+  {"name": "Empirical Rydberg with Z squared", "expression": "-R*Z**2/n**2",
+   "params": {"R": {"unit": "kg*m**2/s**2", "guess": 2.18e-18}},
+   "rationale": "Let the data set the energy scale; keep only the Z^2/n^2 structure."},
+  {"name": "Screened nuclear charge", "expression": "-(m*M/(m+M))*(Z-s)**2*e**4/(8*eps0**2*h**2*n**2)",
+   "params": {"s": {"unit": "1", "guess": 0.01}},
+   "rationale": "Allow a small effective screening of the nuclear charge, fitted from hydrogen."}
+]

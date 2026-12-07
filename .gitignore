@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.hypothesis/
+runs/
+# NIST Standard Reference Data: downloaded on first use, not redistributed
+nullius/packs/data/hydrogenic_levels.csv

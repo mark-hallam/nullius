@@ -1,0 +1,164 @@
+"""Closed loop: Claude proposes candidate laws, the referee judges them, and the
+verdicts (with kill reasons) go back to Claude for the next round.
+
+Proposer backends (pick with --proposer):
+  claude-cli  your Claude Code CLI (`claude -p`): runs on your Claude subscription, no API key
+  api         Anthropic API (needs ANTHROPIC_API_KEY)
+  file        writes each round's prompt to a file; paste it into any Claude (desktop, web,
+              phone), save the JSON reply next to it, re-run: the loop resumes where it stopped
+For Claude Desktop / Claude Code as the proposer, use the MCP server instead (nullius-mcp).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+from .engine import Candidate, Pack, judge_many, write_ledger
+
+DEFAULT_MODEL = "claude-opus-5-5"
+
+SYSTEM = ("You are a theoretical physicist proposing candidate laws to an automated referee. "
+          "The referee kills any law that is not dimensionally homogeneous (checked by the Lean kernel), "
+          "that disagrees with real measurements, or that disagrees with first-principles simulation. "
+          "Propose laws that could survive, and learn from every kill reason you are shown. "
+          "Do not use tools. Reply with a JSON array only.")
+
+
+class NeedProposals(Exception):
+    """File backend: a prompt was written and the loop is waiting for a reply file."""
+
+    def __init__(self, prompt_path: Path, reply_path: Path):
+        super().__init__(f"waiting for {reply_path}")
+        self.prompt_path, self.reply_path = prompt_path, reply_path
+
+
+class AnthropicBackend:
+    def __init__(self, model: str | None = None, client=None):
+        self.model, self.client = model or DEFAULT_MODEL, client
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        if self.client is None:
+            import anthropic  # needs ANTHROPIC_API_KEY
+            self.client = anthropic.Anthropic()
+        reply = self.client.messages.create(model=self.model, max_tokens=4000, system=system,
+                                            messages=[{"role": "user", "content": prompt}])
+        return "".join(getattr(b, "text", "") for b in reply.content)
+
+
+class ClaudeCLIBackend:
+    """Runs `claude -p` (Claude Code), billed to whatever account that CLI is signed in to."""
+
+    def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 900):
+        self.model, self.timeout = model, timeout
+        self.binary = binary or os.environ.get("CLAUDE_BIN") or shutil.which("claude") or "claude"
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        cmd = [self.binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", system]
+        if self.model:
+            cmd += ["--model", self.model]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout)
+        try:
+            out = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            raise RuntimeError(f"claude CLI gave no JSON (exit {proc.returncode}): {proc.stderr[-500:]}") from None
+        if out.get("is_error") or "result" not in out:
+            raise RuntimeError(f"claude CLI error: {out.get('terminal_reason') or out.get('result') or out}"[:600])
+        return out["result"]
+
+
+class FileBackend:
+    def __init__(self, directory: Path):
+        self.dir = Path(directory)
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        reply = self.dir / f"round-{round_no}.json"
+        if reply.exists():
+            return reply.read_text()
+        self.dir.mkdir(parents=True, exist_ok=True)
+        ask = self.dir / f"round-{round_no}.prompt.md"
+        ask.write_text(f"{system}\n\n{prompt}\n")
+        raise NeedProposals(ask, reply)
+
+
+def make_backend(kind: str, model: str | None, outdir: Path):
+    if kind == "claude-cli":
+        return ClaudeCLIBackend(model)
+    if kind == "api":
+        return AnthropicBackend(model)
+    if kind == "file":
+        return FileBackend(outdir)
+    raise ValueError(f"unknown proposer {kind!r}")
+
+
+def pack_brief(pack: Pack, D: dict) -> list[str]:
+    lines = [f"Problem: {pack.question}", "",
+             f"Target quantity: {pack.target.name} [{pack.target.unit}] - {pack.target.meaning}", "",
+             "Input quantities (with the range covered by the measured data):"]
+    for s in pack.inputs:
+        if s.name in D["X"]:
+            v = D["X"][s.name]
+            rng = f"data range {np.min(v):.4g} .. {np.max(v):.4g}"
+        else:
+            rng = "fitted from the data"
+        lines.append(f"- {s.name} [{s.unit}]: {s.meaning}; {rng}")
+    lines += ["", "Constants available:"]
+    lines += [f"- {s.name} = {s.value:.10g} [{s.unit}]: {s.meaning}" for s in pack.constants]
+    lines += ["", "Gates:",
+              "1. Formal: Lean must prove both sides have identical SI dimensions.",
+              f"2. Data: {pack.data_note} Reject if chi-squared p < {pack.alpha}.",
+              f"3. Simulation: {pack.sim_note}", "",
+              "Syntax: Python/SymPy using only the names above, numbers, + - * / ** ( ), pi, and "
+              "exp log sqrt sin cos tan sinh cosh tanh. Arguments of exp/log/trig must be dimensionless. "
+              "You may introduce fitted constants: declare each with its SI unit (in kg m s A K mol cd) and an "
+              "initial guess. Fewer fitted constants rank higher among survivors."]
+    return lines
+
+
+def build_prompt(pack: Pack, D: dict, history: list[dict], n: int) -> str:
+    lines = pack_brief(pack, D)
+    if history:
+        lines += ["", "Verdicts so far (do not repeat a killed law; learn from the reasons):"]
+        for v in history:
+            status = "SURVIVED" if v["survived"] else f"KILLED by {v['killed_by']}"
+            fit = ", ".join(f"{k}={a:.5g}" for k, (a, _) in v["fitted"].items())
+            lines.append(f"- {v['expression']} -> {status}: {v['reason']}" + (f" [fitted {fit}]" if fit else ""))
+    lines += ["", f"Propose {n} new candidate laws as a JSON array of objects with keys "
+              '"name", "expression" (right-hand side only), "params" (object: name -> {"unit": str, '
+              '"guess": number}, may be empty) and "rationale" (one sentence).']
+    return "\n".join(lines)
+
+
+def parse_candidates(text: str) -> list[dict]:
+    m = re.search(r"\[.*\]", text, re.S)
+    if not m:
+        raise ValueError("no JSON array in the model's reply")
+    items = json.loads(m.group(0))
+    return [c for c in items if isinstance(c, dict) and isinstance(c.get("expression"), str)]
+
+
+def run_loop(pack: Pack, rounds: int, per_round: int, outdir: Path, backend=None, client=None) -> list[dict]:
+    """Resumable: rounds already in outdir/verdicts.json are kept and skipped."""
+    outdir = Path(outdir)
+    backend = backend or AnthropicBackend(client=client)
+    D = pack.load()
+    ledger = outdir / "verdicts.json"
+    history: list[dict] = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
+    done = {int(m.group(1)) for v in history if (m := re.fullmatch(r"R(\d+)\.\d+", v["id"]))}
+    for r in range(1, rounds + 1):
+        if r in done:
+            continue
+        text = backend(SYSTEM, build_prompt(pack, D, history, per_round), r)
+        cands = []
+        for j, c in enumerate(parse_candidates(text), start=1):
+            cand = Candidate.from_dict(c, f"R{r}.{j}")
+            cand.id = f"R{r}.{j}"
+            cands.append(cand)
+        history += judge_many(pack, cands, D, outdir)
+        write_ledger(pack, history, outdir)  # checkpoint every round
+    return history
