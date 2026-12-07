@@ -184,6 +184,22 @@ def weighted_mobility_spb(_raw=None):
     write(OUT / "weighted_mobility_spb.csv", out)
 
 
+def seebeck_mass_spb(_raw=None):
+    """Exact Seebeck effective mass for a parabolic band with acoustic-phonon scattering (Hall factor included):
+    80 points equally spaced in S, Hall density and temperature cycled over fixed values. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import lorenz_seebeck as ls, seebeck_mass as sm
+    out = []
+    for i in range(80):
+        S = mp.mpf(2 + i * (1200 - 2) / 79) * mp.mpf("1e-6")
+        n_hall, T = (1e24, 1e25, 1e26, 1e27)[i % 4], (300.0, 500.0, 800.0)[i % 3]
+        s, q = sm.q_exact(ls.eta_of(S / mp.mpf(ls.K_E)))
+        out.append(dict(S_V_per_K=mp.nstr(s * mp.mpf(ls.K_E), 17), n_H_per_m3=repr(n_hall), T_K=repr(T),
+                        m_S_kg=mp.nstr(mp.mpf(sm.prefactor(n_hall, T)) * q, 17)))
+    write(OUT / "seebeck_mass_spb.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

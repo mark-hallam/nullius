@@ -61,6 +61,23 @@ ANGLES = {
                  "large eta, 2 + exp(eta)/4 for eta -> -infinity.",
     "fewest": "Angle: the shortest law that reaches 0.1% everywhere. At most two fitted dimensionless constants; "
               "a law people will actually type into a spreadsheet beats a long one of equal accuracy.",
+    # --- seebeck-mass: m_S = (h^2/(2 k_B T)) (n_H/(4 pi))^(2/3) q(s), s = S*e/k_B, u = exp(2 - s) ---
+    "mass-limits": "Angle: build q(s) from its exact limits. Metals (s -> 0): q = (3/2)**(2/3)*(3*s/pi**2)*"
+                   "(1 - s**2/(4*pi**2) + O(s**4)) (an asymptotic series: the reduced chemical potential is "
+                   "eta = pi**2/(3*s) up to exponentially small terms and q = ((3/4)*F_{-1/2}(eta)/eta**2)**(2/3)). "
+                   "Non-degenerate (s -> infinity), u = exp(2 - s): q = (3*sqrt(pi)/4)**(2/3)*u**(-2/3)*"
+                   "(1 + ((1 - sqrt(2))/3)*u + 0.13157*u**2 + ...). Two branches joined by one switch reach only "
+                   "0.4%: the gap between s = 0.45 and s = 3 needs something better (a third, intermediate branch; "
+                   "a soft maximum or minimum; an avoided crossing; a resummed series).",
+    "mass-eta": "Angle: go through the reduced chemical potential. eta(s) is known in closed form to 0.06%: "
+                "eta = log(exp(1/g) - 1) with g = C + (M - C)/(1 + (2*sinh(s/2)/0.72)**(15/2)), M = 3*s/pi**2, "
+                "C = exp(s - 2) - exp(2 - s)/72 (s = S*e/k_B). Then q = ((3/4)*F_{-1/2}(eta)/F_0(eta)**2)**(2/3) with "
+                "F_0 = log(1 + exp(eta)) = 1/g exactly, so what is needed is a closed form for the Fermi-Dirac "
+                "integral F_{-1/2}(eta) = sqrt(pi)*exp(eta)*(1 - exp(eta)/sqrt(2) + ...) for eta -> -infinity and "
+                "2*sqrt(eta)*(1 - pi**2/(24*eta**2) - ...) for eta -> +infinity. The law must stay under 400 tokens.",
+    "mass-fewest": "Angle: the shortest law that reaches 0.1% everywhere, with at most three fitted dimensionless "
+                   "constants. The published formula uses 3*(exp(s-2) - 0.17)**(2/3) and s joined by logistic "
+                   "switches in (s - 1/s); it is within 2.7%.",
     "minimal": "Angle: dimensional analysis. Find the simplest lattice term, with at most one fitted "
                "dimensionless constant, that respects the simulation gate's symmetries.",
 }
@@ -112,6 +129,13 @@ def cursor(prompt: str, log: Path, model: str | None) -> str:
 
 
 BACKENDS = {"claude": claude, "cursor": cursor}
+
+
+def dearest(outdir: Path, floor: float = 0.6) -> float:
+    """The most any single call has cost so far in this campaign (at least `floor`): what the next may cost."""
+    costs = [json.loads(line).get("cost_usd") or 0.0 for f in outdir.glob("*/cost.jsonl")
+             for line in f.read_text().splitlines()]
+    return max([floor] + costs)
 
 
 def spent(outdir: Path) -> float:
@@ -239,7 +263,7 @@ def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budg
     mine = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
     start = 1 + max([int(v["id"].split(".")[1][1:]) for v in mine], default=0)   # ids are <angle>.R<round>.<n>
     for r in range(start, start + rounds):
-        if spent(outdir) + 0.6 * n_sessions >= budget:      # leave room for the calls already in flight
+        if spent(outdir) + n_sessions * 1.25 * dearest(outdir) >= budget:   # room for every call in flight
             print(f"[{tag}] budget reached", flush=True)
             return
         try:
