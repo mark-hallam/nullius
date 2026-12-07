@@ -3,7 +3,8 @@
 Several proposer sessions, each with its own research angle, propose laws for one pack; the referee
 judges every law; verdicts go back to the proposer in compact form. Differences from `nullius loop`:
 
-  * the proposer sees the TRAINING rows of the data (never the held-out rows);
+  * the proposer sees the TRAINING rows of the data (never the held-out rows), and of the held-out rows only
+    whether the data gate passed: fit quality, worst point and ranking are computed on the training rows;
   * history is compacted: laws that fit identically (algebraic rewrites) are shown once;
   * a spending cap (the claude CLI reports the cost of each call);
   * afterwards, `--finalists` re-judges the best distinct survivors under many random train/held-out
@@ -27,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from nullius.engine import Candidate, judge_many, write_ledger  # noqa: E402
+from nullius.engine import Candidate, Model, judge_many, residual_fns, write_ledger  # noqa: E402
 from nullius.packs import PACKS  # noqa: E402
 from nullius.proposer import SYSTEM, pack_brief, parse_candidates  # noqa: E402
 
@@ -40,6 +41,10 @@ ANGLES = {
     "electron": "Angle: the electronic term itself may deviate from Sommerfeld in real metals (inelastic "
                 "electron-phonon scattering depends on T over the Debye temperature); combine a corrected "
                 "electronic term with a lattice term. Remember the rigid-lattice limit must be Sommerfeld's law.",
+    "magnetic": "Angle: the 4f moment. Conduction electrons scatter off disordered 4f moments (spin-disorder "
+                "scattering scales with the de Gennes factor dG), and at 300 K most rare earths are paramagnetic. "
+                "Ask how a 4f moment changes the heat carried per unit of charge carried, i.e. the Lorenz ratio, "
+                "or adds a heat channel of its own. Terms must vanish when dG = mu_eff = 0.",
     "minimal": "Angle: dimensional analysis. Find the simplest lattice term, with at most one fitted "
                "dimensionless constant, that respects the simulation gate's symmetries.",
 }
@@ -103,27 +108,69 @@ def training_table(pack, D) -> list[str]:
     return rows
 
 
-def describe(v: dict) -> str:
+def training_view(pack, D, v: dict) -> dict | None:
+    """Fit quality of a judged law on the training rows only (nothing here depends on held-out rows)."""
+    if v["id"] in _VIEW:
+        return _VIEW[v["id"]]
+    out = None
+    g = next((g for g in v["gates"] if g["gate"] == "data"), None)
+    if g is not None and "fitted" in g["metrics"]:
+        try:
+            model = Model(pack, Candidate(v["id"], v["name"], v["expression"], v["params"]))
+            k = len(v["params"])
+            theta = np.array([v["fitted"][n][0] for n in list(v["params"]) + list(pack.nuisance)])
+            X_of, _, resid = residual_fns(model, pack, D, k)
+            tr = D["train"]
+            r = resid(theta, tr)
+            rel = (model(X_of(theta, tr), theta[:k]) - D["y"][tr]) / np.abs(D["y"][tr])
+            w = int(np.nanargmax(np.abs(rel)))
+            n = int(tr.sum())
+            chi2 = float(np.sum(r ** 2))
+            out = {"chi2_per_point": chi2 / n, "score": chi2 + len(theta) * np.log(n),
+                   "worst": f"{np.asarray(D['labels'])[tr][w]} off by {100 * rel[w]:+.3g}%"}
+        except Exception:
+            out = None
+    _VIEW[v["id"]] = out
+    return out
+
+
+_VIEW: dict = {}
+
+
+def describe(pack, D, v: dict) -> str:
     fit = ", ".join(f"{k}={a:.4g}±{b:.2g}" for k, (a, b) in v["fitted"].items())
-    status = "SURVIVED" if v["survived"] else f"KILLED by {v['killed_by']}"
-    bic = f" BIC={v['bic']:.1f}" if v.get("bic") is not None else ""
-    return f"- {v['expression']} -> {status}:{bic} {v['reason']}" + (f" [fitted {fit}]" if fit else "")
+    tail = f" [fitted {fit}]" if fit else ""
+    if v["killed_by"] in ("formal", "simulation"):          # these reasons contain no held-out information
+        return f"- {v['expression']} -> KILLED by {v['killed_by']}: {v['reason']}{tail}"
+    t = training_view(pack, D, v)
+    train = f" On the training rows: chi2 per point {t['chi2_per_point']:.3g}, worst {t['worst']}." if t else ""
+    status = "SURVIVED all three gates." if v["survived"] else "KILLED by the data gate on the held-out rows."
+    return f"- {v['expression']} -> {status}{train}{tail}"
+
+
+def score(pack, D, v: dict) -> float:
+    t = training_view(pack, D, v)
+    return t["score"] if t else float("inf")
 
 
 def build_prompt(pack, D, mine: list[dict], everyone: list[dict], angle: str, n: int) -> str:
     lines = pack_brief(pack, D) + [""] + training_table(pack, D) + ["", RULES, ANGLES[angle]]
     uniq = distinct(everyone)
-    surv = sorted((v for v in uniq if v["survived"]), key=lambda v: v["bic"])
-    near = sorted((v for v in uniq if v["killed_by"] == "data" and v.get("bic") is not None), key=lambda v: v["bic"])
+    rank = lambda vs: sorted(vs, key=lambda v: score(pack, D, v))
+    surv = rank(v for v in uniq if v["survived"])
+    near = rank(v for v in uniq if v["killed_by"] == "data")
+    show = lambda v: describe(pack, D, v)
     if surv:
-        lines += ["", f"Best distinct survivors so far, all sessions ({len(surv)} in total):"] + [describe(v) for v in surv[:8]]
+        lines += ["", f"Best distinct survivors so far, all sessions ({len(surv)} in total; ranked by training fit, "
+                  "which charges for every fitted constant):"] + [show(v) for v in surv[:8]]
     if near:
-        lines += ["", "Closest laws killed by the data (lowest BIC first):"] + [describe(v) for v in near[:8]]
+        lines += ["", "Laws that fit the training rows best but were killed on the held-out rows (over-fitted, or "
+                  "wrong where the training rows do not look):"] + [show(v) for v in near[:8]]
     sim = [v for v in uniq if v["killed_by"] == "simulation"][-6:]
     if sim:
-        lines += ["", "Recent laws killed by simulation:"] + [describe(v) for v in sim]
+        lines += ["", "Recent laws killed by simulation:"] + [show(v) for v in sim]
     if mine:
-        lines += ["", "Your previous round:"] + [describe(v) for v in mine[-n:]]
+        lines += ["", "Your previous round:"] + [show(v) for v in mine[-n:]]
     lines += ["", f"Propose {n} new candidate laws as a JSON array of objects with keys "
               '"name", "expression" (right-hand side only), "params" (object: name -> {"unit": str, '
               '"guess": number}, may be empty) and "rationale" (one sentence).']
@@ -137,14 +184,15 @@ def read(outdir: Path) -> list[dict]:
     return out
 
 
-def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budget: float, model):
+def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budget: float, model,
+            n_sessions: int = 1):
     sdir = outdir / angle
     sdir.mkdir(parents=True, exist_ok=True)
     ledger = sdir / "verdicts.json"
     mine = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
     start = 1 + max([int(v["id"].split(".")[1][1:]) for v in mine], default=0)   # ids are <angle>.R<round>.<n>
     for r in range(start, start + rounds):
-        if spent(outdir) >= budget:
+        if spent(outdir) + 0.6 * n_sessions >= budget:      # leave room for the calls already in flight
             print(f"[{angle}] budget reached", flush=True)
             return
         try:
@@ -186,8 +234,12 @@ def finalists(pack, outdir: Path, top: int, splits: int = 200, seed: int = 2026)
              "splits_survived": int(passed[i]), "splits": splits, "median_p": float(np.median(pvals[i]))}
             for i, v in enumerate(surv)]
     (outdir / "finalists.json").write_text(json.dumps(rows, indent=1, default=float))
+    need = int(np.ceil(0.975 * splits))   # a true law passes 99.9% of splits; 97.5% allows for the 10% floor's slack
     for r in rows:
-        print(f"{r['splits_survived']:4d}/{splits}  BIC {r['bic']:.1f}  k={r['n_params']}  {r['expression']}")
+        r["robust"] = r["splits_survived"] >= need
+        print(f"{r['splits_survived']:4d}/{splits}  {'ROBUST' if r['robust'] else 'not robust'}  "
+              f"BIC {r['bic']:.1f}  k={r['n_params']}  {r['expression']}")
+    (outdir / "finalists.json").write_text(json.dumps(rows, indent=1, default=float))
     return rows
 
 
@@ -208,10 +260,10 @@ def main(argv=None):
         finalists(pack, a.out, a.finalists)
         return 0
     D = pack.load()
-    pack.simulate  # simulators are cached per process; sessions share them
     with ThreadPoolExecutor(len(a.angles.split(","))) as pool:
-        for f in [pool.submit(session, pack, D, a.out, angle, a.rounds, a.per_round, a.budget, a.model)
-                  for angle in a.angles.split(",")]:
+        angles = a.angles.split(",")
+        for f in [pool.submit(session, pack, D, a.out, angle, a.rounds, a.per_round, a.budget, a.model, len(angles))
+                  for angle in angles]:
             f.result()
     hist = read(a.out)
     uniq = distinct(hist)
