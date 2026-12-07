@@ -94,6 +94,13 @@
    "expression": "(k_B/e)**2*(pi**2/3 - (S*e/k_B)**2)",
    "params": {},
    "rationale": "L0 - S^2: within 0.1% for S below 34 uV/K, negative for semiconductors."
+  },
+  {
+   "id": "L12",
+   "name": "High-precision form: avoided crossing of the two corrected branches (automated campaign, Claude)",
+   "expression": "(k_B/e)**2*(((pi**2/3 - (S*e/k_B)**2 + exp(-pi**2/(3*(S*e/k_B)))*(pi**2/(3*(S*e/k_B)) + 4 + (18/pi**2 - 1)*(S*e/k_B))) + (2 + exp(2 - (S*e/k_B))/4 - 7*exp(8 - 4*(S*e/k_B) + 0.572*exp(-(S*e/k_B)) + 0.775*exp(-2*(S*e/k_B)))/81000))/2 + sqrt(((pi**2/3 - (S*e/k_B)**2 + exp(-pi**2/(3*(S*e/k_B)))*(pi**2/(3*(S*e/k_B)) + 4 + (18/pi**2 - 1)*(S*e/k_B))) - (2 + exp(2 - (S*e/k_B))/4 - 7*exp(8 - 4*(S*e/k_B) + 0.572*exp(-(S*e/k_B)) + 0.775*exp(-2*(S*e/k_B)))/81000))**2/4 + 0.00072*exp(-pi**2/(3*(S*e/k_B)) - 4*(S*e/k_B))))",
+   "params": {},
+   "rationale": "Each branch, carried one order further, lies below the exact curve outside its own regime; the law is the upper level of their avoided crossing, with a coupling that vanishes exponentially in both limits. Within 0.004% everywhere."
   }
  ]
 }

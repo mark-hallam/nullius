@@ -42,6 +42,7 @@ def test_verdicts(tmp_path):
     assert v["L8"]["survived"] and worst("L8") < 6e-4
     assert v["L9"]["killed_by"] == "simulation" and worst("L9") < 1e-3   # accurate, but the wrong classical approach
     assert not v["L10"]["survived"] and not v["L11"]["survived"]         # each exact branch fails alone
+    assert v["L12"]["survived"] and worst("L12") < 5e-5                   # the long form: within 0.005%
 
 
 def test_independent_verification_script():

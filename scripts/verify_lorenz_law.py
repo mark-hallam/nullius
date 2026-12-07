@@ -64,6 +64,8 @@ def main():
         bound = 3 * (1 + mp.pi ** 2 / (3 * s)) * mp.exp(-mp.pi ** 2 / (3 * s))    # ~ eta * exp(-eta)
         print(f"2. s = {mp.nstr(s, 3)}: |L - (pi^2/3 - s^2)| = {mp.nstr(gap, 3)}  (exp(-pi^2/(3s)) = {mp.nstr(mp.exp(-mp.pi**2/(3*s)), 3)})")
         assert gap < bound
+        lead = mp.exp(-mp.pi ** 2 / (3 * s)) * (mp.pi ** 2 / (3 * s) + 4 + (18 / mp.pi ** 2 - 1) * s)
+        assert abs(gap / lead - 1) < mp.mpf("0.02") if s <= mp.mpf("0.2") else True   # the leading exponentially small term
         worst = max(worst, gap)
 
     etas = [mp.mpf(-45) + mp.mpf(60) * k / 12000 for k in range(12001)]            # s from 47 down to 0.22

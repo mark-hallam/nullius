@@ -37,7 +37,7 @@ The exact relation is parametric: `S` and `L` are both ratios of Fermi-Dirac int
 chemical potential `eta`, and `eta` cannot be eliminated in closed form. But each end of it is simple.
 
 **1. Metals.** `L (e/k_B)^2 = pi^2/3 - s^2`, with an error of order `eta * exp(-eta)`, `eta = pi^2/(3 s)`:
-smaller than any power of `s`. In units, `L = L0 - S^2`, where `L0` is Sommerfeld's value. This follows
+smaller than any power of `s`. The leading error term is `exp(-eta) * (eta + 4 + (18/pi^2 - 1) s)`. In units, `L = L0 - S^2`, where `L0` is Sommerfeld's value. This follows
 from the reflection formulas of the polylogarithm, which make the three integrals polynomials in `eta`
 up to terms in `exp(-eta)`; it is the known difference between the thermal conductivity at zero current
 and at zero field, written as a relation between `L` and `S`. The branch alone is within 0.1% for
@@ -56,6 +56,23 @@ The second- and third-order terms vanish identically (exact rational arithmetic,
 The closed form joins the two branches with one switch. The switch has two numbers, `0.635` and the
 power `7`, chosen to minimise the largest error; it falls off as `exp(-7 s)`, faster than the classical
 correction, so each branch keeps its exact approach to its limit.
+
+## More digits, at the price of length
+
+Nullius's automated campaign (Claude proposing, the same three gates judging, 80 laws) worked from the
+same two limits and went further. It found the leading exponentially small term of the metallic branch
+quoted above, carried the classical branch to its fourth-order term, and joined the two as the upper
+level of an avoided crossing, with no switch at all:
+
+```
+L (e/k_B)^2 = (M' + C')/2 + sqrt( (M' - C')^2 / 4 + 0.00072 exp(-pi^2/(3 s) - 4 s) )
+
+M' = pi^2/3 - s^2 + exp(-pi^2/(3 s)) (pi^2/(3 s) + 4 + (18/pi^2 - 1) s)
+C' = 2 + exp(2 - s)/4 - (7/81000) exp(8 - 4 s + 0.572 exp(-s) + 0.775 exp(-2 s))
+```
+
+This is within 0.004% everywhere (law `L12`). The short form above is the one to type into a spreadsheet;
+this one shows how far the two-branch structure carries.
 
 ## The proof
 
