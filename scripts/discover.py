@@ -252,9 +252,12 @@ def finalists(pack, outdir: Path, top: int, splits: int = 200, seed: int = 2026)
     The proposer saw the training rows, so every score comes from the held-out rows alone, and those
     never change. What is resampled is the fit: each fitted constant is re-fitted on a random 80% of the
     training rows, `splits` times, and the law must survive 97.5% of them. A law with no fitted constant
-    has nothing to resample: it gets the single held-out test, and its row says so."""
+    has nothing to resample: it gets the single held-out test, and its row says so. To be called robust
+    a law must also fit the unseen rows acceptably (p >= 0.05): surviving the gate only means p >= 0.001."""
     D = dict(pack.load(), seen_training=True)
-    surv = sorted((v for v in distinct(read(outdir)) if v["survived"]), key=lambda v: v["bic"])[:top]
+    # Finalists are chosen by their fit to the TRAINING rows (charging for constants). Choosing them by a
+    # score that includes the held-out rows would pick the laws that happened to do well there.
+    surv = sorted((v for v in distinct(read(outdir)) if v["survived"]), key=lambda v: score(pack, D, v))[:top]
     cands = [Candidate(v["id"], v["name"], v["expression"], v["params"], v["rationale"]) for v in surv]
     rng = np.random.default_rng(seed)
     heldout, train_rows = ~D["train"], np.flatnonzero(D["train"])
@@ -281,7 +284,9 @@ def finalists(pack, outdir: Path, top: int, splits: int = 200, seed: int = 2026)
                      "heldout_chi2": g["metrics"].get("chi2") if g else None, "heldout_rows": int(heldout.sum()),
                      "resampled": resampled, "splits_survived": int(passed[i]) if resampled else None,
                      "splits": splits if resampled else None,
-                     "robust": bool(once[i]["survived"] and (passed[i] >= need if resampled else True))})
+                     # Robust: an acceptable fit on the unseen rows (p >= 0.05, not merely "not rejected" at the
+                     # gate's 0.1%), and it stays alive through the refits.
+                     "robust": bool(once[i]["survived"] and p0 >= 0.05 and (passed[i] >= need if resampled else True))})
     (outdir / "finalists.json").write_text(json.dumps(rows, indent=1, default=float))
     for r in rows:
         how = f"{r['splits_survived']}/{splits} refits" if r["resampled"] else "no constants: one held-out test"
