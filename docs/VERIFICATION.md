@@ -1,8 +1,8 @@
 # Nullius verification report
 
-**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 15:11 UTC, 388 s)
+**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 16:17 UTC, 1297 s)
 
-Nullius `31b52a1` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
+Nullius `493363e` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
 Kernel sha256 `f36f67eeabacd5db…` · reproduce with `nullius verify --scale full --seed 2026`
 
 Sections 1–2 are **proofs**: theorems checked by the Lean kernel. Sections 3–10 are **measurements**; where a rate is estimated, the bracket is its exact (Clopper–Pearson) 95% confidence interval.

@@ -82,7 +82,7 @@ One command re-proves and re-measures the referee itself from scratch and writes
 | Measured | Judge everything twice from scratch | bit-identical; golden master matches |
 | Measured | Fuzzing: random text and token soup | 0 crashes in 5,000; 0 garbage laws survive |
 
-`nullius verify` runs from a plain `pip install` as well as from a checkout: the reference laws and their recorded results ship inside the package. The quick campaign (about a minute) runs on every push in CI and uploads its report and certificates; the full one takes about 12 minutes on 2 cores.
+`nullius verify` runs from a plain `pip install` as well as from a checkout: the reference laws and their recorded results ship inside the package. The quick campaign (about a minute) runs on every push in CI and uploads its report and certificates; the full one takes about 20 minutes.
 
 Building these checks found real bugs, all fixed:
 - **Found by `nullius verify`:** the held-out χ² ignored the uncertainty of the fitted constants, so the true blackbody law was killed twice as often as designed (0.2% instead of 0.1%) and its p-values were visibly non-uniform; Lean stops after 100 errors by default, and every law makes one statement fail on purpose, so any batch of more than 100 laws came back undecided (it failed safe: those laws were killed, never passed); and the kernel-theorem checker could skip a theorem proved without a tactic block.

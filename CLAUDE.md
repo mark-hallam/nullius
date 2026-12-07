@@ -13,7 +13,7 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 ## Commands
 - `python -m pytest -q -n auto tests`: 156 tests, about a minute.
 - `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
-- `nullius verify --scale full`: about 12 minutes on 2 cores. Run it after any change to `engine.py`, `lean.py`,
+- `nullius verify --scale full`: about 20 minutes. Run it after any change to `engine.py`, `lean.py`,
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
 - `nullius judge <pack> <file.json>`; `nullius loop <pack> --proposer claude-cli`; `nullius-mcp` for Claude Desktop.
 - `nullius submit <run> --ledger <clone> --contributor <name>`; `nullius rejudge --ledger <clone> --base origin/main`.
