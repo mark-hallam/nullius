@@ -1,8 +1,8 @@
 # Nullius verification report
 
-**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 17:06 UTC, 1358 s)
+**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 17:45 UTC, 1197 s)
 
-Nullius `fca64c4` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
+Nullius `434d532` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
 Kernel sha256 `f36f67eeabacd5db…` · reproduce with `nullius verify --scale full --seed 2026`
 
 Sections 1–2 are **proofs**: theorems checked by the Lean kernel. Sections 3–10 are **measurements**; where a rate is estimated, the bracket is its exact (Clopper–Pearson) 95% confidence interval.
@@ -150,7 +150,7 @@ Every pack judged twice from scratch (no cache): identical output in 4/4 packs. 
 
 ## 10. Fuzzing — PASS
 
-5,000 random strings and token soups: 0 crashes, slowest 0.2 ms. 400 of them judged as laws for the CMB: 0 survived.
+5,000 random strings and token soups: 0 crashes, slowest 0.1 ms. 400 of them judged as laws for the CMB: 0 survived.
 
 ## What this does not prove
 
@@ -159,4 +159,4 @@ Every pack judged twice from scratch (no cache): identical output in 4/4 packs. 
 - Errors smaller than the resolution in section 6 can survive the data gate; the simulation gate catches many of them, but not all (section 7).
 - The trusted base is the Lean kernel, the 80-line Lean definitions in NulliusKernel.lean (section 1 proves their key properties), the Python transcription (tested in sections 4–5), the data files (hashes below) and the simulators (section 8).
 
-Data files: firas_monopole.csv `cc8fb58bf4bd`, kepler_orbits.csv `6179c5de7e8d`, lorenz_spb.csv `96e45a4416c7`, metals_lattice.csv `4792761113d3`, metals_transport.csv `b8a0226e3d65`, weighted_mobility_spb.csv `479243a38c7a`, hydrogenic_levels.csv `4a6895d2c10d`
+Data files: firas_monopole.csv `cc8fb58bf4bd`, kepler_orbits.csv `6179c5de7e8d`, lorenz_spb.csv `96e45a4416c7`, metals_lattice.csv `4792761113d3`, metals_transport.csv `b8a0226e3d65`, seebeck_mass_spb.csv `d64e85a71ba5`, weighted_mobility_spb.csv `479243a38c7a`, hydrogenic_levels.csv `4a6895d2c10d`
