@@ -41,6 +41,13 @@ gets the same fingerprint.
 7. **Science moves:** when a pack's data or Nullius itself changes version, CI re-judges the whole ledger and appends
    new versioned verdicts, so a law can die later. Nothing is edited or deleted.
 
+## Scope of a kill
+A law killed by the data gate is re-judged on fixed, pre-declared subsets of the pack's data (for the metals
+packs: by periodic-table block, so "without the rare earths" is one subset). The record then says whether the law
+is wrong everywhere or survives in a narrower scope, and names that scope. Subsets are declared in the pack before
+any fitting, never chosen after seeing which points failed, and each subset verdict carries its own chi2 and p.
+A law that survives only in a subset is still recorded as killed for the pack's full question.
+
 ## Safety
 - Proposal text is parsed, never executed (`nullius.units.parse`).
 - CI uses the pinned referee, so a pull request can't change the judge.
@@ -48,5 +55,5 @@ gets the same fingerprint.
 
 ## Build plan
 1. Record format, fingerprint, `nullius submit`, and the CI re-judge workflow, with tests: one focused session.
-2. Dedupe inside `nullius loop`, plus `nullius audit` with attestations.
+2. Dedupe inside `nullius loop`, the scope-of-a-kill report, plus `nullius audit` with attestations.
 3. Leaderboard site and Zenodo snapshots.
