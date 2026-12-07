@@ -126,6 +126,32 @@ def metals(raw):
     write(OUT / "metals_transport.csv", out)
 
 
+def _num(text, pattern=r"\s*([\d.]+)"):
+    m = re.match(pattern, str(text or ""))
+    return float(m.group(1)) if m else None
+
+
+def metals_lattice(raw):
+    """Metals with lattice properties: every metal in METALS that has all seven quantities tabulated."""
+    data = json.loads((raw / "pymatgen_periodic_table.json").read_text())
+    out = []
+    for el in METALS:
+        d = data[el]
+        m = re.match(r"\s*([\d.]+)\s*10<sup>(-?\d+)</sup>", str(d.get("Electrical resistivity") or ""))
+        a = re.match(r"\s*([\d.]+)\s*x10<sup>-6</sup>", str(d.get("Coefficient of linear thermal expansion") or ""))
+        vals = dict(resistivity_ohm_m=float(m.group(1)) * 10.0 ** int(m.group(2)) if m else None,
+                    thermal_conductivity_W_mK=_num(d.get("Thermal conductivity")),
+                    atomic_mass_u=float(d["Atomic mass"]) if d.get("Atomic mass") else None,
+                    molar_volume_cm3=_num(d.get("Molar volume")),
+                    sound_velocity_m_s=_num(d.get("Velocity of sound")),
+                    melting_point_K=_num(d.get("Melting point")),
+                    expansion_1e6_per_K=float(a.group(1)) if a else None)
+        if any(v is None for v in vals.values()):
+            continue
+        out.append(dict(element=el, **{k: f"{v:.6g}" for k, v in vals.items()}))
+    write(OUT / "metals_lattice.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""
@@ -149,4 +175,5 @@ if __name__ == "__main__":
     kepler(raw)
     firas(raw)
     metals(raw)
+    metals_lattice(raw)
     hydrogenic(raw)

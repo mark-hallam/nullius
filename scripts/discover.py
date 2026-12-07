@@ -1,0 +1,224 @@
+"""Automated discovery campaign (prototype of the v0.2 automation mode).
+
+Several proposer sessions, each with its own research angle, propose laws for one pack; the referee
+judges every law; verdicts go back to the proposer in compact form. Differences from `nullius loop`:
+
+  * the proposer sees the TRAINING rows of the data (never the held-out rows);
+  * history is compacted: laws that fit identically (algebraic rewrites) are shown once;
+  * a spending cap (the claude CLI reports the cost of each call);
+  * afterwards, `--finalists` re-judges the best distinct survivors under many random train/held-out
+    splits, because feedback from the held-out rows leaks into later proposals.
+
+Usage:
+  python scripts/discover.py metals-lattice --out runs/discovery/ml --rounds 12 --per-round 8 --budget 20
+  python scripts/discover.py metals-lattice --out runs/discovery/ml --finalists 12
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from nullius.engine import Candidate, judge_many, write_ledger  # noqa: E402
+from nullius.packs import PACKS  # noqa: E402
+from nullius.proposer import SYSTEM, pack_brief, parse_candidates  # noqa: E402
+
+ANGLES = {
+    "phonon": "Angle: lattice heat conduction from phonon kinetic theory (heat capacity x sound velocity x mean "
+              "free path), anharmonic (Umklapp) scattering, Leibfried-Schloemann and Slack scaling, Grueneisen "
+              "parameter built from the thermal expansion.",
+    "melting": "Angle: use the melting point as the measure of bond strength (Lindemann criterion: the Debye "
+               "temperature scales as sqrt(T_m / (M_a V_a^(2/3)))); look for laws in T/T_m.",
+    "electron": "Angle: the electronic term itself may deviate from Sommerfeld in real metals (inelastic "
+                "electron-phonon scattering depends on T over the Debye temperature); combine a corrected "
+                "electronic term with a lattice term. Remember the rigid-lattice limit must be Sommerfeld's law.",
+    "minimal": "Angle: dimensional analysis. Find the simplest lattice term, with at most one fitted "
+               "dimensionless constant, that respects the simulation gate's symmetries.",
+}
+RULES = ("Rules of this campaign: an algebraic rewrite of an earlier law is a repeat and is worthless; a law "
+         "that only adds fitted constants to an earlier one ranks lower (BIC). Each law must be one "
+         "expression valid for every metal. Aim for laws with a physical mechanism and at most three fitted "
+         "constants. Propose laws that differ from each other in mechanism, not in notation.")
+
+
+def claude(prompt: str, log: Path, model: str | None) -> str:
+    """One `claude -p` call with a clean environment (the user's own CLI login); logs the cost."""
+    binary = os.environ.get("CLAUDE_REAL_BIN", str(Path.home() / ".local/bin/claude"))
+    env = {"HOME": str(Path.home()), "USER": os.environ.get("USER", ""), "TERM": "dumb",
+           "PATH": f"{Path(binary).parent}:/opt/homebrew/bin:/usr/bin:/bin"}
+    cmd = [binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", SYSTEM]
+    if model:
+        cmd += ["--model", model]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, env=env, cwd=str(log.parent))
+    out = json.loads(proc.stdout)
+    with open(log, "a") as fh:
+        fh.write(json.dumps({"time": time.strftime("%F %T"), "cost_usd": out.get("total_cost_usd"),
+                             "ms": out.get("duration_ms"), "error": out.get("is_error")}) + "\n")
+    if out.get("is_error") or "result" not in out:
+        raise RuntimeError(str(out.get("result") or out.get("terminal_reason"))[:300])
+    return out["result"]
+
+
+def spent(outdir: Path) -> float:
+    total = 0.0
+    for f in outdir.glob("*/cost.jsonl"):
+        total += sum(json.loads(line).get("cost_usd") or 0.0 for line in f.read_text().splitlines())
+    return total
+
+
+def fit_key(v: dict):
+    """Laws that fit identically (same number of constants, same chi2 and BIC) are one law for reporting."""
+    g = next((g for g in v["gates"] if g["gate"] == "data"), None)
+    if g is None or "chi2" not in g["metrics"]:
+        return ("unfit", v["expression"])
+    sim = next((x for x in v["gates"] if x["gate"] == "simulation"), None)
+    return (len(v["params"]), f"{g['metrics']['chi2']:.6g}", v["killed_by"],
+            tuple(f"{c['predicted']:.5g}" for c in (sim["checks"] if sim else [])))
+
+
+def distinct(history: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for v in history:
+        k = fit_key(v)
+        if k not in seen:
+            seen.add(k)
+            out.append(v)
+    return out
+
+
+def training_table(pack, D) -> list[str]:
+    names = [s.name for s in pack.inputs if s.name in D["X"]]
+    rows = ["Training rows (the held-out rows are never shown):",
+            "label | " + " | ".join(names) + f" | {pack.target.name}"]
+    for i in np.flatnonzero(D["train"]):
+        rows.append(f"{D['labels'][i]} | " + " | ".join(f"{D['X'][n][i]:.4g}" for n in names) + f" | {D['y'][i]:.4g}")
+    return rows
+
+
+def describe(v: dict) -> str:
+    fit = ", ".join(f"{k}={a:.4g}±{b:.2g}" for k, (a, b) in v["fitted"].items())
+    status = "SURVIVED" if v["survived"] else f"KILLED by {v['killed_by']}"
+    bic = f" BIC={v['bic']:.1f}" if v.get("bic") is not None else ""
+    return f"- {v['expression']} -> {status}:{bic} {v['reason']}" + (f" [fitted {fit}]" if fit else "")
+
+
+def build_prompt(pack, D, mine: list[dict], everyone: list[dict], angle: str, n: int) -> str:
+    lines = pack_brief(pack, D) + [""] + training_table(pack, D) + ["", RULES, ANGLES[angle]]
+    uniq = distinct(everyone)
+    surv = sorted((v for v in uniq if v["survived"]), key=lambda v: v["bic"])
+    near = sorted((v for v in uniq if v["killed_by"] == "data" and v.get("bic") is not None), key=lambda v: v["bic"])
+    if surv:
+        lines += ["", f"Best distinct survivors so far, all sessions ({len(surv)} in total):"] + [describe(v) for v in surv[:8]]
+    if near:
+        lines += ["", "Closest laws killed by the data (lowest BIC first):"] + [describe(v) for v in near[:8]]
+    sim = [v for v in uniq if v["killed_by"] == "simulation"][-6:]
+    if sim:
+        lines += ["", "Recent laws killed by simulation:"] + [describe(v) for v in sim]
+    if mine:
+        lines += ["", "Your previous round:"] + [describe(v) for v in mine[-n:]]
+    lines += ["", f"Propose {n} new candidate laws as a JSON array of objects with keys "
+              '"name", "expression" (right-hand side only), "params" (object: name -> {"unit": str, '
+              '"guess": number}, may be empty) and "rationale" (one sentence).']
+    return "\n".join(lines)
+
+
+def read(outdir: Path) -> list[dict]:
+    out = []
+    for f in sorted(outdir.glob("*/verdicts.json")):
+        out += json.loads(f.read_text())["verdicts"]
+    return out
+
+
+def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budget: float, model):
+    sdir = outdir / angle
+    sdir.mkdir(parents=True, exist_ok=True)
+    ledger = sdir / "verdicts.json"
+    mine = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
+    start = 1 + max([int(v["id"].split(".")[0].split("R")[1]) for v in mine], default=0)
+    for r in range(start, start + rounds):
+        if spent(outdir) >= budget:
+            print(f"[{angle}] budget reached", flush=True)
+            return
+        try:
+            text = claude(build_prompt(pack, D, mine, read(outdir), angle, per_round), sdir / "cost.jsonl", model)
+            items = parse_candidates(text)
+        except Exception as exc:  # a failed call or an unreadable reply costs one round, not the session
+            print(f"[{angle}] round {r}: {exc}", flush=True)
+            continue
+        cands = []
+        for j, c in enumerate(items, start=1):
+            cand = Candidate.from_dict(c, f"{angle}.R{r}.{j}")
+            cand.id = f"{angle}.R{r}.{j}"
+            cands.append(cand)
+        new = judge_many(pack, cands, D, sdir)
+        mine += new
+        write_ledger(pack, mine, sdir)
+        print(f"[{angle}] round {r}: {sum(v['survived'] for v in new)}/{len(new)} survive; "
+              f"spent ${spent(outdir):.2f}", flush=True)
+
+
+def finalists(pack, outdir: Path, top: int, splits: int = 200, seed: int = 2026):
+    """Re-judge the best distinct survivors under random train/held-out splits of the same size."""
+    D = pack.load()
+    surv = sorted((v for v in distinct(read(outdir)) if v["survived"]), key=lambda v: v["bic"])[:top]
+    cands = [Candidate(v["id"], v["name"], v["expression"], v["params"], v["rationale"]) for v in surv]
+    rng = np.random.default_rng(seed)
+    n, k = len(D["y"]), int(D["train"].sum())
+    passed = np.zeros(len(cands), int)
+    pvals = [[] for _ in cands]
+    for s in range(splits):
+        train = np.zeros(n, bool)
+        train[rng.choice(n, k, replace=False)] = True
+        for i, v in enumerate(judge_many(pack, cands, dict(D, train=train), outdir / "finalists")):
+            passed[i] += v["survived"]
+            g = next((g for g in v["gates"] if g["gate"] == "data"), None)
+            pvals[i].append(g["metrics"].get("p_value", 0.0) if g else 0.0)
+    rows = [{"id": v["id"], "name": v["name"], "expression": v["expression"], "params": v["params"],
+             "fitted": v["fitted"], "bic": v["bic"], "n_params": len(v["params"]),
+             "splits_survived": int(passed[i]), "splits": splits, "median_p": float(np.median(pvals[i]))}
+            for i, v in enumerate(surv)]
+    (outdir / "finalists.json").write_text(json.dumps(rows, indent=1, default=float))
+    for r in rows:
+        print(f"{r['splits_survived']:4d}/{splits}  BIC {r['bic']:.1f}  k={r['n_params']}  {r['expression']}")
+    return rows
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("pack", choices=PACKS)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--rounds", type=int, default=10)
+    ap.add_argument("--per-round", type=int, default=8)
+    ap.add_argument("--budget", type=float, default=20.0, help="stop when the campaign has spent this many USD")
+    ap.add_argument("--angles", default=",".join(ANGLES))
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--finalists", type=int, default=0, help="cross-validate the best N distinct survivors and exit")
+    a = ap.parse_args(argv)
+    pack = PACKS[a.pack]
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.finalists:
+        finalists(pack, a.out, a.finalists)
+        return 0
+    D = pack.load()
+    pack.simulate  # simulators are cached per process; sessions share them
+    with ThreadPoolExecutor(len(a.angles.split(","))) as pool:
+        for f in [pool.submit(session, pack, D, a.out, angle, a.rounds, a.per_round, a.budget, a.model)
+                  for angle in a.angles.split(",")]:
+            f.result()
+    hist = read(a.out)
+    uniq = distinct(hist)
+    print(f"{len(hist)} laws judged, {len(uniq)} distinct; {sum(v['survived'] for v in uniq)} distinct survivors; "
+          f"spent ${spent(a.out):.2f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,90 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "name": "Sommerfeld (electrons only)",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T",
+   "params": {},
+   "rationale": "Free-electron heat conduction; no lattice term."
+  },
+  {
+   "id": "M2",
+   "name": "Fitted Lorenz number",
+   "expression": "L*sigma*T",
+   "params": {
+    "L": {
+     "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+     "guess": 2.5e-08
+    }
+   },
+   "rationale": "Let the data choose the Lorenz number; still no lattice term."
+  },
+  {
+   "id": "M3",
+   "name": "Sommerfeld plus a constant lattice term",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T + kappa_L",
+   "params": {
+    "kappa_L": {
+     "unit": "kg*m/(s**3*K)",
+     "guess": 5.0
+    }
+   },
+   "rationale": "The same lattice conductivity for every metal."
+  },
+  {
+   "id": "M4",
+   "name": "Missing square",
+   "expression": "pi**2/3*(k_B/e)*sigma*T",
+   "params": {},
+   "rationale": "A transcription error in the Lorenz number."
+  },
+  {
+   "id": "M5",
+   "name": "Sommerfeld plus classical lattice term",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T + A*M_a*v_s**3/(V_a**(2/3)*T)",
+   "params": {
+    "A": {
+     "unit": "1",
+     "guess": 0.001
+    }
+   },
+   "rationale": "Leibfried-Schloemann scaling M theta_D^3 delta / T with one constant for all metals."
+  },
+  {
+   "id": "M6",
+   "name": "Sommerfeld plus lattice term with Grueneisen factor",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T + A*k_B**2/(alpha**2*M_a*v_s*V_a**(2/3)*T)",
+   "params": {
+    "A": {
+     "unit": "1",
+     "guess": 0.01
+    }
+   },
+   "rationale": "Leibfried-Schloemann with gamma = alpha M v^2 / k_B from thermal expansion."
+  },
+  {
+   "id": "M7",
+   "name": "Sommerfeld plus minimum (amorphous-limit) lattice term",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T + A*k_B*v_s/V_a**(2/3)",
+   "params": {
+    "A": {
+     "unit": "1",
+     "guess": 1.0
+    }
+   },
+   "rationale": "Kinetic theory with a phonon mean free path of one lattice spacing."
+  },
+  {
+   "id": "M8",
+   "name": "Lattice term with no mass dependence",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T + A*k_B**2*T/(hbar*V_a**(1/3))",
+   "params": {
+    "A": {
+     "unit": "1",
+     "guess": 0.001
+    }
+   },
+   "rationale": "A quantum of thermal conductance per lattice spacing: ignores how heavy the atoms are."
+  }
+ ]
+}
