@@ -1,0 +1,59 @@
+{
+ "candidates": [
+  {
+   "id": "L1",
+   "name": "Kim et al. 2015, as published (two fitted numbers)",
+   "expression": "A + B*exp(-S/S0)",
+   "params": {
+    "A": {
+     "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+     "guess": 1.5e-08
+    },
+    "B": {
+     "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+     "guess": 1e-08
+    },
+    "S0": {
+     "unit": "kg*m**2/(s**3*A*K)",
+     "guess": 0.000116
+    }
+   },
+   "rationale": "L = 1.5 + exp(-|S|/116) in 1e-8 W Ohm K^-2, with its three numbers refitted to the exact relation."
+  },
+  {
+   "id": "L2",
+   "name": "Sommerfeld value (metals)",
+   "expression": "pi**2/3*(k_B/e)**2",
+   "params": {},
+   "rationale": "The degenerate limit, used for every material."
+  },
+  {
+   "id": "L3",
+   "name": "Classical value (non-degenerate)",
+   "expression": "2*(k_B/e)**2",
+   "params": {},
+   "rationale": "The non-degenerate limit, used for every material."
+  },
+  {
+   "id": "L4",
+   "name": "Missing square",
+   "expression": "pi**2/3*(k_B/e)",
+   "params": {},
+   "rationale": "A transcription error."
+  },
+  {
+   "id": "L5",
+   "name": "Both limits joined by cosh, no fitted number",
+   "expression": "(k_B/e)**2*(2 + (pi**2/3 - 2)/(1 + 8*(pi**2/3 - 2)/exp(2)*(cosh(S*e/k_B) - 1)))",
+   "params": {},
+   "rationale": "Correct values and correct classical approach; the metallic approach comes out as 0.90 S^2."
+  },
+  {
+   "id": "L6",
+   "name": "Both limits joined by a power of sech, no fitted number",
+   "expression": "(k_B/e)**2*(2 + (pi**2/3 - 2)/cosh((S*e/k_B)/(log(exp(2)/(4*(pi**2/3 - 2)))/log(2)))**(log(exp(2)/(4*(pi**2/3 - 2)))/log(2)))",
+   "params": {},
+   "rationale": "Exponent fixed by the classical approach; the metallic approach comes out as 1.24 S^2."
+  }
+ ]
+}

@@ -152,6 +152,22 @@ def metals_lattice(raw):
     write(OUT / "metals_lattice.csv", out)
 
 
+def lorenz_spb(_raw=None):
+    """Exact Lorenz number against Seebeck coefficient for a parabolic band with acoustic-phonon scattering:
+    80 points equally spaced in S, from Fermi-Dirac integrals in 40-digit arithmetic. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import lorenz_seebeck as ls
+    out = []
+    for i in range(80):
+        S = mp.mpf(2 + i * (1200 - 2) / 79) * mp.mpf("1e-6")          # V/K
+        eta = ls.eta_of(S / mp.mpf(ls.K_E))
+        s, ell = ls.exact(eta)
+        out.append(dict(eta=mp.nstr(eta, 17), S_V_per_K=mp.nstr(s * mp.mpf(ls.K_E), 17),
+                        L_W_Ohm_per_K2=mp.nstr(ell * mp.mpf(ls.K_E) ** 2, 17)))
+    write(OUT / "lorenz_spb.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

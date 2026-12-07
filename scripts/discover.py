@@ -47,12 +47,26 @@ ANGLES = {
                 "scattering scales with the de Gennes factor dG), and at 300 K most rare earths are paramagnetic. "
                 "Ask how a 4f moment changes the heat carried per unit of charge carried, i.e. the Lorenz ratio, "
                 "or adds a heat channel of its own. Terms must vanish when dG = mu_eff = 0.",
+    # --- lorenz-seebeck: write s = S*e/k_B and ell = L*(e/k_B)**2 ---
+    "limits": "Angle: build the law from its exact limits. With s = S*e/k_B and ell = L*(e/k_B)**2: as s -> 0, "
+              "ell = pi**2/3 - s**2 + O(s**4) (the coefficient of s**2 is exactly 1); as s -> infinity, "
+              "ell = 2 + (exp(2)/4)*exp(-s) + smaller terms. Functions of cosh(s), tanh(s), exp(-s) interpolate "
+              "naturally; choose every number from the limits, not by fitting.",
+    "rational": "Angle: Pade-type laws. Rational functions of u = exp(-s) or t = tanh(s/2) (s = S*e/k_B), with "
+                "coefficients fixed by the small-s expansion ell = pi**2/3 - s**2 + ... and the large-s expansion "
+                "ell = 2 + (exp(2)/4)*exp(-s) + ...; add one fitted dimensionless constant only if needed.",
+    "inversion": "Angle: the exact relation is parametric in the reduced chemical potential eta. Classical side: "
+                 "exp(eta) = exp(2 - s). Metallic side: eta = pi**2/(3*s). Build one expression x(s) that tends to "
+                 "both, then write ell in terms of x using what is known of ell(eta): pi**2/3 - pi**4/(9*eta**2) for "
+                 "large eta, 2 + exp(eta)/4 for eta -> -infinity.",
+    "fewest": "Angle: the shortest law that reaches 0.1% everywhere. At most two fitted dimensionless constants; "
+              "a law people will actually type into a spreadsheet beats a long one of equal accuracy.",
     "minimal": "Angle: dimensional analysis. Find the simplest lattice term, with at most one fitted "
                "dimensionless constant, that respects the simulation gate's symmetries.",
 }
 RULES = ("Rules of this campaign: an algebraic rewrite of an earlier law is a repeat and is worthless; a law "
          "that only adds fitted constants to an earlier one ranks lower (BIC). Each law must be one "
-         "expression valid for every metal. Aim for laws with a physical mechanism and at most three fitted "
+         "expression valid for every row of the data. Aim for laws with a physical mechanism and at most three fitted "
          "constants. Propose laws that differ from each other in mechanism, not in notation.")
 
 
