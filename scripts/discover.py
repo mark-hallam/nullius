@@ -142,7 +142,7 @@ def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budg
     sdir.mkdir(parents=True, exist_ok=True)
     ledger = sdir / "verdicts.json"
     mine = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
-    start = 1 + max([int(v["id"].split(".")[0].split("R")[1]) for v in mine], default=0)
+    start = 1 + max([int(v["id"].split(".")[1][1:]) for v in mine], default=0)   # ids are <angle>.R<round>.<n>
     for r in range(start, start + rounds):
         if spent(outdir) >= budget:
             print(f"[{angle}] budget reached", flush=True)
