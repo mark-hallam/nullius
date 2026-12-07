@@ -200,6 +200,20 @@ def seebeck_mass_spb(_raw=None):
     write(OUT / "seebeck_mass_spb.csv", out)
 
 
+def hall_factor_spb(_raw=None):
+    """Exact Hall factor against Seebeck coefficient for a parabolic band with acoustic-phonon scattering:
+    80 points equally spaced in S. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import hall_factor as hf, lorenz_seebeck as ls
+    out = []
+    for i in range(80):
+        S = mp.mpf(2 + i * (1200 - 2) / 79) * mp.mpf("1e-6")
+        s, r = hf.r_exact(ls.eta_of(S / mp.mpf(ls.K_E)))
+        out.append(dict(S_V_per_K=mp.nstr(s * mp.mpf(ls.K_E), 17), r_H=mp.nstr(r, 17)))
+    write(OUT / "hall_factor_spb.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""
