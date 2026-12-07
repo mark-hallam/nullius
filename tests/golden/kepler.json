@@ -19,6 +19,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -122,6 +123,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -225,6 +227,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -328,6 +331,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -431,6 +435,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [m^-1/2 s] but T is [s]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "right side is [m^-1/2 s] but T is [s]",
       "lean_and_python_agree": true
      },
@@ -451,7 +456,7 @@
    "rationale": "Kepler's 1619 empirical law with a fitted constant; no mass dependence.",
    "survived": false,
    "killed_by": "data",
-   "reason": "rejected by the data: chi2/dof = 1.51e+05 (p = 0); worst point Rhea (Saturn) off by -98.3%",
+   "reason": "rejected by the data: chi2/dof = 6.53e+04 (p = 0); worst point Rhea (Saturn) off by -98.3%",
    "fitted": {
     "K": [
      5.440417030838282e-10,
@@ -465,6 +470,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -473,11 +479,11 @@
     {
      "gate": "data",
      "passed": false,
-     "summary": "rejected by the data: chi2/dof = 1.51e+05 (p = 0); worst point Rhea (Saturn) off by -98.3%",
+     "summary": "rejected by the data: chi2/dof = 6.53e+04 (p = 0); worst point Rhea (Saturn) off by -98.3%",
      "metrics": {
-      "chi2": 1815744.1890634757,
+      "chi2": 783196.0790869977,
       "dof": 12,
-      "chi2_per_dof": 151312.01575528964,
+      "chi2_per_dof": 65266.33992391647,
       "p_value": 0.0,
       "max_abs_rel_err": 0.9831350268542499,
       "median_abs_rel_err": 0.9831207126890253,
@@ -489,7 +495,7 @@
        ]
       },
       "bic": 1815748.7488681918,
-      "note": "fitted K on 9 training points; scored on 12 held-out points"
+      "note": "fitted K on 9 training points; scored on 12 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -573,6 +579,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -686,6 +693,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -694,12 +702,12 @@
     {
      "gate": "data",
      "passed": true,
-     "summary": "consistent with the data: chi2/dof = 0.309 (p = 0.99); worst point Hyperion (Saturn) off by +1.83%",
+     "summary": "consistent with the data: chi2/dof = 0.308 (p = 0.99); worst point Hyperion (Saturn) off by +1.83%",
      "metrics": {
-      "chi2": 3.702791485319452,
+      "chi2": 3.698306886717467,
       "dof": 12,
-      "chi2_per_dof": 0.3085659571099543,
-      "p_value": 0.9882221414373654,
+      "chi2_per_dof": 0.30819224055978894,
+      "p_value": 0.9882858399581691,
       "max_abs_rel_err": 0.01827898045418114,
       "median_abs_rel_err": 0.0020532153183925326,
       "worst_point": "Hyperion (Saturn)",
@@ -710,7 +718,7 @@
        ]
       },
       "bic": 8.261139112247715,
-      "note": "fitted C on 9 training points; scored on 12 held-out points"
+      "note": "fitted C on 9 training points; scored on 12 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -799,6 +807,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: (a**3/(G*(M + m)))**(p): a non-numeric power needs a dimensionless base and exponent, got [s^2]**[dimensionless]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "(a**3/(G*(M + m)))**(p): a non-numeric power needs a dimensionless base and exponent, got [s^2]**[dimensionless]",
       "lean_and_python_agree": true
      },

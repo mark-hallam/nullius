@@ -7,6 +7,7 @@
   nullius mutate blackbody --n 60                   referee power: corrupt the accepted law n ways
   nullius calibrate kepler --n 100                  false-kill rate and sensitivity of the data gate
   nullius report runs/kepler/...                    HTML report of a run
+  nullius verify --scale full                       prove and measure that the referee itself is right
   nullius-mcp                                       MCP server for Claude Desktop / Claude Code
 """
 import argparse
@@ -45,6 +46,10 @@ def main(argv=None):
         sp_.add_argument("--out", type=Path)
     rp = sub.add_parser("report", help="write an HTML report for a run directory")
     rp.add_argument("run_dir", type=Path)
+    vp = sub.add_parser("verify", help="verification campaign for the referee itself (Lean proofs + measurements)")
+    vp.add_argument("--scale", choices=["quick", "standard", "full"], default="standard")
+    vp.add_argument("--seed", type=int, default=2026)
+    vp.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
 
     if a.cmd == "packs":
@@ -54,6 +59,9 @@ def main(argv=None):
     if a.cmd == "report":
         print(report.write(a.run_dir))
         return 0
+    if a.cmd == "verify":
+        from . import verify
+        return 0 if verify.run(a.scale, a.out, a.seed)["passed"] else 1
     pack = PACKS[a.pack]
     out = a.out or Path("runs") / pack.name / time.strftime("%Y%m%d-%H%M%S")
     if a.cmd == "judge":

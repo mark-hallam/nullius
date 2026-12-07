@@ -1,47 +1,15 @@
-"""Golden master (every number reproduces), Lean parity, cache equivalence and speed."""
+"""Golden master (every number reproduces), Lean certificates and kernel theorems, cache equivalence, speed."""
 import hashlib
 import json
-import math
 import time
 
 import pytest
-from _util import PACK_NAMES, ROOT, candidates, needs_lean
+from _util import PACK_NAMES, ROOT, candidates, needs_lean, run_seed
 
 from nullius import lean
 from nullius.engine import judge_all, judge_many
 from nullius.packs import PACKS
-
-SKIP = {"proof_file", "lean_output", "residuals"}  # residuals omitted: no per-level NIST data in the repo
-
-
-REL = 1e-6  # every number must reproduce to 1 part in a million on any machine, except:
-NEAR_ZERO = {"rel_err": 1e-12, "p_value": 1e-12}  # tiny by nature: compared on an absolute floor
-
-
-def _same(a, b, path="", key=""):
-    if isinstance(a, dict):
-        keys = set(a) - SKIP
-        assert keys == set(b) - SKIP, (path, keys ^ (set(b) - SKIP))
-        for k in keys:
-            if k in ("summary", "reason"):
-                continue  # derived text; the numbers it is built from are compared below
-            if k == "fitted":  # a fitted constant only reproduces to its optimiser tolerance:
-                for name, (va, sa) in a[k].items():  # require agreement to 0.1% of its uncertainty
-                    vb, sb = b[k][name]
-                    assert abs(va - vb) <= 1e-3 * max(sa, sb) + REL * abs(va), f"{path}.fitted.{name}: {va} vs {vb}"
-                    assert math.isclose(sa, sb, rel_tol=1e-3), f"{path}.fitted.{name} sigma: {sa} vs {sb}"
-                continue
-            _same(a[k], b[k], f"{path}.{k}", k)
-    elif isinstance(a, list):
-        assert len(a) == len(b), path
-        for i, (x, y) in enumerate(zip(a, b)):
-            _same(x, y, f"{path}[{i}]", key)
-    elif isinstance(a, float) and isinstance(b, float):
-        ok = (math.isnan(a) and math.isnan(b)) or math.isclose(a, b, rel_tol=REL, abs_tol=NEAR_ZERO.get(key, 0.0))
-        assert ok, f"{path}: {a} vs {b}"
-    else:
-        assert a == b, f"{path}: {a!r} vs {b!r}"
-
+from nullius.verify import compare
 
 NIST_SHA256 = "4a6895d2c10d05d847851408785436921d5e2eeef8cebb291b4a5fdd3e6f3453"  # data used for the golden master
 
@@ -56,15 +24,40 @@ def test_golden_master(pack_name, tmp_path):
             pytest.skip("NIST has revised its hydrogen / He+ levels since the golden master was recorded")
     golden = json.loads((ROOT / "tests" / "golden" / f"{pack_name}.json").read_text())["verdicts"]
     now = judge_all(PACKS[pack_name], candidates(pack_name), tmp_path)
-    _same(golden, json.loads(json.dumps(now, default=float)))
+    diffs = compare(golden, json.loads(json.dumps(now, default=float)))
+    assert not diffs, diffs[:5]
 
 
 @needs_lean
-def test_standalone_proof_files_reproduce_batch_verdicts(tmp_path):
-    verdicts = {v["id"]: v for v in judge_all(PACKS["kepler"], candidates("kepler"), tmp_path)}
-    for cid in ("K1", "K5"):
-        ok, out = lean.check_file(tmp_path / "lean" / f"{cid}.lean")
-        assert ok == verdicts[cid]["gates"][0]["passed"], out
+def test_every_verdict_is_a_certificate_that_rechecks_on_its_own(tmp_path):
+    """Lean proves `= true` for laws that pass and `= false` for laws that fail; each standalone
+    certificate compiles in a fresh Lean process and states exactly the batch verdict."""
+    verdicts = judge_all(PACKS["kepler"], candidates("kepler"), tmp_path)
+    for v in verdicts:
+        m = v["gates"][0]["metrics"]
+        text = (tmp_path / "lean" / f"{v['id']}.lean").read_text()
+        ok, out = lean.check_file(tmp_path / "lean" / f"{v['id']}.lean")
+        assert ok, out
+        expected = "homogeneous_law" if v["gates"][0]["passed"] else "not_homogeneous_law"
+        assert m["certificate"] == expected and f"theorem {expected} :" in text
+
+
+@needs_lean
+def test_kernel_theorems_are_proved_with_standard_axioms_only(tmp_path):
+    r = lean.check_kernel_theorems(tmp_path)
+    assert r["passed"], r["lean_output"]
+    assert len(r["theorems"]) >= 13
+    assert all(t["proved"] and set(t["axioms"]) <= lean.STANDARD_AXIOMS for t in r["theorems"])
+
+
+@needs_lean
+def test_batches_beyond_lean_default_error_limit_are_fully_decided(tmp_path):
+    """Every law makes one statement fail on purpose; Lean stops after 100 errors unless told not to."""
+    from nullius.verify import random_cases
+    cases, _ = random_cases(150, run_seed("bigbatch"))
+    results = lean.check_many([c["body"] for c in cases], tmp_path)
+    assert all(h is not None for h, _ in results), [o for h, o in results if h is None][:2]
+    assert [h for h, _ in results] == [c["python"] for c in cases]
 
 
 @needs_lean
@@ -74,8 +67,8 @@ def test_cache_on_and_off_give_identical_verdicts(tmp_path, monkeypatch):
     cached = judge_many(pack, candidates("hydrogen"), pack.load(), tmp_path / "b")
     monkeypatch.setenv("NULLIUS_NO_CACHE", "1")
     fresh = judge_many(pack, candidates("hydrogen"), pack.load(), tmp_path / "c")
-    _same(json.loads(json.dumps(first, default=float)), json.loads(json.dumps(cached, default=float)))
-    _same(json.loads(json.dumps(first, default=float)), json.loads(json.dumps(fresh, default=float)))
+    for other in (cached, fresh):
+        assert not compare(json.loads(json.dumps(first, default=float)), json.loads(json.dumps(other, default=float)))
 
 
 @needs_lean

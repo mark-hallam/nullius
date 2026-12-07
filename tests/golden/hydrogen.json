@@ -19,6 +19,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -202,6 +203,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -385,6 +387,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -568,6 +571,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -751,6 +755,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg m^2 s^-4 A^-2] but E is [kg m^2 s^-2]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "right side is [kg m^2 s^-4 A^-2] but E is [kg m^2 s^-2]",
       "lean_and_python_agree": true
      },
@@ -775,6 +780,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -954,7 +960,7 @@
    "rationale": "Empirical Rydberg formula with Z^2 scaling.",
    "survived": false,
    "killed_by": "data",
-   "reason": "rejected by the data: chi2/dof = 17.1 (p = 0); worst point He II 2p J=1/2 off by +0.047%",
+   "reason": "rejected by the data: chi2/dof = 5.27 (p = 1.5e-86); worst point He II 2p J=1/2 off by +0.047%",
    "fitted": {
     "R": [
      2.178694950889858e-18,
@@ -968,6 +974,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -976,12 +983,12 @@
     {
      "gate": "data",
      "passed": false,
-     "summary": "rejected by the data: chi2/dof = 17.1 (p = 0); worst point He II 2p J=1/2 off by +0.047%",
+     "summary": "rejected by the data: chi2/dof = 5.27 (p = 1.5e-86); worst point He II 2p J=1/2 off by +0.047%",
      "metrics": {
-      "chi2": 2525.0579143808927,
+      "chi2": 780.2716438165048,
       "dof": 148,
-      "chi2_per_dof": 17.061202124195223,
-      "p_value": 0.0,
+      "chi2_per_dof": 5.272105701462871,
+      "p_value": 1.4596876599170888e-86,
       "max_abs_rel_err": 0.00046971307222594947,
       "median_abs_rel_err": 0.0004082448890426224,
       "worst_point": "He II 2p J=1/2",
@@ -992,7 +999,7 @@
        ]
       },
       "bic": 2530.5110585699053,
-      "note": "fitted R on 66 training points; scored on 148 held-out points"
+      "note": "fitted R on 66 training points; scored on 148 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -1166,6 +1173,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -1174,11 +1182,11 @@
     {
      "gate": "data",
      "passed": true,
-     "summary": "consistent with the data: chi2/dof = 0.0178 (p = 1); worst point He II 2p J=1/2 off by +0.00624%",
+     "summary": "consistent with the data: chi2/dof = 0.0157 (p = 1); worst point He II 2p J=1/2 off by +0.00624%",
      "metrics": {
-      "chi2": 2.6363003830306684,
+      "chi2": 2.328018639363569,
       "dof": 148,
-      "chi2_per_dof": 0.017812840425882895,
+      "chi2_per_dof": 0.015729855671375467,
       "p_value": 1.0,
       "max_abs_rel_err": 6.243666029366425e-05,
       "median_abs_rel_err": 3.567467953775619e-06,
@@ -1190,7 +1198,7 @@
        ]
       },
       "bic": 8.089444572042217,
-      "note": "fitted R on 66 training points; scored on 148 held-out points"
+      "note": "fitted R on 66 training points; scored on 148 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -1364,6 +1372,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -1372,11 +1381,11 @@
     {
      "gate": "data",
      "passed": true,
-     "summary": "consistent with the data: chi2/dof = 0.0172 (p = 1); worst point He II 2p J=1/2 off by +0.00572%",
+     "summary": "consistent with the data: chi2/dof = 0.013 (p = 1); worst point He II 2p J=1/2 off by +0.00572%",
      "metrics": {
-      "chi2": 2.5496060956972757,
+      "chi2": 1.9266097197911616,
       "dof": 148,
-      "chi2_per_dof": 0.017227068214170783,
+      "chi2_per_dof": 0.013017633241832173,
       "p_value": 1.0,
       "max_abs_rel_err": 5.717335294000406e-05,
       "median_abs_rel_err": 2.437269748633833e-06,
@@ -1388,7 +1397,7 @@
        ]
       },
       "bic": 7.983743323075245,
-      "note": "fitted d on 66 training points; scored on 148 held-out points"
+      "note": "fitted d on 66 training points; scored on 148 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -1552,6 +1561,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },

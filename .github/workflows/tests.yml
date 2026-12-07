@@ -21,3 +21,14 @@ jobs:
         run: pip install -e ".[all]"
       - name: Run the full test suite
         run: python -m pytest -q -n auto tests
+      - name: Verify the referee (Lean proofs + measurements)
+        run: python -m nullius verify --scale quick --out verify-report
+      - name: Upload the verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: |
+            verify-report/VERIFICATION.md
+            verify-report/verification.json
+            verify-report/reference/*/lean/*.lean

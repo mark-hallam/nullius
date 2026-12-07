@@ -140,15 +140,17 @@ def formal_body(model: Model, cand: Candidate) -> tuple[str, str]:
     return lean.body(title, model.target, model.expr, decls), py
 
 
-def formal_result(ok: bool, out: str, py: str, path: Path) -> GateResult:
-    if ok:
+def formal_result(holds: bool | None, out: str, py: str, path: Path) -> GateResult:
+    if holds is True:
         summary = "Lean kernel proved the law dimensionally homogeneous"
-    elif "decide" in out and "is false" in out:
+    elif holds is False:
         summary = f"Lean proved the law is NOT dimensionally homogeneous: {py}"
     else:
         summary = f"Lean could not check the law: {out[-300:]}"
-    return GateResult("formal", ok, summary, {"proof_file": str(path), "lean_output": out[-1500:],
-                                              "python_diagnosis": py, "lean_and_python_agree": ok == (py == "consistent")})
+    return GateResult("formal", holds is True, summary,
+                      {"proof_file": str(path), "certificate": None if holds is None else lean.NAME[holds],
+                       "lean_output": out[-1500:], "python_diagnosis": py,
+                       "lean_and_python_agree": (holds is True) == (py == "consistent")})
 
 
 # ------------------------------------------------------------------- data gate
@@ -229,7 +231,8 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
         theta = best.x * s0
         cov = np.diag(s0) @ np.linalg.pinv(best.jac.T @ best.jac) @ np.diag(s0)
         ev = ~train
-        note = f"fitted {', '.join(names)} on {int(train.sum())} training points; scored on {int(ev.sum())} held-out points"
+        note = (f"fitted {', '.join(names)} on {int(train.sum())} training points; scored on {int(ev.sum())} "
+                "held-out points, counting the fitted constants' own uncertainty")
     else:
         ev = every
         note = f"no free constants; scored on all {n_all} points"
@@ -238,6 +241,18 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
     pred = model(X_of(theta, ev), theta[:k])
     finite = bool(np.all(np.isfinite(r)))
     chi2 = float(np.sum(r ** 2)) if finite else float("inf")
+    if finite and cov is not None:
+        # Held-out residuals share the error of the fitted constants, so they are correlated:
+        # cov(r) = I + G C G^T with G = dr/dtheta. Scoring with that covariance makes chi2 follow
+        # chi2(dof) for a true law (measured by `nullius verify`); ignoring it kills true laws too often.
+        G = np.empty((len(r), len(names)))
+        for j in range(len(names)):
+            h = 1e-6 * max(abs(theta[j]), math.sqrt(max(cov[j, j], 0.0))) or 1e-12
+            tp = np.array(theta, float)
+            tp[j] += h
+            G[:, j] = (resid(tp, ev) - r) / h
+        if np.all(np.isfinite(G)):
+            chi2 = float(r @ np.linalg.solve(np.eye(len(r)) + G @ cov @ G.T, r))
     dof = int(ev.sum())
     p = float(stats.chi2.sf(chi2, dof)) if finite else 0.0
     rel = (pred - D["y"][ev]) / np.abs(D["y"][ev])
@@ -318,12 +333,11 @@ def judge_many(pack: Pack, cands: list[Candidate], D: dict, outdir: Path) -> lis
         except Exception as exc:
             formal[i] = GateResult("formal", False, f"could not transcribe the law for Lean: {exc}")
             continue
-        path = outdir / "lean" / f"{_safe(c.id)}.lean"
-        path.write_text(lean.standalone(b))
         bodies.append(b)
-        slots.append((i, py, path))
-    for (i, py, path), (ok, out) in zip(slots, lean.check_many(bodies, outdir / "lean")):
-        formal[i] = formal_result(ok, out, py, path)
+        slots.append((i, py, outdir / "lean" / f"{_safe(c.id)}.lean"))
+    for (i, py, path), b, (holds, out) in zip(slots, bodies, lean.check_many(bodies, outdir / "lean")):
+        path.write_text(lean.certificate(b, holds))  # the theorem Lean proved, re-checkable with `lean <file>`
+        formal[i] = formal_result(holds, out, py, path)
     return [_finish(pack, c, models[i], formal[i], D) for i, c in enumerate(cands)]
 
 

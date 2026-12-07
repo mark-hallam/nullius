@@ -10,6 +10,7 @@ from _util import ROOT, candidates, needs_lean
 from nullius.engine import Candidate, Model, judge, judge_all
 from nullius.packs import PACKS
 from nullius.units import DimError, dim_of, parse, parse_unit
+from nullius.verify import KNOWN_ANSWERS
 
 SYMS = {"a": sp.Symbol("a", positive=True), "b": sp.Symbol("b", positive=True)}
 
@@ -35,14 +36,7 @@ def test_units_and_dimension_algebra():
             dim_of(parse(bad, {"x": x, "t": t}), dims)
 
 
-EXPECTED = {
-    "kepler": {"K1": None, "K2": "simulation", "K3": "simulation", "K4": "data", "K5": "formal",
-               "K6": "data", "K7": "simulation", "K8": None, "K9": "formal"},
-    "blackbody": {"B1": None, "B2": "data", "B3": "data", "B4": "data", "B5": "formal", "B6": "formal", "B7": None},
-    "hydrogen": {"H1": None, "H2": "data", "H3": "data", "H4": "data", "H5": "formal", "H6": "data", "H7": "data",
-                 "H8": "simulation", "H9": None, "H10": "simulation"},
-    "wiedemann-franz": {"W1": "data", "W2": "data", "W3": "data", "W4": "formal", "W5": "formal", "W6": None},
-}
+EXPECTED = KNOWN_ANSWERS  # the reference laws and the gate that must kill each (None = survives)
 
 
 @needs_lean

@@ -1,0 +1,134 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>How Nullius works</title>
+<style>
+:root{--paper:#f5f1e8;--ink:#1c1a16;--muted:#5e584c;--line:#d8d0bf;--card:#fffdf8;
+--lean:#3b3f8f;--lean-bg:#ecebf7;--data:#0f6b62;--data-bg:#e3f1ee;--sim:#9a5b0b;--sim-bg:#f8ecd9;
+--kill:#a3291f;--kill-bg:#f7e2de;--ok:#2f6b2a;--ok-bg:#e4f0df;--claude:#b4532a;--claude-bg:#f7e6dc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"DejaVu Sans",sans-serif;width:1600px;padding:44px 52px 40px}
+h1{font-family:"Crimson Text",Lora,serif;font-weight:600;font-size:64px;letter-spacing:-.5px;line-height:1}
+.top{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.top .sub{font-family:"Crimson Text",serif;font-size:27px;color:var(--muted);margin-left:18px;font-style:italic}
+.top .motto{font-size:14.5px;color:var(--muted);max-width:610px;text-align:right;line-height:1.45}
+.motto b{color:var(--ink)}
+.flow{display:grid;grid-template-columns:205px 26px 190px 26px 250px 26px 250px 26px 250px 26px 205px;margin-top:30px;align-items:stretch}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card .step{font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.card h2{font-size:21px;font-weight:700;line-height:1.15}
+.card p{font-size:13.6px;line-height:1.45;color:#3a362e}
+.card code,.mono{font-family:"DejaVu Sans Mono",monospace;font-size:12.2px}
+.card .ev{margin-top:auto;font-size:12.4px;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted);line-height:1.4}
+.claude{border-color:var(--claude);background:var(--claude-bg)}.claude .step{color:var(--claude)}
+.lean{border-color:var(--lean);background:var(--lean-bg)}.lean .step{color:var(--lean)}
+.data{border-color:var(--data);background:var(--data-bg)}.data .step{color:var(--data)}
+.sim{border-color:var(--sim);background:var(--sim-bg)}.sim .step{color:var(--sim)}
+.ledger{border-color:var(--ok);background:var(--ok-bg)}.ledger .step{color:var(--ok)}
+.arrow{display:flex;align-items:center;justify-content:center}
+.arrow svg{width:26px;height:22px}
+.law{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-family:"DejaVu Sans Mono",monospace;font-size:12.5px;line-height:1.45}
+.kills{display:grid;grid-template-columns:205px 26px 190px 26px 250px 26px 250px 26px 250px 26px 205px;margin-top:0}
+.drop{display:flex;flex-direction:column;align-items:center}
+.drop .stem{width:2px;height:22px;background:var(--kill)}
+.drop .head{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--kill)}
+.kill{background:var(--kill-bg);border:1.5px solid var(--kill);border-radius:10px;padding:9px 11px;font-size:12.3px;line-height:1.4;color:#5a1a14;width:100%}
+.kill b{color:var(--kill);font-size:12px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.kill .eg{font-family:"DejaVu Sans Mono",monospace;font-size:11.2px;color:#6b2a22;display:block;margin-top:4px}
+.survive{background:#fff;border:1.5px solid var(--ok);border-radius:10px;padding:9px 11px;font-size:12.3px;line-height:1.4;color:#1f4a1c;width:100%}
+.survive b{color:var(--ok);font-size:12px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.loop{margin-top:16px;position:relative;height:46px}
+.loop svg{position:absolute;left:0;top:0;width:1496px;height:46px}
+.loop .lbl{position:absolute;left:50%;top:13px;transform:translateX(-50%);background:var(--paper);padding:0 14px;font-size:14.5px;font-weight:600;color:var(--claude)}
+.row2{display:grid;grid-template-columns:1fr 1.32fr;gap:22px;margin-top:20px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pack{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.pack .t{font-weight:700;font-size:15px}.pack .t span{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:6px}
+.pack .d{font-size:12.4px;line-height:1.45;color:#3a362e;margin-top:4px}
+.pack .d i{font-style:normal;color:var(--data);font-weight:600}.pack .d u{text-decoration:none;color:var(--sim);font-weight:600}
+.checks{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.chk{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;display:flex;flex-direction:column;gap:3px}
+.chk .n{font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ink);font-family:"Inter Display",Inter,sans-serif}
+.chk .k{font-size:11.6px;line-height:1.35;color:var(--muted)}
+.chk.proof{background:var(--lean-bg);border-color:#c9c7ea}.chk.proof .n{color:var(--lean)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:20px;margin-left:8px;vertical-align:2px}
+.tag.p{background:var(--lean);color:#fff}.tag.m{background:var(--data);color:#fff}
+.foot{display:flex;justify-content:space-between;margin-top:16px;font-size:12.5px;color:var(--muted)}
+.foot .mono{font-size:12px;color:var(--ink)}
+</style></head><body>
+<div class="top">
+  <div style="display:flex;align-items:baseline"><h1>Nullius</h1><span class="sub">how a proposed law is judged</span></div>
+  <div class="motto"><b>Nullius in verba — take nobody's word for it.</b> A proposed law must survive a machine-checked proof, real measurements and first-principles simulation. The first failure kills it, and the reason is recorded.</div>
+</div>
+
+<div class="flow">
+  <div class="card claude"><div class="step">1 · Propose</div><h2>Claude, or you</h2>
+    <p>Claude proposes laws through your Claude Code CLI or Claude Desktop (MCP), or an API key. You can also submit your own ideas as JSON.</p>
+    <div class="law">T = C·√(a³ / G(M+m))<br><span style="color:#8a8170">C: unit "1", guess 6</span></div>
+    <div class="ev">Every constant is declared with its units, so nothing is free.</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card"><div class="step">2 · Read safely</div><h2>Parse, never run</h2>
+    <p>Only the pack's symbols and a few functions are accepted. Size, depth and exponent limits apply, and nothing is ever executed.</p>
+    <div class="ev">Garbage or tricks → rejected before any gate.</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card lean"><div class="step">3 · Gate 1 · Formal</div><h2>Lean 4 kernel</h2>
+    <p>Is the law dimensionally consistent? Lean works out the units of both sides itself and proves one of two theorems, never neither and never both:</p>
+    <div class="law" style="background:#f7f6fd">theorem homogeneous_law :<br>&nbsp;&nbsp;homogeneous lhs rhs = true<br><span style="color:#8a8170">— or —</span><br>theorem not_homogeneous_law :<br>&nbsp;&nbsp;homogeneous lhs rhs = false</div>
+    <div class="ev">Evidence: a certificate file per law. Anyone can re-check it with <span class="mono">lean K5.lean</span>.</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card data"><div class="step">4 · Gate 2 · Data</div><h2>Real measurements</h2>
+    <p>Declared constants are fitted on a training split, then the law is scored on held-out points. χ² counts measurement error, input error, the model floor and the fitted constants' own uncertainty.</p>
+    <div class="ev">Killed if p &lt; 0.001 (true laws die ~1 in 1,000).</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card sim"><div class="step">5 · Gate 3 · Simulation</div><h2>First principles</h2>
+    <p>Simulators test regimes the data never covered: equal-mass binaries, positronium and muonic atoms, extreme temperatures, other scattering laws.</p>
+    <p style="color:var(--muted)">A law can fit every measurement and still be wrong; this is where those die.</p>
+    <div class="ev">Killed if any regime disagrees beyond tolerance + 3σ.</div></div>
+  <div class="arrow">ARROW</div>
+  <div class="card ledger"><div class="step">6 · Ledger</div><h2>What survived</h2>
+    <p>Each run records <span class="mono">verdicts.json</span>, the Lean certificates and an HTML report. Survivors are ranked by BIC, so fewer fitted constants wins.</p>
+    <div class="ev">Everything reproducible from the ledger alone.</div></div>
+</div>
+
+<div class="kills">
+  <div></div><div></div>
+  <div class="drop"><div class="stem"></div><div class="head"></div><div class="kill"><b>✕ Rejected</b>could not read the law</div></div>
+  <div></div>
+  <div class="drop"><div class="stem"></div><div class="head"></div><div class="kill"><b>✕ Killed by Lean</b>K5 · T = 2π√(a²/GM)<span class="eg">proved NOT homogeneous: right side is [m^-1/2 s], T is [s]</span></div></div>
+  <div></div>
+  <div class="drop"><div class="stem"></div><div class="head"></div><div class="kill"><b>✕ Killed by data</b>K4 · missing 2π<span class="eg">χ²/dof = 33,700 (p = 0); Mercury off by −84%</span></div></div>
+  <div></div>
+  <div class="drop"><div class="stem"></div><div class="head"></div><div class="kill"><b>✕ Killed by simulation</b>K2 · central mass only<span class="eg">equal-mass binary: period off by +41%</span></div></div>
+  <div></div>
+  <div class="drop"><div class="stem" style="background:var(--ok)"></div><div class="head" style="border-top-color:var(--ok)"></div><div class="survive"><b>✓ Survives</b>K1 · Newton's two-body law, and K8 with C fitted = 6.27 ± 0.02 (2π = 6.283)</div></div>
+</div>
+
+<div class="loop">
+  <svg viewBox="0 0 1496 46"><path d="M1394 2 V30 Q1394 40 1384 40 H112 Q102 40 102 30 V8" fill="none" stroke="#b4532a" stroke-width="2.2" stroke-dasharray="7 6"/><path d="M95 14 L102 2 L109 14 Z" fill="#b4532a"/></svg>
+  <div class="lbl">Every verdict and its reason goes back to Claude for the next round</div>
+</div>
+
+<div class="row2">
+  <div class="panel"><h3>Problem packs · real data + a simulator for what the data can't reach</h3>
+    <div class="packs">
+      <div class="pack"><div class="t">Kepler<span>physics · orbits</span></div><div class="d"><i>Data</i> NASA NSSDC planets and moons<br><u>Sim</u> high-precision two-body integrator</div></div>
+      <div class="pack"><div class="t">Blackbody<span>physics · radiation</span></div><div class="d"><i>Data</i> COBE/FIRAS cosmic microwave background<br><u>Sim</u> Planck energy integrals, Wien limits</div></div>
+      <div class="pack"><div class="t">Hydrogen<span>atomic physics</span></div><div class="d"><i>Data</i> NIST atomic levels, H I train / He II test<br><u>Sim</u> radial Schrödinger solver</div></div>
+      <div class="pack"><div class="t">Wiedemann–Franz<span>materials · metals</span></div><div class="d"><i>Data</i> conductivities of 56 metals<br><u>Sim</u> Boltzmann electron transport</div></div>
+    </div></div>
+  <div class="panel"><h3>Who checks the referee? <span class="mono" style="text-transform:none;letter-spacing:0;color:var(--ink)">nullius verify</span><span class="tag p">proof</span><span class="tag m">measured</span></h3>
+    <div class="checks">
+      <div class="chk proof"><div class="n">{kernel}</div><div class="k">kernel theorems proved in {kernel_runs} fresh runs: the checker obeys the laws of dimensions</div></div>
+      <div class="chk proof"><div class="n">{certs}</div><div class="k">verdict certificates re-checked, each in its own Lean process</div></div>
+      <div class="chk"><div class="n">{known}</div><div class="k">reference laws end exactly where physics says</div></div>
+      <div class="chk"><div class="n">{diff}</div><div class="k">random laws: Lean and an independent checker agree</div></div>
+      <div class="chk"><div class="n">{cov}</div><div class="k">contradictions with unit-covariance, an oracle with no unit algebra ({cov_n} laws)</div></div>
+      <div class="chk"><div class="n">{calib}</div><div class="k">true laws killed (target 0.1%), {calib_n} trials per pack</div></div>
+      <div class="chk"><div class="n">{mut}</div><div class="k">corrupted laws killed{mut_note}</div></div>
+      <div class="chk"><div class="n">{sims}</div><div class="k">worst simulator error vs closed-form solutions</div></div>
+      <div class="chk"><div class="n">{det}</div><div class="k">packs reproduce bit-for-bit, matching the golden master</div></div>
+      <div class="chk"><div class="n">{fuzz}</div><div class="k">crashes on {fuzz_n} random inputs</div></div>
+    </div></div>
+</div>
+<div class="foot"><span>Physics and materials science, one referee. MIT licence · github.com/mark-hallam/nullius</span><span>{stamp}</span></div>
+</body></html>

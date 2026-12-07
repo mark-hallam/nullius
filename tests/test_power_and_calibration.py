@@ -6,6 +6,7 @@ from _util import PACK_NAMES, needs_lean, run_seed
 from nullius import calibrate, mutate
 from nullius.engine import Candidate, Model
 from nullius.packs import PACKS
+from nullius.verify import MUTATION_PACKS
 
 
 @needs_lean
@@ -14,6 +15,9 @@ def test_mutants_are_killed(pack_name, tmp_path):
     seed = run_seed("mutate" + pack_name)
     r = mutate.run(PACKS[pack_name], n=40, seed=seed, outdir=tmp_path)
     assert r["judged"] >= 25, r
+    if pack_name in MUTATION_PACKS:  # (the Wiedemann-Franz law itself fails the real metals data)
+        assert r["control_survived"], f"seed={seed}: the unmutated law was killed in the mutant batch"
+    assert not r["formal_undecided"], f"seed={seed}: Lean left mutants undecided {r['formal_undecided'][:3]}"
     # the only tolerated survivors are tiny whole-law rescalings below the pack's resolution
     blind = [s for s in r["survivors"] if s["mutation"] not in ("scale whole law by 1.001", "scale whole law by 1.01")]
     assert not blind, f"seed={seed}: unexpected surviving mutants {blind}"

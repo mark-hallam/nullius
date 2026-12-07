@@ -119,11 +119,16 @@ def run(pack: Pack, n: int = 40, seed: int = 0, expression: str | None = None,
             pass  # an unreadable mutant still goes to the referee, which must reject it
         cands.append(Candidate(f"M{len(cands) + 1}", desc, text))
         kept.append(desc)
-    verdicts = judge_many(pack, cands, D, outdir or Path("runs") / pack.name / f"mutants-{seed}")
+    control = Candidate("CONTROL", "unmutated law (positive control)", expression or pack.reference)
+    verdicts = judge_many(pack, cands + [control], D, outdir or Path("runs") / pack.name / f"mutants-{seed}")
+    control_v = verdicts.pop()  # the same batch must still let the original law through
     by_gate = {g: sum(v["killed_by"] == g for v in verdicts) for g in ("formal", "data", "simulation")}
     survivors = [{"mutation": v["name"], "law": v["expression"]} for v in verdicts if v["survived"]]
+    undecided = [v["expression"] for v in verdicts if v["killed_by"] == "formal" and
+                 not v["gates"][0]["metrics"].get("certificate") and "could not read" not in v["reason"]]
     judged = len(verdicts)
     return {"pack": pack.name, "base": str(base.expr), "seed": seed, "generated": judged + equiv,
             "equivalent_skipped": equiv, "judged": judged, "killed_by": by_gate,
             "kill_rate": (judged - len(survivors)) / judged if judged else None,
+            "control_survived": control_v["survived"], "formal_undecided": undecided,
             "survivors": survivors, "verdicts": verdicts}

@@ -19,6 +19,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -132,6 +133,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -245,6 +247,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -358,6 +361,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [m^-1 A] but kappa is [kg m s^-3 K^-1]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "right side is [m^-1 A] but kappa is [kg m s^-3 K^-1]",
       "lean_and_python_agree": true
      },
@@ -382,6 +386,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg m s^-3 K^-2] but kappa is [kg m s^-3 K^-1]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "right side is [kg m s^-3 K^-2] but kappa is [kg m s^-3 K^-1]",
       "lean_and_python_agree": true
      },
@@ -416,6 +421,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -424,12 +430,12 @@
     {
      "gate": "data",
      "passed": true,
-     "summary": "consistent with the data: chi2/dof = 1.28 (p = 0.15); worst point Ho off by -37.7%",
+     "summary": "consistent with the data: chi2/dof = 1.27 (p = 0.16); worst point Ho off by -37.7%",
      "metrics": {
-      "chi2": 35.73141858919508,
+      "chi2": 35.46143618690992,
       "dof": 28,
-      "chi2_per_dof": 1.2761220924712529,
-      "p_value": 0.14956530512023922,
+      "chi2_per_dof": 1.2664798638182115,
+      "p_value": 0.1568307631955679,
       "max_abs_rel_err": 0.3774908941208409,
       "median_abs_rel_err": 0.16332516895055318,
       "worst_point": "Ho",
@@ -440,7 +446,7 @@
        ]
       },
       "bic": 81.2868180233841,
-      "note": "fitted L on 28 training points; scored on 28 held-out points"
+      "note": "fitted L on 28 training points; scored on 28 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },

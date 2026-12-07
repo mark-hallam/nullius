@@ -24,6 +24,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -32,12 +33,12 @@
     {
      "gate": "data",
      "passed": true,
-     "summary": "consistent with the data: chi2/dof = 1.09 (p = 0.35); worst point 20.87 cm^-1 off by +2.01%",
+     "summary": "consistent with the data: chi2/dof = 1.09 (p = 0.36); worst point 20.87 cm^-1 off by +2.01%",
      "metrics": {
-      "chi2": 22.872143103568295,
+      "chi2": 22.791139936371522,
       "dof": 21,
-      "chi2_per_dof": 1.0891496715984903,
-      "p_value": 0.35083322476259055,
+      "chi2_per_dof": 1.0852923779224535,
+      "p_value": 0.35521473619536476,
       "max_abs_rel_err": 0.0200727135242911,
       "median_abs_rel_err": 0.00017353655554655552,
       "worst_point": "20.87 cm^-1",
@@ -48,7 +49,7 @@
        ]
       },
       "bic": 48.93862508050781,
-      "note": "fitted T on 22 training points; scored on 21 held-out points"
+      "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -147,6 +148,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -157,9 +159,9 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 1.66e+08 (p = 0); worst point 20.87 cm^-1 off by +5.81e+03%",
      "metrics": {
-      "chi2": 3490495475.1854806,
+      "chi2": 3490491230.0648212,
       "dof": 21,
-      "chi2_per_dof": 166214070.24692765,
+      "chi2_per_dof": 166213868.09832484,
       "p_value": 0.0,
       "max_abs_rel_err": 58.135969373675685,
       "median_abs_rel_err": 0.956369897422987,
@@ -171,7 +173,7 @@
        ]
       },
       "bic": 7040731721.351732,
-      "note": "fitted T on 22 training points; scored on 21 held-out points"
+      "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -270,6 +272,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -280,9 +283,9 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 7.8e+05 (p = 0); worst point 2.72 cm^-1 off by -22.9%",
      "metrics": {
-      "chi2": 16383847.622482508,
+      "chi2": 16373001.646448256,
       "dof": 21,
-      "chi2_per_dof": 780183.2201182147,
+      "chi2_per_dof": 779666.7450689645,
       "p_value": 0.0,
       "max_abs_rel_err": 0.2292816793293647,
       "median_abs_rel_err": 0.0607013036868516,
@@ -294,7 +297,7 @@
        ]
       },
       "bic": 43959933.30525994,
-      "note": "fitted T on 22 training points; scored on 21 held-out points"
+      "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -393,6 +396,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -403,9 +407,9 @@
      "passed": false,
      "summary": "rejected by the data: chi2/dof = 2.31e+06 (p = 0); worst point 2.72 cm^-1 off by -37.5%",
      "metrics": {
-      "chi2": 48592312.369868316,
+      "chi2": 48578687.79622088,
       "dof": 21,
-      "chi2_per_dof": 2313919.636660396,
+      "chi2_per_dof": 2313270.8474390893,
       "p_value": 0.0,
       "max_abs_rel_err": 0.3747298871226132,
       "median_abs_rel_err": 0.10607285909983234,
@@ -417,7 +421,7 @@
        ]
       },
       "bic": 122744298.52328561,
-      "note": "fitted T on 22 training points; scored on 21 held-out points"
+      "note": "fitted T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
@@ -511,6 +515,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: exp() of a dimensional quantity [kg m^2 s^-2 K^-1]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "exp() of a dimensional quantity [kg m^2 s^-2 K^-1]",
       "lean_and_python_agree": true
      },
@@ -535,6 +540,7 @@
      "passed": false,
      "summary": "Lean proved the law is NOT dimensionally homogeneous: right side is [kg s^-1] but B is [kg s^-2]",
      "metrics": {
+      "certificate": "not_homogeneous_law",
       "python_diagnosis": "right side is [kg s^-1] but B is [kg s^-2]",
       "lean_and_python_agree": true
      },
@@ -573,6 +579,7 @@
      "passed": true,
      "summary": "Lean kernel proved the law dimensionally homogeneous",
      "metrics": {
+      "certificate": "homogeneous_law",
       "python_diagnosis": "consistent",
       "lean_and_python_agree": true
      },
@@ -581,12 +588,12 @@
     {
      "gate": "data",
      "passed": true,
-     "summary": "consistent with the data: chi2/dof = 1.11 (p = 0.32); worst point 20.87 cm^-1 off by +2%",
+     "summary": "consistent with the data: chi2/dof = 1.1 (p = 0.34); worst point 20.87 cm^-1 off by +2%",
      "metrics": {
-      "chi2": 23.40278977950542,
+      "chi2": 23.0424957850398,
       "dof": 21,
-      "chi2_per_dof": 1.1144185609288295,
-      "p_value": 0.32288415855683483,
+      "chi2_per_dof": 1.0972617040495143,
+      "p_value": 0.3417168020290396,
       "max_abs_rel_err": 0.020015672097954535,
       "median_abs_rel_err": 0.00015958159887513313,
       "worst_point": "20.87 cm^-1",
@@ -601,7 +608,7 @@
        ]
       },
       "bic": 52.92241724883165,
-      "note": "fitted A, T on 22 training points; scored on 21 held-out points"
+      "note": "fitted A, T on 22 training points; scored on 21 held-out points, counting the fitted constants' own uncertainty"
      },
      "checks": []
     },
