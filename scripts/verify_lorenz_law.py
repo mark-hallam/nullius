@@ -68,7 +68,7 @@ def main():
 
     etas = [mp.mpf(-45) + mp.mpf(60) * k / 12000 for k in range(12001)]            # s from 47 down to 0.22
     etas += [mp.mpf(15) * (mp.mpf(200000) / 15) ** (mp.mpf(k) / 7999) for k in range(1, 8000)]   # s down to 1.6e-5
-    w_law = w_kim = (mp.mpf(0), None)
+    w_law = w_kim = (mp.mpf(-1), mp.mpf(0))
     for eta in etas:
         s, ell = exact(eta)
         w_law = max(w_law, (abs(law(s) / ell - 1), s))

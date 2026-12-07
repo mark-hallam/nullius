@@ -1,0 +1,86 @@
+# A closed form for the weighted mobility, and for the reduced chemical potential
+
+**Mark Hallam, with Nullius. 8 December 2026.**
+
+## The result
+
+The weighted mobility is how thermoelectric materials are compared, and it follows from two measured
+numbers: the conductivity `sigma` and the Seebeck coefficient `S`. For a single parabolic band with
+acoustic-phonon scattering, with `s = |S| e / k_B` (`k_B/e = 86.1733 µV/K`):
+
+```
+mu_w = 3 h^3 sigma / (8 pi e (2 m_e k_B T)^(3/2)) * g(s)
+
+g(s) = C(s) + (M(s) - C(s)) / (1 + (2 sinh(s/2) / 0.72)^(15/2))
+
+M(s) = 3 s / pi^2                        metallic branch
+C(s) = exp(s - 2) - exp(2 - s) / 72      classical branch
+```
+
+gives the weighted mobility to **within 0.06% for every value of S**.
+
+The formula in general use (Snyder, Snyder, Wood, Witting, Hanus and Dunham, *Advanced Materials* 32,
+2001537, 2020) joins `exp(s - 2)` and `3 s / pi^2` with a logistic switch. It is within 3.2% of the
+exact relation for `|S| > 20 µV/K`, as its authors state, and departs from it below that.
+
+**Corollary.** The exact relation is `g = 1 / F_0(eta)` with `F_0(eta) = log(1 + exp(eta))`, so the
+reduced chemical potential itself follows in closed form from the Seebeck coefficient:
+
+```
+eta = log(exp(1 / g(s)) - 1)
+```
+
+with an error below `0.0007 * max(1, |eta|)` for every S. Finding `eta` from `S` is the first step of
+every single-parabolic-band analysis and is normally done by numerical root-finding.
+
+## Why it works: two exact statements
+
+**1. Metals.** `g = 3 s / pi^2`, with an error of order `eta * exp(-eta)`, `eta = pi^2/(3 s)`:
+smaller than any power of `s`. The branch alone is within 0.1% for `S < 35 µV/K`.
+
+**2. Semiconductors.** With `u = exp(2 - s)`,
+
+```
+g = (1/u) * (1 + 0*u - u^2/72 + u^3/18 + ...)
+```
+
+The first-order correction vanishes identically, so `g = exp(s - 2) - exp(2 - s)/72` is correct to
+second order: within 0.1% for `S > 119 µV/K`.
+
+The closed form joins the two branches with one switch whose two numbers, `0.72` and the power `15/2`,
+were chosen to minimise the largest error. It falls off as `exp(-3.75 s)`, faster than the classical
+correction, so each branch keeps its exact approach to its limit.
+
+## The proof
+
+1. **Nullius, three gates** (`nullius judge weighted-mobility candidates/weighted_mobility.json`, law `W5`).
+   - *Lean:* the law is dimensionally homogeneous, prefactor included; certificate
+     [`weighted-mobility-certificate.lean`](weighted-mobility-certificate.lean).
+   - *Data:* 80 exact points of the relation, fitted on 40 and scored on 40.
+   - *Simulation:* the largest error over 400 exact points (0.057%, must be below 0.1%), the metallic
+     limit, and the classical limit with its approach `(g u - 1)/u^2 -> -1/72`.
+   - The same gates kill the 2020 formula (data) and each branch alone.
+2. **Independent verification** (`python scripts/verify_weighted_mobility_law.py`). No referee code, no
+   pack data, 50-digit arithmetic: the classical series in exact rationals (`1, 0, -1/72, 1/18`), the
+   metallic branch at four values of `s`, and 20,000 points, `S` from 0.001 to 4050 µV/K: largest
+   error 0.0571% at 89 µV/K (2020 formula: 3.185% at 47 µV/K for `S > 20 µV/K`). The corollary for
+   `eta` is checked at the same points.
+3. **The ledger.** Recorded in [nullius-ledger](https://github.com/mark-hallam/nullius-ledger) with
+   fingerprint `a60fc44e960f43c5…`.
+
+## Scope
+
+One parabolic band, acoustic-phonon scattering: the setting of the 2020 formula. Real materials depart
+from that model by more than either formula's error; the gain is a formula that adds no error of its
+own, is right for metals, and has exact limits. To our knowledge neither the closed form nor the
+vanishing of the first-order classical correction has been published; a search of the literature on
+8 December 2026 found the 2020 formula and uses of it.
+
+This is the second closed form from the same method; the first is
+[the Lorenz number](lorenz-seebeck.md).
+
+## Citation
+
+Mark Hallam, *A closed form for the weighted mobility, and for the reduced chemical potential*,
+Nullius v0.2.3, 8 December 2026.
+https://github.com/mark-hallam/nullius/blob/main/docs/findings/weighted-mobility.md

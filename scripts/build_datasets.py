@@ -168,6 +168,22 @@ def lorenz_spb(_raw=None):
     write(OUT / "lorenz_spb.csv", out)
 
 
+def weighted_mobility_spb(_raw=None):
+    """Exact weighted mobility for a parabolic band with acoustic-phonon scattering: 80 points equally spaced
+    in S, conductivity and temperature cycled over fixed values. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import lorenz_seebeck as ls, weighted_mobility as wm
+    out = []
+    for i in range(80):
+        S = mp.mpf(2 + i * (1200 - 2) / 79) * mp.mpf("1e-6")
+        sigma, T = (1e4, 3e4, 1e5, 3e5, 1e6)[i % 5], (300.0, 500.0, 800.0, 1000.0)[i % 4]
+        s, g = wm.g_exact(ls.eta_of(S / mp.mpf(ls.K_E)))
+        out.append(dict(S_V_per_K=mp.nstr(s * mp.mpf(ls.K_E), 17), sigma_S_per_m=repr(sigma), T_K=repr(T),
+                        mu_w_m2_per_Vs=mp.nstr(mp.mpf(wm.prefactor(sigma, T)) * g, 17)))
+    write(OUT / "weighted_mobility_spb.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""
