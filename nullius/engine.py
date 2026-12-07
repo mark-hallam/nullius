@@ -192,10 +192,20 @@ class Model:
             if w:
                 y[i] = t
         if n > CHECK_ALL:                       # recompute every stretch that touches a wrong point
+            def once(i):
+                """One evaluation at the precision the last fully checked point needed, plus one rung."""
+                try:
+                    z = at(i, EXACT_LADDER[min(level[0] + 1, len(EXACT_LADDER) - 1)])
+                    return None if z is None else float(z)
+                except Exception:
+                    return None
+
             for a in range(len(idx) - 1):
                 if wrong[a] or wrong[a + 1]:
-                    for i in range(int(idx[a]) + 1, int(idx[a + 1])):
-                        t = exact(i)
+                    for c, i in enumerate(range(int(idx[a]) + 1, int(idx[a + 1]))):
+                        # every 32nd point re-establishes the precision needed (two precisions must
+                        # agree); the points between reuse it, since neighbours need about the same
+                        t = exact(i) if c % 32 == 0 else once(i)
                         if t is not None:
                             y[i] = t
         return y
