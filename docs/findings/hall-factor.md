@@ -26,7 +26,10 @@ In practice the Hall factor is set to 1 (wrong by up to 15% for lightly doped sa
 3π/8 = 1.18 (wrong by up to 18% for heavily doped ones). A fitted sigmoid in S was published in 2022
 (Lim and co-authors, *ACS Applied Energy Materials* 5, 4036): `r_H = 1.17 - 0.216/(1 + exp((|S| - 101)/67.1))`
 with S in µV/K; it is within 0.69% of the exact relation, tends to 1.17 instead of 3π/8, and gives 0.993
-instead of 1 for metals. That formula is quoted here from the paper's abstract.
+instead of 1 for metals. The four numbers are confirmed against the paper's abstract; the unit of S (µV/K)
+is our reading, the abstract not giving one, and the 0.69% is our measurement, not the authors' claim.
+The idea itself is theirs and earlier: Snyder et al. (2020) note that the Hall factor could be found
+from the Seebeck coefficient.
 
 ## What is exact in it
 

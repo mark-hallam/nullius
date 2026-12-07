@@ -92,11 +92,22 @@ arithmetic): the classical series in exact form, the metallic coefficient `1/(4 
 2.701% at 85 µV/K). In Nullius the formula is law `E6` of `candidates/seebeck_mass.json`; Lean proves it
 dimensionally homogeneous, prefactor included.
 
-## Scope
+## Scope and prior art
 
 One parabolic band, acoustic-phonon scattering, the Hall factor of that model: the setting of the 2022
-formula. To our knowledge the series above and this formula have not been published; a search of the
-literature on 8 December 2026 found the 2022 formula and uses of it.
+formula.
+
+The classical branch has a published ancestor: Kang and Snyder (arXiv:1710.06896, 2017, Eq. 9) give
+`[3 n_H/(16 sqrt(pi)) (exp(s - 2) - 0.17)]^(2/3)`, stated within 2% above 75 µV/K. The prefactor is the
+one used here; the fitted `0.17` is, exactly, `(sqrt(2) - 1)/2 = 0.207` followed by higher terms. Zhu and
+co-authors (2021) have the same shape for the true carrier density. A fitted formula described as valid
+at all degeneracy was published by Lee, Kim and co-authors (*Advanced Functional Materials*, 2022); its
+accuracy is not stated in the abstract, which is all we could read. The numbers of the 2022 formula
+quoted above (0.924, 0.17, 3, the switch in `s - 1/s`) were confirmed against its abstract; its own
+accuracy claim is behind a paywall, and the 2.70% is our measurement.
+
+To our knowledge the exact series, the metallic factor with `exp(-pi^2/(3 s))`, and the closed forms at
+0.04% and 0.4% are new: a literature search on 8 December 2026 did not find them.
 
 ## Citation
 

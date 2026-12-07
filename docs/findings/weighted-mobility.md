@@ -21,7 +21,12 @@ gives the weighted mobility to **within 0.06% for every value of S**.
 
 The formula in general use (Snyder, Snyder, Wood, Witting, Hanus and Dunham, *Advanced Materials* 32,
 2001537, 2020) joins `exp(s - 2)` and `3 s / pi^2` with a logistic switch. It is within 3.2% of the
-exact relation for `|S| > 20 µV/K`, as its authors state, and departs from it below that.
+exact relation for `|S| > 20 µV/K`, as its authors state, and departs from it below that. The same two
+branches, each good to about 5% in its own range, are in Kang and Snyder (arXiv:1710.06896, 2017). With
+retuned switch numbers the authors report better: 1.5% for 5.33 and 1.09 (Zhang, Snyder, Pei and
+co-authors, *Science Advances* 2020), and Snyder 2020 mentions 5.34 and 1.14, which we measure at 1.25%.
+Those are the best published figures we found, so the fair statement is about twenty times closer,
+not fifty.
 
 **Corollary.** The exact relation is `g = 1 / F_0(eta)` with `F_0(eta) = log(1 + exp(eta))`, so the
 reduced chemical potential itself follows in closed form from the Seebeck coefficient:
@@ -81,9 +86,16 @@ correction, so each branch keeps its exact approach to its limit.
 
 One parabolic band, acoustic-phonon scattering: the setting of the 2020 formula. Real materials depart
 from that model by more than either formula's error; the gain is a formula that adds no error of its
-own, is right for metals, and has exact limits. To our knowledge neither the closed form nor the
-vanishing of the first-order classical correction has been published; a search of the literature on
-8 December 2026 found the 2020 formula and uses of it.
+own, is right for metals, and has exact limits.
+
+**Prior art.** The two branches `exp(s - 2)` and `3 s/pi^2` are Kang and Snyder's (2017) and are joined
+by a logistic switch in Snyder et al. (2020) and Zhang et al. (2020), with a best reported accuracy of
+1.5%. The corollary `B_E = (k_B/e)^2 sigma g` is Zhang et al.'s equation at that accuracy. Zhu and
+co-authors (*npj Computational Materials* 7, 116, 2021) give a fitted all-range relation that avoids
+`eta`, at about 2%. To our knowledge the exact series (the vanishing first-order term and `-1/72`), the
+closed form at 0.06% and an explicit `eta(S)` are new: a literature search on 8 December 2026 did not
+find them, and could not read the supplements of two recent papers (Heo, Snyder and co-authors, *Energy
+and Environmental Science* 2026; Novitskii and Mori, *Materials Today Physics* 2025).
 
 This is the second closed form from the same method; the first is
 [the Lorenz number](lorenz-seebeck.md).
