@@ -50,5 +50,7 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - Referee fault to fix: a law written with `cosh(x) - 1` loses its digits at small x and is killed by simulation
   (`tests/test_ledger.py::test_one_law_two_verdicts_is_flagged` pins the current behaviour).
 - Discovery campaigns on `metals-lattice` and `metals-magnetic` (`scripts/discover.py`); results in the README.
+- Referee gap to close: a law with no fitted constant is scored on all rows, including the training rows a proposer
+  has seen. When the proposer sees training rows, score such laws on the held-out rows only.
 - v0.3 materials-design pack: Claude proposes crystals, Lean checks charge balance, data comes from open materials
   databases, and simulation uses machine-learned interatomic potentials.

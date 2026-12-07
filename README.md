@@ -47,6 +47,24 @@ Two packs ask something with no accepted closed-form answer: what carries the he
 
 **First campaign (`metals-lattice`, 262 laws, 220 distinct).** The best law combines a Debye-temperature correction of the electronic term with a lattice term scaling as M^(3/2) v⁴ / (√(k_B T_m) V^(2/3) T (1 + γ²)), where γ = α M v² / k_B is a Grüneisen factor built from the thermal expansion. It brings 43 of 49 metals within 20% (Sommerfeld's law alone: 35) and survives 153 of 200 random splits, short of the 195 a robust law needs. The same six metals break each of the ten best laws: Sm, Ho, Er and Yb conduct 26–28% more heat than any lattice law predicts, and V and Hf less. Lattice properties alone do not account for the rare earths; `metals-magnetic` tests whether 4f magnetism does.
 
+**Second campaign (`metals-magnetic`, 336 laws from Claude, 274 distinct; Grok 4.7 proposing alongside).** This time the proposer learned nothing from the held-out metals except pass or fail. The simplest survivor has no fitted constant at all:
+
+`kappa = (pi^2/3)(k_B/e)^2 sigma T (1 + dG/(3 + dG)) + k_B v_s / (8 pi^2 V_a^(2/3) alpha T)`
+
+Scored only on the 24 metals the proposer never saw:
+
+| Law | χ² on 24 unseen metals | of which the 5 unseen rare earths with a 4f moment (Ce, Nd, Gd, Dy, Er) |
+|---|---|---|
+| Sommerfeld alone | 157.9 | |
+| the law with its magnetic factor removed | 70.6 | 46.0 |
+| the law | 37.1 | 12.5 |
+| effective moment in place of the de Gennes factor, one constant fitted on the training metals | 37.4 | 12.8 |
+| "has a 4f moment" as a single fitted step | 43.6 | 19.0 |
+
+What this shows, and what it does not. Including the 4f moment halves the misfit on metals the proposer never saw: rare earths with a moment carry 40–100% more heat per unit of charge than Sommerfeld's law allows, while La, Yb and Lu, with no moment, carry 10–30% more. The data cannot say *which* measure of the moment is right: shuffling the de Gennes factors among the five unseen rare earths does as well as the true assignment in 10 of 120 orderings (p = 0.08), and the effective moment fits equally well. χ² = 37 for 24 metals (p = 0.04) is a law the 10% floor does not reject, not a law that fits: chromium is off by a third. Three rare earths in neither campaign's data (Eu, Tm, Lu) fall where the factor puts them to within the size of the lattice term. Telling the measures apart needs more than five rare earths at one temperature: single-crystal and temperature-dependent data are the next pack.
+
+The campaign also showed a gap in the referee's cross-check: a law with no fitted constant is scored the same way on every split, so numbers chosen by the proposer while looking at the training rows are never charged. Such laws must be scored on the held-out rows only, as in the table above.
+
 ## Who checks the referee? `nullius verify`
 
 One command re-proves and re-measures the referee itself from scratch and writes a report: [docs/VERIFICATION.md](docs/VERIFICATION.md) is the latest full run. The first two rows are proofs checked by the Lean kernel; the rest are measurements, with exact 95% confidence intervals in the report.
