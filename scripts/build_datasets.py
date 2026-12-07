@@ -260,6 +260,21 @@ def einstein_relation(_raw=None):
     write(OUT / "einstein_relation.csv", out)
 
 
+def bloch_gruneisen(_raw=None):
+    """Exact Bloch-Gruneisen resistivity: 80 points, T/Theta from 0.02 to 5 on a logarithmic grid, Theta and the
+    coefficient A cycled over fixed values. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import bloch_gruneisen as bg
+    out = []
+    for i in range(80):
+        t = mp.mpf("0.02") * (mp.mpf(250)) ** (mp.mpf(i) / 79)
+        theta, A = (100.0, 300.0, 450.0)[i % 3], (1e-8, 1e-7, 5e-7, 2e-6)[i % 4]
+        out.append(dict(t=mp.nstr(t, 17), T=mp.nstr(t * mp.mpf(theta), 17), Theta=repr(theta), A=repr(A),
+                        rho=mp.nstr(mp.mpf(A) * t ** 5 * bg.j5(1 / t), 17)))
+    write(OUT / "bloch_gruneisen.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

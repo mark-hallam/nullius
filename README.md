@@ -42,7 +42,7 @@ Thermoelectrics labs split a measured thermal conductivity into its electronic a
 
 is within **0.05% for every S**, and both of its branches are exact statements: `L = L0 - S^2` for metals, up to exponentially small terms, and `L = (k_B/e)^2 [2 + exp(2 - s)/4]` for semiconductors, where the second- and third-order corrections vanish identically. Statement, proof and how to re-check it in ten seconds: [docs/findings/lorenz-seebeck.md](docs/findings/lorenz-seebeck.md).
 
-The same method gives the **weighted mobility**, the number thermoelectric materials are compared by. The formula in general use (Snyder et al., 2020) is within 3.2% for `|S| > 20 µV/K`. With `g = C + (M - C) / (1 + (2 sinh(s/2)/0.72)^(15/2))`, `M = 3s/pi^2` and `C = exp(s - 2) - exp(2 - s)/72`,
+The same method gives the **weighted mobility**, the number thermoelectric materials are compared by. The formula in general use (Snyder et al., 2020) is within 3.2% for `|S| > 20 µV/K`, or 1.5% with its authors' retuned numbers. With `g = C + (M - C) / (1 + (2 sinh(s/2)/0.72)^(15/2))`, `M = 3s/pi^2` and `C = exp(s - 2) - exp(2 - s)/72`,
 
 `mu_w = 3 h^3 sigma / (8 pi e (2 m_e k_B T)^(3/2)) * g(s)`
 
@@ -50,11 +50,11 @@ is within **0.06% for every S**, and the reduced chemical potential follows in c
 
 The **Hall factor**, which turns a Hall measurement into a true carrier density and is usually just set to 1 or 1.18 (wrong by up to 15% and 18%): `r_H = C + (M - C)/(1 + ((3/2) sinh(s/2))^4.8)` with `M = 1 + 3s^2/(4 pi^2)` and `C = (3 pi/8)(1 - (3 sqrt(2)/4 - 1) exp(2 - s))` is within **0.03% for every S** (a fitted sigmoid published in 2022: 0.69%). [docs/findings/hall-factor.md](docs/findings/hall-factor.md).
 
-The **Pisarenko relation**, the Seebeck coefficient against carrier density that every thermoelectrics paper plots: one formula within **0.04% for every doping**, where the better of the two textbook formulas (Pisarenko's and the degenerate one) is off by up to 13% in the range where the materials actually work. [docs/findings/pisarenko.md](docs/findings/pisarenko.md).
+The **Pisarenko relation**, the Seebeck coefficient against carrier density that every thermoelectrics paper plots: one formula within **0.04% for every doping**, where the better of the two textbook formulas is off by up to 13% and the one published single formula (Zhu et al., 2021) by 0.2 to 2%. [docs/findings/pisarenko.md](docs/findings/pisarenko.md).
 
 The **Lorenz number for other scattering mechanisms** (polar-optical-like and ionised-impurity), where the acoustic formula is wrong by up to 33% and 50%: closed forms within **0.014%** and **0.056%**, the exact series behind them, and a first-order result for any scattering exponent. [docs/findings/lorenz-other-scattering.md](docs/findings/lorenz-other-scattering.md).
 
-The **generalised Einstein relation** of device physics, diffusion coefficient over mobility at any doping, and the Fermi level itself from the carrier density: within **0.04%** and **0.002%**, against 0.8% and 0.006 for the best published full-range closed form measured (Nilsson, 1973). A convenience result with stated prior art. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
+The **generalised Einstein relation** of device physics and the Fermi level from the carrier density, built only from the two exact series and one switch: within 0.04% and 0.002%. Not a new capability: Chang and Izabelle (1989) reach 0.05% and 0.03%. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
 
 The **Seebeck effective mass** from the Seebeck coefficient and the Hall carrier density: within **0.04% for every S** (the 2022 formula in use: 2.70%, and no real value below 20 µV/K). Nullius's automated campaign found it, by adding the leading exponentially small term on the metallic side; a short form within 0.4% is given too. [docs/findings/seebeck-mass.md](docs/findings/seebeck-mass.md).
 

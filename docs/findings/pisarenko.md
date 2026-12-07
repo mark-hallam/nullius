@@ -20,7 +20,11 @@ gives the Seebeck coefficient to **within 0.04% for every carrier density**.
 
 Two textbook formulas cover the two ends. Pisarenko's, `S = (k_B/e)(2 - ln p)`, is within 1% only above
 about 300 µV/K; the degenerate (Mott) form, `S = (k_B/e) pi^2/(3 t)`, only below about 32 µV/K. Where
-thermoelectric materials work, in between, the better of the two is wrong by up to 13% (at 145 µV/K).
+thermoelectric materials work, in between, the better of the two is wrong by up to 13% (at 145 µV/K), as
+Novitskii and Mori showed (*Materials Today Physics* 58, 101845, 2025). A one-line formula covering both
+regimes exists: Zhu and co-authors (*npj Computational Materials* 7, 116, 2021), `s = ln(1.075 + e^2/p)`,
+stated within 2%; by our measurement it is within 0.22% above 56 µV/K, 1.7% near 28 µV/K, and wrong in
+the far-degenerate limit. The formula above extends that to 0.04% with both limits exact.
 
 ## What is exact in it
 
@@ -70,13 +74,19 @@ above is the robust one (0.08% under the same change), and it is the one recorde
    3,499 points, and the two textbook formulas. A second, separately written check on 5,000 points
    gives the same 0.039%.
 
-## Scope
+## Scope and prior art
 
 One parabolic band, acoustic-phonon scattering. `n` here is the true carrier density; to start from a
-Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md). To our knowledge the
-series and these closed forms have not been published; a search of the literature on 8 December 2026
-found the two limiting formulas and their ranges of validity, and two papers on related models that
-could not be read in full.
+Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md).
+
+The two limiting formulas and the 13% gap between them are known (Novitskii and Mori, 2025). A single
+formula for `S(n)` is Zhu et al.'s (2021), at 0.2 to 2%. The reverse direction, `n` or the effective mass
+from `S`, as two branches joined by a switch, is Snyder, Pereyra and Gurunathan's (2022), at about 2.7%.
+The degenerate series is the standard Sommerfeld expansion. To our knowledge the non-degenerate series
+coefficients `d1` to `d3` and `c2` to `c4` have not been written out, and no closed form at the 0.04%
+level with both limits exact has been published; the coefficients follow mechanically from known
+Fermi-integral series, so that absence is weak evidence. A literature search on 8 December 2026 could not
+open the 2026 *Energy and Environmental Science* paper "Effective mass model for thermoelectrics".
 
 ## How it was found
 

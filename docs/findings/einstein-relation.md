@@ -1,4 +1,4 @@
-# The generalised Einstein relation and the Fermi level, in closed form
+# The generalised Einstein relation and the Fermi level: a closed form built from the exact series
 
 **Mark Hallam, with Nullius. 8 December 2026.**
 
@@ -30,21 +30,30 @@ A4 = 1585/6912 + 5 sqrt 2/32 - 5 sqrt 3/24 - sqrt 5/25
 with an error below `0.00002 * max(1, |eta|)`; its derivative `d eta/d ln u` gives `D/mu` to 0.0045%, so
 one function serves both and the two stay thermodynamically consistent.
 
-## How this compares with what is used
+## How this compares with what exists
 
-The classical series is Joyce and Dixon's (1977), good to 0.01 in `eta` up to `eta = 5.5` and divergent
-beyond. Of the full-range closed forms, the best measured here is Nilsson's (1973), within 0.006 in
-`eta` and 0.8% in `D/mu`. Those published formulas are quoted from memory in the verification script,
-and each reproduces its stated accuracy there. Fitted rational approximations to the inverse
-Fermi-Dirac integral (Antia 1993; Fukushima 2015) are more accurate than anything here; they are
-tables of fitted coefficients, not short formulas with exact limits. One full-range paper, Chang and
-Izabelle (1989), could not be consulted. This result is a convenience: a short formula, exact at both
-ends, about two hundred times closer than Nilsson's for `D/mu`.
+**This is not a new capability.** Chang and Izabelle (*Journal of Applied Physics* 65, 2162, 1989) give
+full-range closed forms for the Fermi level and for `F_-1/2` in terms of `u`, with stated maximum errors
+of 0.033% and 0.05%. The second gives `D/mu` to 0.05% at every carrier density, against 0.037% for the
+direct formula above: about the same. For the Fermi level the formula here is roughly 4 to 16 times
+closer (0.002% relative), and its derivative gives `D/mu` to 0.0045%, about eleven times closer. Only the
+abstract of that paper could be read, so how short its formulas are is not known to us.
+
+Other points of comparison: the classical series is Joyce and Dixon's (1977), and for `D/mu` Kroemer's
+(*IEEE Transactions on Electron Devices* 25, 850, 1978); Nilsson's full-range forms (1973, 1978) are within
+0.006 to 0.011 in `eta`, by our measurement of the formulas as given in later reviews; fitted rational
+approximations to the inverse Fermi-Dirac integral (Antia 1993; Fukushima 2015) are more accurate than
+anything here but are tables of fitted coefficients; AlQurashi and Selvakumar (2020) give a closed-form
+doping-dependent `D/mu`.
+
+What this write-up adds is modest: a formula built only from the two exact series and one two-number
+switch, with every other number exact, whose derivative is consistent with it, and which passes a
+referee that checks the approach to both limits.
 
 ## What is exact in it
 
-Every number in the two branches. The non-degenerate branch is the Joyce-Dixon series with its
-coefficients in exact form, `D/mu = (k_B T/e)(1 + sum_k k A_k u^k)`; the degenerate branch is the
+Every number in the two branches. The non-degenerate branch is the Joyce-Dixon and Kroemer series with
+its coefficients in exact form, `D/mu = (k_B T/e)(1 + sum_k k A_k u^k)`; the degenerate branch is the
 Sommerfeld expansion, `eta = v - pi^2/(12 v) - ...`, an asymptotic series. Only the two numbers in each
 switch were chosen to minimise the largest error. The accuracy relies on the two branch errors having
 opposite signs where they meet, so the switch numbers must be used as written.
