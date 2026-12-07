@@ -1,8 +1,8 @@
 # Nullius verification report
 
-**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 12:47 UTC, 728 s)
+**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 13:50 UTC, 412 s)
 
-Nullius `e927aed` (the working tree also held uncommitted edits to README.md and docs/diagram/template.html; no code) · Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.18 · numpy 2.5.3 · scipy 1.18.1 · sympy 1.14.0  
+Nullius `cca1d14` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
 Kernel sha256 `f36f67eeabacd5db…` · reproduce with `nullius verify --scale full --seed 2026`
 
 Sections 1–2 are **proofs**: theorems checked by the Lean kernel. Sections 3–10 are **measurements**; where a rate is estimated, the bracket is its exact (Clopper–Pearson) 95% confidence interval.
@@ -143,14 +143,14 @@ Every pack judged twice from scratch (no cache): identical output in 4/4 packs. 
 
 | pack | sha256 of verdicts (run 1) | run 2 identical |
 |---|---|---|
-| kepler | `e68a63483e6b7c66` | yes |
-| blackbody | `434ad39ff63414f6` | yes |
-| hydrogen | `40aa594d6f29e6ba` | yes |
-| wiedemann-franz | `8691a29a35817852` | yes |
+| kepler | `05094a82245d80ca` | yes |
+| blackbody | `7003bd29d65f52ac` | yes |
+| hydrogen | `bd79a2f3c55ae173` | yes |
+| wiedemann-franz | `8b5ba4da96566765` | yes |
 
 ## 10. Fuzzing — PASS
 
-5,000 random strings and token soups: 0 crashes, slowest 0.4 ms. 400 of them judged as laws for the CMB: 0 survived.
+5,000 random strings and token soups: 0 crashes, slowest 0.3 ms. 400 of them judged as laws for the CMB: 0 survived.
 
 ## What this does not prove
 
