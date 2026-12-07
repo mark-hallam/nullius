@@ -7,8 +7,10 @@ judges every law; verdicts go back to the proposer in compact form. Differences 
     whether the data gate passed: fit quality, worst point and ranking are computed on the training rows;
   * history is compacted: laws that fit identically (algebraic rewrites) are shown once;
   * a spending cap (the claude CLI reports the cost of each call);
-  * afterwards, `--finalists` re-judges the best distinct survivors under many random train/held-out
-    splits, because feedback from the held-out rows leaks into later proposals.
+  * a law with no fitted constant is scored on the held-out rows only (its numbers were chosen by a
+    proposer looking at the training rows);
+  * afterwards, `--finalists` re-fits each survivor on random parts of the training rows and scores it
+    on the untouched held-out rows every time.
 
 Usage:
   python scripts/discover.py metals-lattice --out runs/discovery/ml --rounds 12 --per-round 8 --budget 20
@@ -245,32 +247,46 @@ def session(pack, D, outdir: Path, angle: str, rounds: int, per_round: int, budg
 
 
 def finalists(pack, outdir: Path, top: int, splits: int = 200, seed: int = 2026):
-    """Re-judge the best distinct survivors under random train/held-out splits of the same size."""
-    D = pack.load()
+    """Re-judge the best distinct survivors the hard way.
+
+    The proposer saw the training rows, so every score comes from the held-out rows alone, and those
+    never change. What is resampled is the fit: each fitted constant is re-fitted on a random 80% of the
+    training rows, `splits` times, and the law must survive 97.5% of them. A law with no fitted constant
+    has nothing to resample: it gets the single held-out test, and its row says so."""
+    D = dict(pack.load(), seen_training=True)
     surv = sorted((v for v in distinct(read(outdir)) if v["survived"]), key=lambda v: v["bic"])[:top]
     cands = [Candidate(v["id"], v["name"], v["expression"], v["params"], v["rationale"]) for v in surv]
     rng = np.random.default_rng(seed)
-    n, k = len(D["y"]), int(D["train"].sum())
-    passed = np.zeros(len(cands), int)
-    pvals = [[] for _ in cands]
-    for s in range(splits):
-        train = np.zeros(n, bool)
-        train[rng.choice(n, k, replace=False)] = True
-        for i, v in enumerate(judge_many(pack, cands, dict(D, train=train), outdir / "finalists")):
+    heldout, train_rows = ~D["train"], np.flatnonzero(D["train"])
+    k = max(2, int(round(0.8 * len(train_rows))))
+    fitted = [i for i, c in enumerate(cands) if c.params or pack.nuisance]
+    once = judge_many(pack, cands, dict(D, heldout=heldout), outdir / "finalists")
+    passed, pvals = np.zeros(len(cands), int), [[] for _ in cands]
+    for s in range(splits if fitted else 0):
+        train = np.zeros(len(D["y"]), bool)
+        train[rng.choice(train_rows, k, replace=False)] = True
+        for i, v in zip(fitted, judge_many(pack, [cands[i] for i in fitted], dict(D, train=train, heldout=heldout),
+                                           outdir / "finalists")):
             passed[i] += v["survived"]
             g = next((g for g in v["gates"] if g["gate"] == "data"), None)
             pvals[i].append(g["metrics"].get("p_value", 0.0) if g else 0.0)
-    rows = [{"id": v["id"], "name": v["name"], "expression": v["expression"], "params": v["params"],
-             "fitted": v["fitted"], "bic": v["bic"], "n_params": len(v["params"]),
-             "splits_survived": int(passed[i]), "splits": splits, "median_p": float(np.median(pvals[i]))}
-            for i, v in enumerate(surv)]
+    need = int(np.ceil(0.975 * splits))
+    rows = []
+    for i, v in enumerate(surv):
+        g = next((g for g in once[i]["gates"] if g["gate"] == "data"), None)
+        p0 = g["metrics"].get("p_value", 0.0) if g else 0.0
+        resampled = i in fitted
+        rows.append({"id": v["id"], "name": v["name"], "expression": v["expression"], "params": v["params"],
+                     "fitted": once[i]["fitted"], "n_params": len(v["params"]), "heldout_p": p0,
+                     "heldout_chi2": g["metrics"].get("chi2") if g else None, "heldout_rows": int(heldout.sum()),
+                     "resampled": resampled, "splits_survived": int(passed[i]) if resampled else None,
+                     "splits": splits if resampled else None,
+                     "robust": bool(once[i]["survived"] and (passed[i] >= need if resampled else True))})
     (outdir / "finalists.json").write_text(json.dumps(rows, indent=1, default=float))
-    need = int(np.ceil(0.975 * splits))   # a true law passes 99.9% of splits; 97.5% allows for the 10% floor's slack
     for r in rows:
-        r["robust"] = r["splits_survived"] >= need
-        print(f"{r['splits_survived']:4d}/{splits}  {'ROBUST' if r['robust'] else 'not robust'}  "
-              f"BIC {r['bic']:.1f}  k={r['n_params']}  {r['expression']}")
-    (outdir / "finalists.json").write_text(json.dumps(rows, indent=1, default=float))
+        how = f"{r['splits_survived']}/{splits} refits" if r["resampled"] else "no constants: one held-out test"
+        print(f"{'ROBUST    ' if r['robust'] else 'not robust'}  held-out p={r['heldout_p']:.3g}  {how}  "
+              f"k={r['n_params']}  {r['expression']}")
     return rows
 
 
@@ -292,7 +308,7 @@ def main(argv=None):
     if a.finalists:
         finalists(pack, a.out, a.finalists)
         return 0
-    D = pack.load()
+    D = dict(pack.load(), seen_training=True)   # the prompt shows the training rows to the proposer
     with ThreadPoolExecutor(len(a.angles.split(","))) as pool:
         angles = a.angles.split(",")
         for f in [pool.submit(session, pack, D, a.out, angle, a.rounds, a.per_round, a.budget, a.model, len(angles),

@@ -160,15 +160,32 @@ def test_command_line(run, ledger_repo, tmp_path, capsys):
 
 
 @needs_lean
-def test_one_law_two_verdicts_is_flagged(ledger_repo, tmp_path):
-    """Planck's law written with cosh(x) - 1 loses all its digits at small x and is killed by simulation,
-    while the textbook form survives: both records reproduce, and the conflict is reported."""
-    bb = PACKS["blackbody"]
-    laws = [Candidate("P1", "Planck", "2*h*nu**3/(c**2*(exp(h*nu/(k_B*T)) - 1))"),
-            Candidate("P2", "Planck, hyperbolic form", "h*nu**3/c**2*(sinh(h*nu/(k_B*T))/(cosh(h*nu/(k_B*T)) - 1) - 1)")]
-    assert ledger.fingerprint(bb, laws[0]) == ledger.fingerprint(bb, laws[1])
-    judge_all(bb, laws, tmp_path / "run")
-    ledger.submit(tmp_path / "run", ledger_repo, "alice", "test-model")
+def test_one_law_two_verdicts_is_flagged(ledger_repo, tmp_path, monkeypatch):
+    """Two records with one fingerprint and different verdicts that both reproduce mean the referee computes
+    two ways of writing a law differently. The referee no longer does (tests/test_numerics.py), so the
+    situation is staged here: a second record of Newton's law claiming a kill, with the re-check stubbed."""
+    judge_all(K, [Candidate("N1", "Newton", "2*pi*sqrt(a**3/(G*(M+m)))")], tmp_path / "run")
+    recs = ledger.records(tmp_path / "run", "alice", "test-model")
+    other = dict(recs[0], id="N2", verdict="data", survived=False, contributor="bob")
+    _git(ledger_repo, "checkout", "-q", "-b", "two")
+    ledger.append(ledger_repo, recs + [other])
+    _git(ledger_repo, "add", "."), _git(ledger_repo, "commit", "-q", "-m", "two verdicts")
+    monkeypatch.setattr(ledger, "check", lambda rec, workdir: [])
     result = ledger.rejudge(ledger_repo, "main", tmp_path / "work")
     assert result["passed"] and result["counts"]["verdict conflicts"] == 1
     assert "verdict conflict" in ledger.summary(result)
+
+
+@needs_lean
+def test_record_carries_the_protocol_and_rejudge_uses_it(ledger_repo, tmp_path):
+    """A law proposed by someone who saw the training rows is scored on the held-out rows only, the record says
+    so, and the re-judge applies the same rule."""
+    D = dict(K.load(), seen_training=True)
+    from nullius.engine import judge_many, write_ledger
+    v = judge_many(K, [Candidate("N1", "Newton", "2*pi*sqrt(a**3/(G*(M+m)))")], D, tmp_path / "run")
+    write_ledger(K, v, tmp_path / "run")
+    rec = ledger.records(tmp_path / "run", "alice", "test-model")[0]
+    assert rec["protocol"] == {"proposer_saw_training_rows": True}
+    assert rec["gates"][1]["metrics"]["dof"] == int((~D["train"]).sum())
+    ledger.submit(tmp_path / "run", ledger_repo, "alice", "test-model")
+    assert ledger.rejudge(ledger_repo, "main", tmp_path / "work")["passed"]

@@ -63,7 +63,7 @@ Scored only on the 24 metals the proposer never saw:
 
 What this shows, and what it does not. Including the 4f moment halves the misfit on metals the proposer never saw: the rare earths from Nd to Er, which have a sizeable moment, carry 40–100% more heat per unit of charge than Sommerfeld's law allows, while La, Ce, Pr, Yb and Lu, with little or no moment, carry 10–35% more. The data cannot say *which* measure of the moment is right: shuffling the de Gennes factors among the five unseen rare earths does as well as the true assignment in 10 of 120 orderings (p = 0.08), and the effective moment fits equally well. χ² = 37 for 24 metals (p = 0.04) is a law the 10% floor does not reject, not a law that fits: chromium is off by a third. Three rare earths in neither campaign's data (Eu, Tm, Lu) fall where the factor puts them to within the size of the lattice term. Telling the measures apart needs more than five rare earths at one temperature: single-crystal and temperature-dependent data are the next pack.
 
-The campaign also showed a gap in the referee's cross-check: a law with no fitted constant is scored the same way on every split, so numbers chosen by the proposer while looking at the training rows are never charged. Such laws must be scored on the held-out rows only, as in the table above.
+The campaign also showed a gap in the referee's cross-check: a law with no fitted constant was scored the same way on every split, so numbers chosen by the proposer while looking at the training rows were never charged. The referee now scores such a law on the held-out rows only whenever the proposer saw the training rows, and the cross-check re-fits each law on random parts of the training rows while the held-out rows stay untouched.
 
 ## Who checks the referee? `nullius verify`
 
@@ -82,7 +82,7 @@ One command re-proves and re-measures the referee itself from scratch and writes
 | Measured | Judge everything twice from scratch | bit-identical; golden master matches |
 | Measured | Fuzzing: random text and token soup | 0 crashes in 5,000; 0 garbage laws survive |
 
-The quick campaign (about a minute) runs on every push in CI and uploads its report and certificates; the full one takes about 12 minutes on 2 cores.
+`nullius verify` runs from a plain `pip install` as well as from a checkout: the reference laws and their recorded results ship inside the package. The quick campaign (about a minute) runs on every push in CI and uploads its report and certificates; the full one takes about 12 minutes on 2 cores.
 
 Building these checks found real bugs, all fixed:
 - **Found by `nullius verify`:** the held-out χ² ignored the uncertainty of the fitted constants, so the true blackbody law was killed twice as often as designed (0.2% instead of 0.1%) and its p-values were visibly non-uniform; Lean stops after 100 errors by default, and every law makes one statement fail on purpose, so any batch of more than 100 laws came back undecided (it failed safe: those laws were killed, never passed); and the kernel-theorem checker could skip a theorem proved without a tactic block.
@@ -103,7 +103,7 @@ nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 148 tests
+python -m pytest -q -n auto tests               # 156 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)
@@ -135,7 +135,7 @@ nullius rejudge --ledger ../nullius-ledger --base origin/main                   
 
 - **One law, one fingerprint.** A law is identified by its values at fixed points, computed to 60 digits, so `a**3/(G*M)` and `a*a*a/(M*G)`, or `tanh(log(x)/2)` and `(x-1)/(x+1)`, are the same law. Of the first 80 orbital laws Claude proposed, 67 were Newton's law rewritten: 10 distinct fingerprints.
 - **Nobody's word is taken.** `rejudge` judges every submitted record again from scratch with the pinned referee and accepts it only if it reproduces. A change that edits or removes a record, or adds anything but records, is refused.
-- **One law, two verdicts, is the referee's fault.** If two ways of writing a law get different verdicts, both records reproduce and the conflict is flagged. First case found: Planck's law written with `cosh(x) - 1` loses its digits at small x.
+- **One law, two verdicts, is the referee's fault.** If two ways of writing a law get different verdicts, both records reproduce and the conflict is flagged. The first case this found, Planck's law written with `cosh(x) - 1`, which is 0 in ordinary arithmetic at small x, led to a fix in the referee: from the final fit onwards every number is checked against multi-precision arithmetic and replaced where ordinary arithmetic is not exact to 1e-9, so a verdict no longer depends on how a law is written.
 
 ### A real session: two rounds on one-electron atoms
 

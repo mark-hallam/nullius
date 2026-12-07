@@ -154,6 +154,7 @@ def record(pack: Pack, verdict: dict, contributor: str, proposer: str, when: str
             "verdict": "survived" if verdict["survived"] else verdict["killed_by"], "survived": verdict["survived"],
             "reason": verdict["reason"], "fitted": verdict["fitted"], "bic": verdict["bic"],
             "gates": _strip(verdict["gates"]), "certificate": cert, "versions": vers or versions(pack),
+            **({"protocol": verdict["protocol"]} if verdict.get("protocol") else {}),
             "contributor": contributor, "proposer": proposer,
             "time": when or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
@@ -270,7 +271,10 @@ def check(rec: dict, workdir: Path) -> list[str]:
     pack = PACKS[rec["pack"]]
     cand = Candidate(str(rec.get("id")), str(rec.get("name")), rec["expression"], rec["params"],
                      str(rec.get("rationale", "")))
-    verdict = judge_many(pack, [cand], pack.load(), workdir)[0]
+    # How the law was proposed decides which rows may score it; that cannot be checked from here, so it is
+    # taken from the record and applied.
+    saw = bool((rec.get("protocol") or {}).get("proposer_saw_training_rows"))
+    verdict = judge_many(pack, [cand], dict(pack.load(), seen_training=saw), workdir)[0]
     mine = record(pack, verdict, rec.get("contributor", ""), rec.get("proposer", ""), when=rec.get("time"))
     theirs = json.loads(json.dumps({k: rec.get(k) for k in JUDGED}))
     ours = json.loads(json.dumps({k: mine.get(k) for k in JUDGED}, default=float))

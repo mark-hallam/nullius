@@ -78,10 +78,23 @@ def exact_ci(k: int, n: int, conf: float = 0.95) -> list[float]:
 
 
 def load_candidates(pack_name: str) -> list[Candidate]:
-    path = ROOT / "candidates" / (pack_name.replace("-", "_") + ".json")
-    if not path.exists():
-        raise SystemExit(f"{path} not found: `nullius verify` runs from a source checkout (git clone ...)")
-    return [Candidate.from_dict(c, c["id"]) for c in json.loads(path.read_text())["candidates"]]
+    text = _shipped("nullius.reference", "candidates", pack_name.replace("-", "_") + ".json")
+    if text is None:
+        raise SystemExit(f"reference laws for {pack_name} not found: reinstall nullius")
+    return [Candidate.from_dict(c, c["id"]) for c in json.loads(text)["candidates"]]
+
+
+def _shipped(package: str, folder: str, name: str) -> str | None:
+    """A reference file: from the source checkout if there is one, else from the installed package."""
+    local = ROOT / folder / name
+    if local.exists():
+        return local.read_text()
+    try:
+        from importlib.resources import files
+        f = files(package) / name
+        return f.read_text() if f.is_file() else None
+    except Exception:
+        return None
 
 
 # ----------------------------------------------------------------- comparison
@@ -387,10 +400,9 @@ def section_determinism(work: Path) -> dict:
         b = judge_all(PACKS[name], load_candidates(name), work / f"{name}-b")
         ha, hb = (hashlib.sha256(_canonical(v).encode()).hexdigest() for v in (a, b))
         hashes[name] = {"run_1": ha, "run_2": hb, "identical": ha == hb}
-        gold_path = ROOT / "tests" / "golden" / f"{name}.json"
         if name == "hydrogen" and hashlib.sha256(hydrogen.data_path().read_bytes()).hexdigest() != NIST_SHA256:
             continue  # NIST revised its levels since the golden master was recorded
-        gold = json.loads(gold_path.read_text())["verdicts"]
+        gold = json.loads(_shipped("nullius.golden", "tests/golden", f"{name}.json"))["verdicts"]
         diffs = compare(gold, json.loads(json.dumps(a, default=float)))
         golden_checked.append(name)
         mism += [f"{name}{d}" for d in diffs]

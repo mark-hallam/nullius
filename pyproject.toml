@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nullius"
-version = "0.2.0"
+version = "0.2.1"
 description = "Take nobody's word for it: AI-proposed laws of nature judged by the Lean kernel, real data and first-principles simulation."
 readme = "README.md"
 license = "Apache-2.0"
@@ -32,8 +32,16 @@ nullius-mcp = "nullius.mcp_server:main"
 [project.urls]
 Homepage = "https://github.com/mark-hallam/nullius"
 
-[tool.setuptools.packages.find]
-include = ["nullius*"]
+# The reference laws and their recorded results ship inside the package (as nullius.reference and
+# nullius.golden), so `nullius verify` works from a plain `pip install`, not only from a source checkout.
+[tool.setuptools]
+packages = ["nullius", "nullius.packs", "nullius.reference", "nullius.golden"]
+
+[tool.setuptools.package-dir]
+"nullius.reference" = "candidates"
+"nullius.golden" = "tests/golden"
 
 [tool.setuptools.package-data]
 nullius = ["*.lean", "packs/data/*.csv", "packs/data/*.md"]
+"nullius.reference" = ["*.json"]
+"nullius.golden" = ["*.json"]

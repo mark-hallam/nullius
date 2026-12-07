@@ -128,3 +128,69 @@ def test_uncertainty_of_a_constant_close_to_zero_is_propagated_exactly():
     assert len(checks) == len(refs)
     for c, (_, _, _, _, n, _, _) in zip(checks, refs):
         assert math.isclose(c["sigma_pred"], abs(2 * c["predicted"] / (n - d)) * sigma_d, rel_tol=1e-12), c["name"]
+
+
+SAME_LAW = [  # one function, written so that float64 loses its digits in one form
+    ("blackbody", "2*h*nu**3/(c**2*(exp(h*nu/(k_B*T)) - 1))",
+     "h*nu**3/c**2*(sinh(h*nu/(k_B*T))/(cosh(h*nu/(k_B*T)) - 1) - 1)"),
+    ("blackbody", "2*h*nu**3/(c**2*(exp(h*nu/(k_B*T)) - 1))",
+     "h*nu**3/c**2*(cosh(h*nu/(2*k_B*T))/sinh(h*nu/(2*k_B*T)) - 1)"),
+    ("hydrogen", "-(m*M/(m+M))*Z**2*e**4/(8*eps0**2*h**2*n**2)",
+     "-(m+M)*(1 - tanh(log(M/m)/2)**2)*Z**2*e**4/(32*eps0**2*h**2*n**2)"),
+    ("kepler", "2*pi*sqrt(a**3/(G*(M+m)))", "2*pi*sqrt(a**3/(G*M)-a**3*m/(G*M*(M+m)))"),
+    ("kepler", "2*pi*sqrt(a**3/(G*(M+m)))", "2*pi*sqrt(a**3/(G*M))*exp(-log(1+m/M)/2)"),
+]
+
+
+@pytest.mark.parametrize("pack_name,a,b", SAME_LAW, ids=[f"{p}-{i}" for i, (p, _, _) in enumerate(SAME_LAW)])
+def test_a_verdict_does_not_depend_on_how_the_law_is_written(pack_name, a, b, tmp_path):
+    """The same function written two ways gets the same verdict and the same numbers. The second form of
+    Planck's law divides by cosh(x) - 1, which is 0 in float64 for small x: it used to be killed by simulation."""
+    import json
+
+    from nullius import ledger
+    from nullius.engine import judge_all
+    from nullius.verify import compare
+    pack = PACKS[pack_name]
+    ca, cb = Candidate("L", "law", a), Candidate("L", "law", b)
+    assert ledger.fingerprint(pack, ca) == ledger.fingerprint(pack, cb)
+    va = judge_all(pack, [ca], tmp_path / "a")[0]
+    vb = judge_all(pack, [cb], tmp_path / "b")[0]
+    strip = lambda v: json.loads(json.dumps({k: x for k, x in v.items() if k != "expression"}, default=float))
+    va, vb = strip(va), strip(vb)
+    for v in (va, vb):                      # the Lean transcriptions differ by construction
+        v["gates"][0]["metrics"].pop("python_diagnosis", None)
+    assert va["survived"] == vb["survived"] is True
+    assert compare(va, vb) == []
+
+
+def test_exact_evaluation_replaces_only_what_float64_gets_wrong():
+    pack = PACKS["blackbody"]
+    m = Model(pack, Candidate("L", "law", "h*nu**3/c**2*(sinh(h*nu/(k_B*T))/(cosh(h*nu/(k_B*T)) - 1) - 1)"))
+    ref = Model(pack, Candidate("L", "law", "2*h*nu**3/(c**2*(exp(h*nu/(k_B*T)) - 1))"))
+    x = np.geomspace(1e-8, 160.0, 5001)
+    X = {"nu": x * 1.380649e-23 * 2.725 / 6.62607015e-34, "T": np.full(x.size, 2.725)}
+    rough = m(X, [])
+    assert not np.all(np.isfinite(rough))                              # float64 alone: division by zero
+    m.exact = ref.exact = True
+    assert np.allclose(m(X, []), ref(X, []), rtol=1e-8, atol=0.0)      # exact: the two forms agree everywhere
+    # a law with nothing to repair is checked once and then trusted for nearby constants
+    kp = PACKS["kepler"]
+    newton = Model(kp, Candidate("L", "law", "2*pi*sqrt(a**3/(G*(M+m)))"))
+    newton.exact = True
+    Xk = kp.load()["X"]
+    assert np.array_equal(newton(Xk, []), Model(kp, Candidate("L", "law", "2*pi*sqrt(a**3/(G*(M+m)))"))(Xk, []))
+    assert len(newton._trusted) == 1
+
+
+def test_a_law_with_no_constants_is_scored_on_unseen_rows_when_the_proposer_saw_the_rest(tmp_path):
+    pack = PACKS["kepler"]
+    D = pack.load()
+    law = Candidate("L", "law", "2*pi*sqrt(a**3/(G*(M+m)))")
+    g_all, _, _ = data_gate(Model(pack, law), pack, law, D)
+    g_new, _, _ = data_gate(Model(pack, law), pack, law, dict(D, seen_training=True))
+    assert g_all.metrics["dof"] == len(D["y"]) and g_new.metrics["dof"] == int((~D["train"]).sum())
+    assert "held-out" in g_new.metrics["note"] and g_new.passed
+    # a constant tuned by eye to the training rows (the planets) does not carry over to the moons
+    tuned = Candidate("L", "law", "2*pi*sqrt(a**3/(G*M))*(1 + 1500*m/M)")
+    assert not data_gate(Model(pack, tuned), pack, tuned, dict(D, seen_training=True))[0].passed

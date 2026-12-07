@@ -2,6 +2,7 @@
 A candidate survives only if it passes all three; the first failure kills it."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -9,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+import mpmath as mp
 import numpy as np
 import sympy as sp
 from scipy import optimize, stats
@@ -17,6 +19,10 @@ from . import lean
 from .units import DimError, dim_of, fmt, parse, parse_unit
 
 MAX_PARAMS = 6
+EXACT_LADDER = (50, 100, 200, 400, 800)   # digits tried in turn by the exact re-evaluation
+EXACT_RTOL = 1e-9      # float64 must agree with the exact value to this relative accuracy
+CHECK_ALL = 512        # arrays up to this size are checked at every point; larger ones at SAMPLES points
+SAMPLES = 16
 
 
 @dataclass
@@ -106,15 +112,93 @@ class Model:
         self.args = [self.syms[s.name] for s in known] + list(self.psyms.values())
         self.fn = sp.lambdify(self.args, self.expr, modules="numpy")
         self._d: dict = {}  # exact derivatives, compiled on first use
+        self._exprs: dict = {(): self.expr}
+        self._mp: dict = {}       # the same expressions compiled for 50-digit arithmetic, on first use
+        self._trusted: dict = {}  # (expression, inputs) -> constants at which float64 was found exact
+        self.exact = False        # when True, every evaluation is checked against 50-digit arithmetic
 
-    def _eval(self, fn, X: dict, p) -> np.ndarray:
+    def _eval(self, fn, X: dict, p, key: tuple = ()) -> np.ndarray:
         n = len(next(iter(X.values())))
         vals = [np.asarray(X[s.name], float) for s in self.pack.inputs]
         vals += [np.asarray(X.get(s.name, s.value), float) for s in self.pack.constants]
         vals += [float(v) for v in p]
         with np.errstate(all="ignore"):
             y = np.asarray(fn(*vals), dtype=float)
-        return np.broadcast_to(y, (n,)).astype(float)
+        y = np.broadcast_to(y, (n,)).astype(float)
+        return self._exact(key, vals, y) if self.exact else y
+
+    def _exact(self, key: tuple, vals: list, y: np.ndarray) -> np.ndarray:
+        """Make the numbers independent of how the law is written.
+
+        A law is a function, but float64 evaluates a formula: `cosh(x) - 1` and `2*sinh(x/2)**2` are the
+        same function and differ in every digit at small x. Here the float64 values are compared with
+        the expression evaluated in multi-precision arithmetic (50 digits and up), and replaced wherever they are not exact to
+        1e-9. Small arrays are checked at every point. Large ones (simulation grids) are checked at
+        their ends, at evenly spaced points and wherever float64 gave no finite number; between two
+        checked points that are both exact the float64 values are kept, otherwise the whole stretch is
+        recomputed. Where the exact value is itself not a finite real number, the law has no value
+        there and the float64 result (inf or nan) stands."""
+        n = len(y)
+        arrays = [np.broadcast_to(v, (n,)) for v in vals]
+        p = np.array([float(v) for v in vals[len(self.pack.inputs) + len(self.pack.constants):]])
+        tag = (key, n, hashlib.blake2b(b"".join(np.ascontiguousarray(a).tobytes() for a in arrays[:len(arrays) - len(p)]),
+                                      digest_size=12).digest())
+        seen = self._trusted.get(tag)
+        if seen is not None and seen.shape == p.shape and np.all(np.abs(p - seen) <= 1e-3 * np.abs(seen)):
+            return y
+        fn = self._mp.get(key)
+        if fn is None:
+            fn = self._mp[key] = sp.lambdify(self.args, self._exprs[key], modules="mpmath")
+
+        level = [0]   # index into EXACT_LADDER that the last point needed: neighbours need about the same
+
+        def at(i, digits):
+            with mp.workdps(digits):
+                z = mp.mpmathify(fn(*[mp.mpf(float(a[i])) for a in arrays]))
+                if not mp.isfinite(z) or abs(mp.im(z)) > mp.mpf(10) ** (-30) * abs(mp.re(z)):
+                    return None
+                return mp.re(z)
+
+        def exact(i):
+            """The value to more digits than float64 holds: computed at rising precision until two
+            successive precisions agree (a difference of nearly equal terms can cancel 50 digits too)."""
+            try:
+                j = level[0]
+                prev = at(i, EXACT_LADDER[j])
+                while prev is not None and j + 1 < len(EXACT_LADDER):
+                    nxt = at(i, EXACT_LADDER[j + 1])
+                    if nxt is None:
+                        return None
+                    if prev != 0 and abs(nxt - prev) <= mp.mpf(10) ** (-20) * abs(nxt):
+                        level[0] = j
+                        return float(nxt)
+                    prev, j = nxt, j + 1
+                return None if prev is None else float(prev)   # top of the ladder (an exact zero ends here)
+            except Exception:
+                return None
+
+        if n <= CHECK_ALL:
+            idx = np.arange(n)
+        else:
+            idx = np.unique(np.concatenate([np.linspace(0, n - 1, SAMPLES).astype(int),
+                                            np.flatnonzero(~np.isfinite(y))[:4 * SAMPLES]]))
+        truth = [exact(int(i)) for i in idx]
+        wrong = np.array([t is not None and not (abs(y[i] - t) <= EXACT_RTOL * abs(t)) for i, t in zip(idx, truth)])
+        if not wrong.any():
+            self._trusted[tag] = p
+            return y
+        y = y.copy()
+        for i, t, w in zip(idx, truth, wrong):
+            if w:
+                y[i] = t
+        if n > CHECK_ALL:                       # recompute every stretch that touches a wrong point
+            for a in range(len(idx) - 1):
+                if wrong[a] or wrong[a + 1]:
+                    for i in range(int(idx[a]) + 1, int(idx[a + 1])):
+                        t = exact(i)
+                        if t is not None:
+                            y[i] = t
+        return y
 
     def __call__(self, X: dict, p) -> np.ndarray:
         return self._eval(self.fn, X, p)
@@ -129,8 +213,9 @@ class Model:
             expr = self.expr
             for name in wrt:
                 expr = sp.diff(expr, self.psyms[name] if name in self.psyms else self.syms[name])
+            self._exprs[wrt] = expr
             fn = self._d[wrt] = sp.lambdify(self.args, expr, modules="numpy")
-        return self._eval(fn, X, p)
+        return self._eval(fn, X, p, wrt)
 
 
 @dataclass
@@ -278,8 +363,10 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
     X_of, _, resid = residual_fns(model, pack, D, k)
     every = np.ones(n_all, bool)
     theta, cov = x0, None
+    train = D["train"]
+    heldout = D.get("heldout", ~train)   # rows no fit and no proposer has seen (default: all but the training rows)
+    model.exact = False
     if names:
-        train = D["train"]
         best = None
         s0 = np.where(x0 != 0, np.abs(x0), 1.0)  # fit u = theta / s0, so every variable is of order 1
         fun, jac = (lambda u: resid(u * s0, train)), (lambda u: resid.jac(u * s0, train) * s0)
@@ -294,15 +381,23 @@ def data_gate(model: Model, pack: Pack, cand: Candidate, D: dict):
         if best is None:
             return GateResult("data", False, "fit to training data failed (non-finite predictions)",
                               {"n_train": int(train.sum())}), x0, None
+        model.exact = True   # the search above may be rough; from here every number is exact
         best_u, best_jac = _polish(fun, jac, best)
         theta = best_u * s0
         cov = np.diag(s0) @ np.linalg.pinv(best_jac.T @ best_jac) @ np.diag(s0)
-        ev = ~train
+        ev = heldout
         note = (f"fitted {', '.join(names)} on {int(train.sum())} training points; scored on {int(ev.sum())} "
                 "held-out points, counting the fitted constants' own uncertainty")
+    elif D.get("seen_training"):
+        # Numbers a proposer chose while looking at the training rows are constants fitted by eye:
+        # the law is scored only on rows the proposer never saw.
+        ev = heldout
+        note = (f"no free constants; the proposer saw the training rows, so scored on the {int(ev.sum())} "
+                "held-out points")
     else:
         ev = every
         note = f"no free constants; scored on all {n_all} points"
+    model.exact = True
 
     r = resid(theta, ev)
     pred = model(X_of(theta, ev), theta[:k])
@@ -348,6 +443,7 @@ def sim_gate(model: Model, pack: Pack, cand: Candidate, theta, cov) -> GateResul
         J = np.stack([model.d(X, p_hat, nm) for nm in list(cand.params)], axis=1)  # exact dlaw/dconstant
         return y, np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", J, C, J), 0.0))
 
+    model.exact = True
     checks = pack.simulate(predict)
     failed = [c for c in checks if not c.passed]
     if not failed:
@@ -413,7 +509,8 @@ def _finish(pack, cand, model, g_formal, D) -> dict:
         except Exception as exc:
             gates.append(GateResult("simulation", False, f"evaluation crashed: {exc}"))
     killed = next((g for g in gates if not g.passed), None)
-    return {"id": cand.id, "name": cand.name, "expression": cand.expression, "params": cand.params,
+    protocol = {"protocol": {"proposer_saw_training_rows": True}} if D.get("seen_training") else {}
+    return {**protocol, "id": cand.id, "name": cand.name, "expression": cand.expression, "params": cand.params,
             "rationale": cand.rationale, "survived": killed is None,
             "killed_by": killed.gate if killed else None,
             "reason": killed.summary if killed else "passed formal, data and simulation gates",
