@@ -51,7 +51,7 @@ classical series converge for `G < 2 pi`.
 
 *What is known:* the closed-form equation of state of the two-dimensional ideal gases, with the
 dilogarithm and the vanishing of the higher even virial coefficients (Viefers, Ravndal and Haugset,
-*Am. J. Phys.* 63, 369, 1995, arXiv:hep-th/9408011), and the equivalence of the two-dimensional Fermi and
+*Am. J. Phys.*, 1995, arXiv:hep-th/9408011), and the equivalence of the two-dimensional Fermi and
 Bose gases (May, *Phys. Rev.* 135, A1515, 1964; Lee, *Phys. Rev. E* 55, 1518, 1997). *What was not found:*
 the identification of the acoustic-phonon Seebeck coefficient with that entropy, and so the closed form
 of `S` against conductivity. Kang and Snyder's supplement (2017) gives the two limits; later work uses

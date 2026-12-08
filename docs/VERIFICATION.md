@@ -1,8 +1,8 @@
 # Nullius verification report
 
-**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-07 22:51 UTC, 1962 s)
+**Result: PASS — 10/10 sections pass** (scale `full`, seed 2026, 2026-12-08 05:55 UTC, 1195 s)
 
-Nullius `3603721` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
+Nullius `16653e2` · Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) · Python 3.13.12 · numpy 2.5.5 · scipy 1.18.1 · sympy 1.14.0  
 Kernel sha256 `f36f67eeabacd5db…` · reproduce with `nullius verify --scale full --seed 2026`
 
 Sections 1–2 are **proofs**: theorems checked by the Lean kernel. Sections 3–10 are **measurements**; where a rate is estimated, the bracket is its exact (Clopper–Pearson) 95% confidence interval.
@@ -150,7 +150,7 @@ Every pack judged twice from scratch (no cache): identical output in 4/4 packs. 
 
 ## 10. Fuzzing — PASS
 
-5,000 random strings and token soups: 0 crashes, slowest 0.2 ms. 400 of them judged as laws for the CMB: 0 survived.
+5,000 random strings and token soups: 0 crashes, slowest 0.1 ms. 400 of them judged as laws for the CMB: 0 survived.
 
 ## What this does not prove
 
@@ -159,4 +159,4 @@ Every pack judged twice from scratch (no cache): identical output in 4/4 packs. 
 - Errors smaller than the resolution in section 6 can survive the data gate; the simulation gate catches many of them, but not all (section 7).
 - The trusted base is the Lean kernel, the 80-line Lean definitions in NulliusKernel.lean (section 1 proves their key properties), the Python transcription (tested in sections 4–5), the data files (hashes below) and the simulators (section 8).
 
-Data files: bloch_gruneisen.csv `c1c5bfc829e4`, einstein_relation.csv `9eac21c31060`, firas_monopole.csv `cc8fb58bf4bd`, hall_factor_spb.csv `375f3a0ac738`, kepler_orbits.csv `6179c5de7e8d`, lorenz_lam1_spb.csv `6717029b7ed9`, lorenz_lam2_spb.csv `6206c538072a`, lorenz_spb.csv `96e45a4416c7`, metals_lattice.csv `4792761113d3`, metals_transport.csv `b8a0226e3d65`, pisarenko_spb.csv `2811f7c8f0f1`, seebeck_mass_spb.csv `d64e85a71ba5`, weighted_mobility_spb.csv `479243a38c7a`, hydrogenic_levels.csv `4a6895d2c10d`
+Data files: bcs_critical_field.csv `84c5c0040186`, bcs_gap.csv `f5454b1d5077`, bloch_gruneisen.csv `c1c5bfc829e4`, einstein_relation.csv `9eac21c31060`, firas_monopole.csv `cc8fb58bf4bd`, hall_factor_spb.csv `375f3a0ac738`, kepler_orbits.csv `6179c5de7e8d`, lorenz_lam1_spb.csv `6717029b7ed9`, lorenz_lam2_spb.csv `6206c538072a`, lorenz_spb.csv `96e45a4416c7`, metals_lattice.csv `4792761113d3`, metals_transport.csv `b8a0226e3d65`, pisarenko_spb.csv `2811f7c8f0f1`, seebeck_mass_spb.csv `d64e85a71ba5`, weighted_mobility_spb.csv `479243a38c7a`, hydrogenic_levels.csv `4a6895d2c10d`
