@@ -68,9 +68,11 @@ runs from 40 to 270 µV/K, which is why that formula stops at 0.4%.
 
 One parabolic band, acoustic-phonon scattering. The Hall factor of a real material also depends on its
 band shape and scattering, by more than this formula's error; the gain is a correction with the right
-limits that costs nothing to apply. To our knowledge the two series and this closed form have not been
-published; a search of the literature on 8 December 2026 found the 2022 sigmoid and the standard
-expression in Fermi-Dirac integrals.
+limits that costs nothing to apply. May and Snyder give `r_H` as Fermi integrals of the reduced
+chemical potential, with limits 1 and `3 pi/8`. The constant 1.18 is that limit rounded. Lim's 2022
+sigmoid does not have either limit: it tends to 1.17 and to about 0.993. The series in `s`, the Padé
+decimals, and the switches with powers 4.8 and 5.8 were not found in the sources checked on
+8 December 2026. Lim's PDF was not opened. That is not a claim of priority.
 
 ## How it was found
 

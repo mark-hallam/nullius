@@ -47,12 +47,13 @@ formula found, so the fair comparison is 0.05% at every `S` against 0.33% above 
   and `L0 - S^2` is in print as an approximation (Chen and Podloucky, arXiv:1212.0803; Yao, Wilson,
   Zebarjadi and Opeil, arXiv:1704.03029). What is stated here is how good it is for this model: exact up
   to exponentially small terms.
-- **The first classical correction**, `u/4`, is the same preprint's Eq. 101 written in the Seebeck
-  coefficient in place of the fugacity.
+- **The first classical correction.** Das Sarma and Lin's Eq. 101 multiplies the same shape of
+  rational coefficient by `E_F/T`. The factor `u/4`, with `u = exp(2 - s)`, is that correction
+  rewritten in the Seebeck coefficient. The preprint does not print `u`.
 
 A literature search on 8 December 2026 did not find the vanishing second- and third-order classical
-terms, the explicit leading exponential error of the metallic branch, or a closed form at this accuracy.
-To our knowledge those are new.
+terms, the explicit leading exponential error of the metallic branch written in `s`, or this switch.
+That is not a claim of priority. Kim's supplement and the standard thermoelectric books were not opened.
 
 ## Why it works: two exact statements
 
@@ -125,10 +126,17 @@ Three independent checks, all in this repository.
 The law is as general as the relation it reproduces: one parabolic band, acoustic-phonon scattering,
 the setting of the 2015 formula. Real materials depart from that model (other scattering, several
 bands, non-parabolic bands) by more than either formula's error; the gain here is that the formula no
-longer adds an error of its own, and that both limits are exact. To our knowledge neither the closed
-form nor the vanishing of the second- and third-order classical terms has been published; a search of
-the literature on 8 December 2026 found the 2015 fit, tests of it against band-structure calculations,
-and extensions to non-parabolic bands.
+longer adds an error of its own, and that both limits are exact.
+
+The metal end is the published degenerate approximation: the Lorenz number is a variance (Price, IBM
+J. Res. Dev., 1957), and `L = L1 - S^2` with the further approximation `L0 - S^2` is in print (Chen
+and Podloucky, arXiv:1212.0803; Yao et al., arXiv:1704.03029). Kim et al., APL Materials 2015, and
+Kim's Caltech thesis (2016, eq. 8.12) already give full-range fits in `|S|`. Das Sarma and Lin,
+arXiv:2610.41101, print the related metallic and classical corrections as powers of `T/E_F`. The
+series `2 + exp(2 - s)/4` with the coefficients of `u^2` and `u^3` equal to zero, the rational
+`-7/81000`, and the switch `(sinh(s)/0.635)^7` were not found in the sources checked on 8 December
+2026. Kim's supplement and the standard thermoelectric books were not opened. That is not a claim
+of priority.
 
 ## How it was found
 

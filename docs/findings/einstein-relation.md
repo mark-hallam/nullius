@@ -35,20 +35,20 @@ one function serves both and the two stay thermodynamically consistent.
 **This is not a new capability.** Chang and Izabelle (*Journal of Applied Physics* 65, 2162, 1989) give
 full-range closed forms for the Fermi level and for `F_-1/2` in terms of `u`, with stated maximum errors
 of 0.033% and 0.05%. The second gives `D/mu` to 0.05% at every carrier density, against 0.037% for the
-direct formula above: about the same. For the Fermi level the formula here is roughly 4 to 16 times
-closer (0.002% relative), and its derivative gives `D/mu` to 0.0045%, about eleven times closer. Only the
-abstract of that paper could be read, so how short its formulas are is not known to us.
+direct formula above. For the Fermi level the formula here is closer on the relative error used in this
+write-up, and its derivative gives `D/mu` to 0.0045%. Only the abstract of that paper could be read.
+Van Cong and Debiais (1993) state a relative error of `2.11e-4` in `eta`.
 
-Other points of comparison: the classical series is Joyce and Dixon's (1977), and for `D/mu` Kroemer's
-(*IEEE Transactions on Electron Devices* 25, 850, 1978); Nilsson's full-range forms (1973, 1978) are within
-0.006 to 0.011 in `eta`, by our measurement of the formulas as given in later reviews; fitted rational
-approximations to the inverse Fermi-Dirac integral (Antia 1993; Fukushima 2015) are more accurate than
-anything here but are tables of fitted coefficients; AlQurashi and Selvakumar (2020) give a closed-form
-doping-dependent `D/mu`.
+The classical series is Joyce and Dixon's (Applied Physics Letters 31, 354, 1977). The radicals through
+`A4`, including `1585/6912`, are printed in Laine's Aalto thesis (2014). For `D/mu` the classical
+series is also Kroemer's (*IEEE Transactions on Electron Devices* 25, 850, 1978). Nilsson's full-range
+forms (1973, 1978), as transcribed from later reviews and differentiated here, miss `eta` by 0.006 to
+0.011. Antia (1993) and Fukushima (2015) are tighter still, and they are tables of coefficients.
+AlQurashi and Selvakumar (2020) give a closed-form doping-dependent `D/mu`. The switches `(u/7)^5.5`
+and `(u/10)^7` were not found in the sources checked on 8 December 2026.
 
-What this write-up adds is modest: a formula built only from the two exact series and one two-number
-switch, with every other number exact, whose derivative is consistent with it, and which passes a
-referee that checks the approach to both limits.
+What this write-up adds is a formula built only from the two exact series and one two-number switch,
+with the other numbers exact, whose derivative is consistent with it.
 
 ## What is exact in it
 

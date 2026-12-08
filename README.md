@@ -36,13 +36,13 @@ The first failure kills the law, and the reason goes back to the proposer for th
 
 ## Findings: closed forms for thermoelectric and semiconductor transport
 
-Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation; the same authors' longer fit is within 0.33% above 10 µV/K. With `s = |S| e/k_B`:
+Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation; the same authors' longer fit is within 0.33% above 10 µV/K. These closed forms are shortcuts for integrals and limits that were already in print. A literature check on 8 December 2026 found the predecessor named in each write-up. What that check did not find is the series written in the measured variable, and the fitted switches. Several books and paper PDFs were not opened, so that absence is not a claim of priority. With `s = |S| e/k_B`:
 
 `L = (k_B/e)^2 [ C + (M - C) / (1 + (sinh(s)/0.635)^7) ]`, with `M = pi^2/3 - s^2` and `C = 2 + exp(2 - s)/4`
 
 is within **0.05% for every S**, and both of its branches are exact statements: `L = L0 - S^2` for metals, up to exponentially small terms, and `L = (k_B/e)^2 [2 + exp(2 - s)/4]` for semiconductors, where the second- and third-order corrections vanish identically. Statement, proof and how to re-check it in ten seconds: [docs/findings/lorenz-seebeck.md](docs/findings/lorenz-seebeck.md).
 
-The same method gives the **weighted mobility**, the number thermoelectric materials are compared by. The formula in general use (Snyder et al., 2020) is within 3.2% for `|S| > 20 µV/K`, or 1.5% with its authors' retuned numbers. With `g = C + (M - C) / (1 + (2 sinh(s/2)/0.72)^(15/2))`, `M = 3s/pi^2` and `C = exp(s - 2) - exp(2 - s)/72`,
+The same method gives the **weighted mobility**, the number thermoelectric materials are compared by. The formula in general use (Snyder, Snyder, Wood, Gurunathan, Snyder and Niu, 2020) is stated within 3% for `|S| > 20 µV/K`; on this grid it is 3.2% off in that range, or 1.25% with the retuned numbers they mention. Zhang et al. (2020) state 1.5% for another retuning. With `g = C + (M - C) / (1 + (2 sinh(s/2)/0.72)^(15/2))`, `M = 3s/pi^2` and `C = exp(s - 2) - exp(2 - s)/72`,
 
 `mu_w = 3 h^3 sigma / (8 pi e (2 m_e k_B T)^(3/2)) * g(s)`
 

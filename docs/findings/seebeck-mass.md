@@ -97,17 +97,17 @@ dimensionally homogeneous, prefactor included.
 One parabolic band, acoustic-phonon scattering, the Hall factor of that model: the setting of the 2022
 formula.
 
-The classical branch has a published ancestor: Kang and Snyder (arXiv:1710.06896, 2017, Eq. 9) give
+The classical branch has a published ancestor: Kang and Snyder (arXiv:1710.06896, Eq. 9) give
 `[3 n_H/(16 sqrt(pi)) (exp(s - 2) - 0.17)]^(2/3)`, stated within 2% above 75 µV/K. The prefactor is the
-one used here; the fitted `0.17` is, exactly, `(sqrt(2) - 1)/2 = 0.207` followed by higher terms. Zhu and
-co-authors (2021) have the same shape for the true carrier density. A fitted formula described as valid
-at all degeneracy was published by Lee, Kim and co-authors (*Advanced Functional Materials*, 2022); its
-accuracy is not stated in the abstract, which is all we could read. The numbers of the 2022 formula
-quoted above (0.924, 0.17, 3, the switch in `s - 1/s`) were confirmed against its abstract; its own
-accuracy claim is behind a paywall, and the 2.70% is our measurement.
+one used here. The fitted shift 0.17 is not `(sqrt(2) - 1)/2`, which is 0.207 and is the first
+correction of a different series. Zhu et al. (2021) have the same shape for the true carrier density.
+Lee, Kim and co-authors (*Advanced Functional Materials*, 2022) published a fitted formula described
+as valid at all degeneracy; the abstract, which is all that could be read, does not state its
+accuracy. The numbers of the 2022 formula quoted above were confirmed against its abstract. The
+journal PDF was not opened, and the 2.70% is this project's measurement.
 
-To our knowledge the exact series, the metallic factor with `exp(-pi^2/(3 s))`, and the closed forms at
-0.04% and 0.4% are new: a literature search on 8 December 2026 did not find them.
+The series in `s`, the factor `exp(-pi^2/(3 s))` inside the metallic mass, and the switches were not
+found in the sources checked on 8 December 2026. That is not a claim of priority.
 
 ## Citation
 

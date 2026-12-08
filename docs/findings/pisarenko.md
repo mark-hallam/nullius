@@ -18,13 +18,14 @@ M = (pi^2 / (3 t)) * (1 + pi^2 / (12 t^2))                                      
 
 gives the Seebeck coefficient to **within 0.04% for every carrier density**.
 
-Two textbook formulas cover the two ends. Pisarenko's, `S = (k_B/e)(2 - ln p)`, is within 1% only above
-about 300 µV/K; the degenerate (Mott) form, `S = (k_B/e) pi^2/(3 t)`, only below about 32 µV/K. Where
-thermoelectric materials work, in between, the better of the two is wrong by up to 13% (at 145 µV/K), as
-Novitskii and Mori showed (*Materials Today Physics* 58, 101845, 2025). A one-line formula covering both
-regimes exists: Zhu and co-authors (*npj Computational Materials* 7, 116, 2021), `s = ln(1.075 + e^2/p)`,
-stated within 2%; by our measurement it is within 0.22% above 56 µV/K, 1.7% near 28 µV/K, and wrong in
-the far-degenerate limit. The formula above extends that to 0.04% with both limits exact.
+Two textbook formulas cover the two ends. The nondegenerate form, `S = (k_B/e)(2 - ln p)`, is within
+1% only above about 300 µV/K; the degenerate (Mott) form, `S = (k_B/e) pi^2/(3 t)`, only below about
+32 µV/K. Where thermoelectric materials work, in between, the better of the two is wrong by up to 13%
+(at 145 µV/K) on this grid. Novitskii and Mori (*Materials Today Physics* 58, 101845, 2025) already
+describe that gap, and they find no evidence that Pisarenko published the formula. They trace it to
+Bronstein, 1932–33. That paper was not opened. Zhu et al. (*npj Computational Materials* 7, 116, 2021)
+print `s = ln(1.075 + e^2/p)`. On this grid that expression is within 0.22% above 56 µV/K and 1.7%
+near 28 µV/K, and it does not tend to the degenerate limit.
 
 ## What is exact in it
 
@@ -34,7 +35,7 @@ the far-degenerate limit. The formula above extends that to 0.04% with both limi
 d1 = (2 - sqrt 2)/4      d2 = (-55 + 18 sqrt 2 + 16 sqrt 3)/144      d3 = (16 - 29 sqrt 2 - 8 sqrt 3 + 16 sqrt 6)/144
 ```
 
-Pisarenko's formula is the first two terms. The four numbers in `C` are the Pade form of this series
+The textbook nondegenerate formula is the first two terms. The four numbers in `C` are the Pade form of this series
 carried to `d4`: derived, not fitted, and with no pole for any positive `p`.
 
 **Heavily doped.** `s = (pi^2/(3 t)) (1 + pi^2/(12 t^2) + 7 pi^4/(360 t^4) + ...)`. The degenerate form is
@@ -79,14 +80,15 @@ above is the robust one (0.08% under the same change), and it is the one recorde
 One parabolic band, acoustic-phonon scattering. `n` here is the true carrier density; to start from a
 Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md).
 
-The two limiting formulas and the 13% gap between them are known (Novitskii and Mori, 2025). A single
-formula for `S(n)` is Zhu et al.'s (2021), at 0.2 to 2%. The reverse direction, `n` or the effective mass
-from `S`, as two branches joined by a switch, is Snyder, Pereyra and Gurunathan's (2022), at about 2.7%.
-The degenerate series is the standard Sommerfeld expansion. To our knowledge the non-degenerate series
-coefficients `d1` to `d3` and `c2` to `c4` have not been written out, and no closed form at the 0.04%
-level with both limits exact has been published; the coefficients follow mechanically from known
-Fermi-integral series, so that absence is weak evidence. A literature search on 8 December 2026 could not
-open the 2026 *Energy and Environmental Science* paper "Effective mass model for thermoelectrics".
+The two limiting formulas and the 13% gap between them are known (Novitskii and Mori, 2025). Zhu et al.
+(2021) already give one formula for `S(n)`, and it has the wrong degenerate limit. The reverse
+direction, carrier density or effective mass from `S`, is the 2022 formula, at about 2.7% on this grid.
+The degenerate series is the standard Sommerfeld expansion. `(2 - sqrt(2))/4` equals Unger's published
+coefficient in an approximation to `F_(1/2)`; printing it as the coefficient of `p` in
+`s - (2 - ln p)` was not found. The higher radicals and the switches `9.04` and `0.84` were not found
+in the sources checked on 8 December 2026. Those coefficients follow from known Fermi-integral series,
+so that absence is weak evidence, and it is not a claim of priority. The 2026 *Energy and Environmental
+Science* paper "Effective mass model for thermoelectrics" was not opened.
 
 ## How it was found
 
