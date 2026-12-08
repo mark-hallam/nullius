@@ -6,7 +6,7 @@ import pytest
 from _util import candidates, needs_lean
 
 from nullius.engine import judge_all
-from nullius.packs import PACKS, bcs_gap as gap, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
+from nullius.packs import PACKS, bcs_critical_field as bcf, bcs_gap as gap, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
 
 worst = lambda v: next(g for g in v["gates"] if g["gate"] == "simulation")["checks"][0]["predicted"] - 1
 
@@ -132,3 +132,28 @@ def test_bcs_gap_verdicts(tmp_path):
     assert all(v[k]["killed_by"] == "data" for k in ("G1", "G2", "G4"))  # tanh, square root, Langmann-Triola
     assert not v["G5"]["survived"] and not v["G6"]["survived"]
     assert v["G7"]["survived"] and worst(v["G7"]) < 1.1e-4               # within 0.011% at every temperature
+
+
+def test_bcs_critical_field_exact_solver():
+    t, h = bcf.point("0.05")                                                    # near T_c: slope and first correction
+    slope = mp.sqrt(8 * mp.exp(2 * mp.euler) / (7 * mp.zeta(3)))
+    assert float(h) == pytest.approx(float(slope * (1 - t) * (1 - mp.mpf("0.2729957") * (1 - t))), rel=1e-6)
+    t, h = bcf.point(60)                                                        # low temperature: 1 - (e^(2 gamma)/3) t^2
+    assert float(1 - h) == pytest.approx(float(mp.exp(2 * mp.euler) / 3 * t * t), rel=1e-3)   # the next term is t^4
+    lo, hi = bcf.point("7.999999"), bcf.point("8.000001")                       # the two representations join at z = 8
+    assert abs(float(hi[1] - lo[1])) < 1e-6 and lo[0] > hi[0]
+    z = mp.findroot(lambda q: bcf.point(q)[0] - mp.mpf("0.5"), mp.mpf("3.33"))    # h(0.5) from an entropy integral by other code
+    assert float(bcf.point(z)[1]) == pytest.approx(0.72306187, abs=2e-8)
+    assert len(PACKS["bcs-critical-field"].load()["y"]) == 80
+
+
+@needs_lean
+def test_bcs_critical_field_verdicts(tmp_path):
+    v = {x["id"]: x for x in judge_all(PACKS["bcs-critical-field"], candidates("bcs-critical-field"), tmp_path)}
+    assert v["C3"]["killed_by"] == "formal"                              # T_c left out
+    assert all(v[k]["killed_by"] == "data" for k in ("C1", "C2", "C4"))  # parabola, linear law, two-term series
+    assert not v["C6"]["survived"] and not v["C7"]["survived"]           # each branch fails alone
+    assert v["C7"]["gates"][0]["passed"]                                 # ... but not for its units: sqrt(x**2) is certified
+    assert v["C5"]["survived"] and 1e-4 < worst(v["C5"]) < 1.5e-4        # the first candidate: within 0.013%
+    assert v["C8"]["survived"] and worst(v["C8"]) < 2e-5                 # short form: within 0.002%
+    assert v["C9"]["survived"] and worst(v["C9"]) < 6e-6                 # within 0.0006% at every temperature

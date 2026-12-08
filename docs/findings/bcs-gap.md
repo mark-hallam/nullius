@@ -20,7 +20,7 @@ Lo = 1 - sqrt(3.562145 t) exp(-1.763877/t) (1 - t/14.11102)                     
 w  = exp( -(0.6 (1/t - 1))^5 )
 ```
 
-is **within 0.010% of the exact gap at every temperature below T_c**.
+is **within 0.010% of the exact gap at every temperature below T_c** (largest error 0.01002%).
 
 | formula | largest error |
 |---|---|
@@ -56,8 +56,9 @@ correction. The specific-heat jump that follows from it is the exact `12/(7 zeta
 
 ## What exists already
 
-- **The low-temperature branch**, including the factor `(1 - t/(8a))`: the standard asymptote, attributed
-  to Abrikosov, Gor'kov and Dzyaloshinskii and written out in Gubankova (arXiv:hep-ph/0507291, Eq. 33).
+- **The low-temperature branch**, including the factor `(1 - t/(8a))`: Abrikosov, Gor'kov and
+  Dzyaloshinskii, *Methods of Quantum Field Theory in Statistical Physics* (1965), Eq. 36.3; also
+  Gubankova (arXiv:hep-ph/0507291, Eq. 33).
 - **The expansion near T_c** in powers of `1 - t`: the first correction in Vagov, Shanenko, Milosevic,
   Axt and Peeters (*Phys. Rev. B* 85, 014502, 2012, Eq. 39), the second in Wilson and Das
   (arXiv:1404.5787, Eq. 46); the series it comes from is printed to all orders in Gyory and Yamamoto
@@ -74,6 +75,23 @@ Tinkham; Leggett) were not opened.
 
 For comparison, the same construction from printed ingredients alone (the two-coefficient expansion, the
 low-temperature form and a refitted switch) reaches 0.057%.
+
+## What follows from it at once
+
+Several measured quantities are exact elementary functions of the gap, so the formula gives them
+directly. Largest errors over the whole temperature range, against the exact curves:
+
+| quantity | exact in terms of the gap | with this formula | with the tanh formula |
+|---|---|---|---|
+| dirty-limit superfluid density; Josephson critical current `I_c R_n` (Ambegaokar-Baratoff) | `(Delta/Delta(0)) tanh(Delta/(2 k_B T))` | 0.013% | 2.7% |
+| kinetic inductance | the inverse of the above | 0.013% | 2.8% |
+| dirty-limit penetration depth | its inverse square root | 0.007% | 1.4% |
+| ultrasonic attenuation, `alpha_s/alpha_n` | `2/(exp(Delta/(k_B T)) + 1)` | 0.04% | 6.0% |
+
+The errors stay bounded and go to zero at `T_c`, although the superfluid density vanishes and the kinetic
+inductance diverges there. These are the quantities behind the design of Josephson junctions and
+kinetic-inductance detectors. The [critical field](bcs-critical-field.md) is not of this kind (it is an
+integral over the gap) and has its own closed form.
 
 ## Scope
 

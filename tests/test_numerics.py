@@ -194,3 +194,33 @@ def test_a_law_with_no_constants_is_scored_on_unseen_rows_when_the_proposer_saw_
     # a constant tuned by eye to the training rows (the planets) does not carry over to the moons
     tuned = Candidate("L", "law", "2*pi*sqrt(a**3/(G*M))*(1 + 1500*m/M)")
     assert not data_gate(Model(pack, tuned), pack, tuned, dict(D, seen_training=True))[0].passed
+
+
+def test_bessel_functions_and_square_root_of_a_square():
+    """besselk0 and besselk1 parse, evaluate like scipy, differentiate exactly and are certified by Lean's rule for
+    functions; sqrt(x**2), which SymPy writes as |x|, keeps the dimension of x."""
+    import scipy.special as ss
+    from nullius.units import DimError, dim_of, parse, parse_unit
+    from nullius.lean import to_lean
+    syms = {"T": sp.Symbol("T", positive=True), "T_c": sp.Symbol("T_c", positive=True), "x": sp.Symbol("x", real=True)}
+    e = parse("besselk0(T_c/T) + 2*besselk1(2*T_c/T)", syms)
+    f = sp.lambdify([syms["T"], syms["T_c"]], e, modules=__import__("nullius.units", fromlist=["NUMPY"]).NUMPY)
+    assert f(2.0, 7.0) == pytest.approx(ss.k0(3.5) + 2 * ss.k1(7.0), rel=1e-14)
+    d = sp.lambdify([syms["T"], syms["T_c"]], sp.diff(e, syms["T"]), modules=__import__("nullius.units", fromlist=["NUMPY"]).NUMPY)
+    assert d(2.0, 7.0) == pytest.approx((f(2.0 + 1e-6, 7.0) - f(2.0 - 1e-6, 7.0)) / 2e-6, rel=1e-7)
+    dims = {syms["T"]: parse_unit("K"), syms["T_c"]: parse_unit("K"), syms["x"]: parse_unit("m")}
+    assert dim_of(e, dims) == parse_unit("1")
+    with pytest.raises(DimError):
+        dim_of(parse("besselk0(T)", syms), dims)
+    names = {v: f"q_{k}" for k, v in syms.items()}
+    assert '.fn "besselk1"' in to_lean(e, names)
+    root = parse("sqrt(x**2)", syms)
+    assert dim_of(root, dims) == parse_unit("m") and ".pow (.pow q_x" in to_lean(root, names)
+    from nullius.units import besselk_mp                                  # the fast multi-precision evaluation
+    for digits in (50, 100):
+        with mp.workdps(digits):
+            for x in ("0.01", "2.1", "17.6", "69.9", "131", "3000"):
+                for order in (0, 1):
+                    with mp.workdps(digits + 30):
+                        ref = mp.besselk(order, mp.mpf(x))
+                    assert abs(besselk_mp(order, x) / ref - 1) < mp.mpf(10) ** (3 - digits)

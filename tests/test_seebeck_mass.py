@@ -1,5 +1,5 @@
 """The Seebeck-mass pack: exact data and limits, and the improved formula of docs/findings/seebeck-mass.md
-(within 0.4%; the pack's own bar of 0.1% is still open)."""
+(within 0.09%)."""
 import mpmath as mp
 import numpy as np
 import pytest
@@ -34,6 +34,6 @@ def test_verdicts(tmp_path):
     assert v["E1"]["killed_by"] == "data"                                  # Snyder et al. 2022: no real value at small S
     assert not v["E2"]["survived"] and not v["E3"]["survived"]            # each branch fails alone
     worst = sim("E6")["checks"][0]["predicted"] - 1
-    assert 1e-3 < worst < 4e-3 and not v["E6"]["survived"]                # the improvement: within 0.4%, bar is 0.1%
+    assert 8e-4 < worst < 9.5e-4 and v["E6"]["survived"]                  # the short form: within 0.09% (0.38% before its series was corrected)
     assert v["E6"]["gates"][0]["passed"]                                   # Lean: dimensionally homogeneous
     assert v["E7"]["survived"] and sim("E7")["checks"][0]["predicted"] - 1 < 5e-4   # the long form: within 0.05%

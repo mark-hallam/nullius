@@ -62,7 +62,7 @@ Only the two numbers in each switch were chosen to minimise the largest error.
 
 Interpolating the three laws (`lam = 0, 1, 2`) with quadratic weights, each evaluated at a rescaled
 argument `s (k + 2)/(lam + 2)`, gives one formula for any `lam` between 0 and 2 that reduces exactly to
-the three laws and is within 0.25% in between. It is an improvement, not at the 0.1% level, and its
+the three laws and is within 0.26% in between. It is an improvement, not at the 0.1% level, and its
 approach to the limits is not exact; it is checked in the verification script and not recorded as a law.
 
 ## The proof

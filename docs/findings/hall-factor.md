@@ -46,9 +46,8 @@ The numbers `0.139528` and `0.200188` of the longer form are the Pade form of th
 fitted. Only the two numbers in each switch were chosen to minimise the largest error. Each switch falls
 off faster than the correction it turns off, so both limits are approached correctly.
 
-The gap the switch has to bridge is narrow here: the metallic branch is within 0.1% below 42 µV/K and
-the longer classical branch above 108 µV/K. For the [Seebeck effective mass](seebeck-mass.md) the gap
-runs from 40 to 270 µV/K, which is why that formula stops at 0.4%.
+The gap the switch has to bridge is narrow here: the metallic branch is within 0.1% below 41 µV/K and
+the longer classical branch above 108 µV/K.
 
 ## The proof
 

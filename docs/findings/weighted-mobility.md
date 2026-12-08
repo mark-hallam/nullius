@@ -58,7 +58,7 @@ g = (1/u) * (1 + 0*u - u^2/72 + 0*u^3 - (7/86400) u^4 + ...)
 ```
 
 The first- and third-order corrections vanish identically, so `g = exp(s - 2) - exp(2 - s)/72` is
-correct to third order: within 0.1% for `S > 119 µV/K`.
+correct to third order: within 0.1% for `S > 120 µV/K`.
 
 The closed form joins the two branches with one switch whose two numbers, `0.72` and the power `15/2`,
 were chosen to minimise the largest error. It falls off as `exp(-3.75 s)`, faster than the classical

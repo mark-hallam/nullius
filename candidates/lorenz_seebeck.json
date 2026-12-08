@@ -86,7 +86,7 @@
    "name": "Classical branch alone",
    "expression": "(k_B/e)**2*(2 + exp(2 - (S*e/k_B))/4)",
    "params": {},
-   "rationale": "2 + exp(2 - s)/4: within 0.1% for S above 103 uV/K, wrong for metals."
+   "rationale": "2 + exp(2 - s)/4: within 0.1% for S above 105 uV/K, wrong for metals."
   },
   {
    "id": "L11",

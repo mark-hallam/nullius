@@ -39,7 +39,7 @@ import sympy as sp
 
 from . import lean
 from .engine import Candidate, Model, Pack, judge_many
-from .units import fmt, parse_unit
+from .units import MPMATH, fmt, parse_unit
 
 FORMAT = 1                 # version of the record format and of the fingerprint recipe
 POINTS = 3                 # evaluation points per fingerprint
@@ -90,7 +90,7 @@ def fingerprint(pack: Pack, cand: Candidate, model: Model | None = None) -> str:
     orders = list(itertools.islice(orders, 720))                 # at most 6 constants: 6! orderings
     with mp.workdps(DIGITS):
         try:
-            fn = sp.lambdify(args, model.expr, modules="mpmath")
+            fn = sp.lambdify(args, model.expr, modules=MPMATH)
         except Exception:
             fn = None
         best = None

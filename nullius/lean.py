@@ -24,7 +24,7 @@ from pathlib import Path
 
 import sympy as sp
 
-from .units import FUNCS
+from .units import func_name
 
 KERNEL = (Path(__file__).parent / "NulliusKernel.lean").read_text()
 KERNEL_THEOREMS = (Path(__file__).parent / "KernelTheorems.lean").read_text()
@@ -79,8 +79,10 @@ def to_lean(expr: sp.Expr, names: dict) -> str:
         if ex.is_Rational:
             return f"(.pow {to_lean(base, names)} {_q(ex)})"
         return f"(.powe {to_lean(base, names)} {to_lean(ex, names)})"
-    if isinstance(expr, sp.Function) and expr.func.__name__ in FUNCS and len(expr.args) == 1:
-        return f'(.fn "{expr.func.__name__}" {to_lean(expr.args[0], names)})'
+    if isinstance(expr, sp.Abs):            # |x| = (x^2)^(1/2): the kernel has no absolute value and needs none
+        return f"(.pow (.pow {to_lean(expr.args[0], names)} {_q(sp.Integer(2))}) {_q(sp.Rational(1, 2))})"
+    if func_name(expr):
+        return f'(.fn "{func_name(expr)}" {to_lean(expr.args[-1], names)})'
     raise ValueError(f"cannot transcribe {expr}")
 
 

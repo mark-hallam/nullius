@@ -50,17 +50,21 @@ is within **0.06% for every S**, and the reduced chemical potential follows in c
 
 The **Hall factor**, which turns a Hall measurement into a true carrier density and is usually just set to 1 or 1.18 (wrong by up to 15% and 18%): `r_H = C + (M - C)/(1 + ((3/2) sinh(s/2))^4.8)` with `M = 1 + 3s^2/(4 pi^2)` and `C = (3 pi/8)(1 - (3 sqrt(2)/4 - 1) exp(2 - s))` is within **0.03% for every S** (a fitted sigmoid published in 2022: 0.69%). [docs/findings/hall-factor.md](docs/findings/hall-factor.md).
 
-The **Pisarenko relation**, the Seebeck coefficient against carrier density that every thermoelectrics paper plots: one formula within **0.04% for every doping**, where the better of the two textbook formulas is off by up to 13% and the one published single formula (Zhu et al., 2021) by 0.2 to 2%. [docs/findings/pisarenko.md](docs/findings/pisarenko.md).
+The **Pisarenko relation**, the Seebeck coefficient against carrier density that every thermoelectrics paper plots: one formula within **0.04% for every doping**, where the better of the two textbook formulas is off by up to 13% and the one published single formula (Zhu et al., 2021) by 0.2 to 2% above 25 µV/K and by more below. [docs/findings/pisarenko.md](docs/findings/pisarenko.md).
 
 The **Lorenz number for other scattering mechanisms** (polar-optical-like and ionised-impurity), where the acoustic formula is wrong by up to 33% and 50%: closed forms within **0.014%** and **0.056%**, the exact series behind them, and a first-order result for any scattering exponent. [docs/findings/lorenz-other-scattering.md](docs/findings/lorenz-other-scattering.md).
 
 The **BCS superconducting gap** against temperature, fitted to tunnelling, penetration-depth and specific-heat data through an interpolation formula: a closed form within **0.010% at every temperature** (the tanh formula in general use: 1.9%; the most accurate published form found: 0.29%). The low-temperature form and the first two terms near `T_c` are known results; added are a third exact coefficient, the re-summation in `ln(T_c/T)` and the joined formula. [docs/findings/bcs-gap.md](docs/findings/bcs-gap.md).
 
+The **BCS critical field** against temperature, usually extrapolated with a parabola that is up to 15% off near `T_c`: a closed form within **0.0005% at every temperature**, from the exact expansions at both ends (the first terms of each are in print; the next ones, and the joined form, were not found). [docs/findings/bcs-critical-field.md](docs/findings/bcs-critical-field.md).
+
+**Exact relations behind these formulas.** For acoustic-phonon scattering the Seebeck coefficient is exactly the entropy per particle of a two-dimensional ideal Fermi gas, which gives the Seebeck coefficient against conductivity in closed form with a dilogarithm, and the same function is a Bose (Bloch-Gruneisen) transport integral. A relation between conductivity, Seebeck coefficient and Lorenz number holds along a doping series whatever the scattering exponent, and it explains which series terms vanish. [docs/findings/exact-relations.md](docs/findings/exact-relations.md).
+
 The **Bloch-Gruneisen resistivity** of a metal, fitted to resistivity data throughout condensed-matter physics and needing an integral at every step: a closed form within **0.0065% at every temperature** (the 2012 fit in use: about 3% at low temperature, with twelve fitted numbers). It applies Pässler's (2021) method for the Debye function to this function; the exact series at both ends were already known. [docs/findings/bloch-gruneisen.md](docs/findings/bloch-gruneisen.md).
 
 The **generalised Einstein relation** of device physics and the Fermi level from the carrier density, built only from the two exact series and one switch: within 0.04% and 0.002%. Not a new capability: Chang and Izabelle (1989) reach 0.05% and 0.03%. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
 
-The **Seebeck effective mass** from the Seebeck coefficient and the Hall carrier density: within **0.04% for every S** (the 2022 formula in use: 2.70%, and no real value below 20 µV/K). Nullius's automated campaign found it, by adding the leading exponentially small term on the metallic side; a short form within 0.4% is given too. [docs/findings/seebeck-mass.md](docs/findings/seebeck-mass.md).
+The **Seebeck effective mass** from the Seebeck coefficient and the Hall carrier density: within **0.04% for every S** (the 2022 formula in use: 2.70%, and no real value below 20 µV/K). Nullius's automated campaign found it, by adding the leading exponentially small term on the metallic side; a short form within 0.09% is given too. [docs/findings/seebeck-mass.md](docs/findings/seebeck-mass.md).
 
 ## Open questions: where the answer is not in a textbook
 
@@ -125,13 +129,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # sixteen packs; see `nullius packs`
+nullius packs                                   # seventeen packs; see `nullius packs`
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 183 tests
+python -m pytest -q -n auto tests               # 202 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)

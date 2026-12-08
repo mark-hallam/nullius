@@ -14,7 +14,7 @@ M(s) = pi^2/3 - s^2            metallic branch
 C(s) = 2 + exp(2 - s) / 4      classical branch
 ```
 
-gives the Lorenz number to **within 0.05% for every value of S**. `(k_B/e)^2 = 0.742581 × 10⁻⁸ W Ω K⁻²`.
+gives the Lorenz number to **within 0.05% for every value of S** (largest error 0.0501%). `(k_B/e)^2 = 0.742584 × 10⁻⁸ W Ω K⁻²`.
 
 The formula in general use, `L = 1.5 + exp(-|S| / 116 µV/K)` in 10⁻⁸ W Ω K⁻² (Kim, Gibbs, Tang, Wang and
 Snyder, *APL Materials* 3, 041506, 2015), is a fit to the same relation and is within 3.65% of it.
@@ -25,15 +25,15 @@ formula found, so the fair comparison is 0.05% at every `S` against 0.33% above 
 
 | S (µV/K) | exact L (10⁻⁸ W Ω K⁻²) | this formula | Kim et al. 2015 |
 |---|---|---|---|
-| 10 | 2.4331 | 2.4331 (+0.000%) | 2.4180 (−0.62%) |
-| 25 | 2.3816 | 2.3820 (+0.019%) | 2.3075 (−3.11%) |
-| 50 | 2.2190 | 2.2182 (−0.036%) | 2.1489 (−3.16%) |
-| 75 | 2.0538 | 2.0544 (+0.029%) | 2.0258 (−1.36%) |
-| 100 | 1.9096 | 1.9104 (+0.044%) | 1.9200 (+0.55%) |
-| 150 | 1.7231 | 1.7233 (+0.009%) | 1.7724 (+2.86%) |
-| 200 | 1.6176 | 1.6176 (+0.001%) | 1.6761 (+3.62%) |
-| 300 | 1.5279 | 1.5279 (+0.000%) | 1.5760 (+3.15%) |
-| 500 | 1.4893 | 1.4893 (+0.000%) | 1.5133 (+1.62%) |
+| 10 | 2.4330 | 2.4330 (+0.000%) | 2.4174 (−0.64%) |
+| 25 | 2.3806 | 2.3811 (+0.019%) | 2.3061 (−3.13%) |
+| 50 | 2.2202 | 2.2194 (−0.035%) | 2.1498 (−3.17%) |
+| 75 | 2.0511 | 2.0517 (+0.030%) | 2.0238 (−1.33%) |
+| 100 | 1.9126 | 1.9135 (+0.044%) | 1.9223 (+0.51%) |
+| 150 | 1.7256 | 1.7257 (+0.009%) | 1.7744 (+2.83%) |
+| 200 | 1.6198 | 1.6199 (+0.001%) | 1.6783 (+3.61%) |
+| 300 | 1.5274 | 1.5274 (+0.000%) | 1.5753 (+3.14%) |
+| 500 | 1.4893 | 1.4893 (+0.000%) | 1.5134 (+1.62%) |
 
 ## What exists already
 
@@ -74,8 +74,8 @@ L (e/k_B)^2 = 2 + u/4 + 0*u^2 + 0*u^3 - (7/81000) u^4 + ...
 ```
 
 The second- and third-order terms vanish identically (exact rational arithmetic, see below). So
-`L = (k_B/e)^2 [2 + exp(2 - s)/4]` is correct to fourth order: within 0.1% for `S > 103 µV/K` and within
-0.01% for `S > 153 µV/K`.
+`L = (k_B/e)^2 [2 + exp(2 - s)/4]` is correct to fourth order: within 0.1% for `S > 105 µV/K` and within
+0.01% for `S > 154 µV/K`.
 
 The closed form joins the two branches with one switch. The switch has two numbers, `0.635` and the
 power `7`, chosen to minimise the largest error; it falls off as `exp(-7 s)`, faster than the classical

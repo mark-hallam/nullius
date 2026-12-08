@@ -291,6 +291,22 @@ def bcs_gap(_raw=None):
     write(OUT / "bcs_gap.csv", out)
 
 
+def bcs_critical_field(_raw=None):
+    """Exact BCS thermodynamic critical field: 80 points, Delta/(k_B T) from 0.15 to 35 on a logarithmic grid
+    (T/T_c from 0.997 down to 0.05), T_c and H_c(0) cycled over fixed values. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import bcs_critical_field as cf
+    out = []
+    for i in range(80):
+        z = mp.mpf("0.15") * (mp.mpf(35) / mp.mpf("0.15")) ** (mp.mpf(i) / 79)
+        t, h = cf.point(z)
+        tc, h0 = (1.18, 3.72, 7.2, 9.25)[i % 4], (7.9e3, 2.46e4, 6.39e4)[i % 3]
+        out.append(dict(t=mp.nstr(t, 17), T=mp.nstr(t * mp.mpf(tc), 17), T_c=repr(tc), H_c0=repr(h0),
+                        H_c=mp.nstr(h * mp.mpf(h0), 17)))
+    write(OUT / "bcs_critical_field.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

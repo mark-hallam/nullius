@@ -1,0 +1,67 @@
+{
+ "candidates": [
+  {
+   "id": "C1",
+   "name": "The parabola in general use (Tuyn's law)",
+   "expression": "H_c0*(1 - (T/T_c)**2)",
+   "params": {},
+   "rationale": "The two-fluid form used to extrapolate critical fields."
+  },
+  {
+   "id": "C2",
+   "name": "Linear law near T_c",
+   "expression": "1.73666*H_c0*(1 - T/T_c)",
+   "params": {},
+   "rationale": "The Ginzburg-Landau slope, used at every temperature."
+  },
+  {
+   "id": "C3",
+   "name": "T_c left out",
+   "expression": "H_c0*(1 - T**2)",
+   "params": {},
+   "rationale": "A units error: a pure number minus a temperature squared."
+  },
+  {
+   "id": "C4",
+   "name": "Two-term series near T_c (Vagov et al. 2012)",
+   "expression": "1.73666*H_c0*(1 - T/T_c)*(1 - 0.27300*(1 - T/T_c))",
+   "params": {},
+   "rationale": "Extended Ginzburg-Landau, their Eq. 43."
+  },
+  {
+   "id": "C5",
+   "name": "Bessel low-temperature form joined to a four-term series (first candidate, 8 December 2026)",
+   "expression": "H_c0*sqrt((1/(1 + (T/(0.492*T_c))**(157/10)))*((1 - 2.1148126*(T/T_c)**2 + 4.535463*(T/T_c)*besselk1(1.763877*T_c/T)) + sqrt((1 - 2.1148126*(T/T_c)**2 + 4.535463*(T/T_c)*besselk1(1.763877*T_c/T))**2))/2 + (1 - 1/(1 + (T/(0.492*T_c))**(157/10)))*(1.73666*(1 - T/T_c)*(1 - 0.27300*(1 - T/T_c) - 0.094889*(1 - T/T_c)**2 - 0.043359*(1 - T/T_c)**3))**2)",
+   "params": {},
+   "rationale": "The first full-range candidate; its two higher series coefficients were read off numerically. The low-temperature term is cut off at zero where it turns negative, as its authors specify."
+  },
+  {
+   "id": "C6",
+   "name": "Low-temperature branch alone",
+   "expression": "H_c0*sqrt(1 - 2.1148126*(T/T_c)**2 + 4.535463*(T/T_c)*besselk1(1.763877*T_c/T) + 8*besselk0(1.763877*T_c/T)**2 - 2.2677315*(T/T_c)*besselk1(3.527754*T_c/T))",
+   "params": {},
+   "rationale": "Exact through the second exponential order; goes wrong towards T_c."
+  },
+  {
+   "id": "C7",
+   "name": "Near-T_c branch alone",
+   "expression": "H_c0*sqrt(3.0159912*(T/T_c)**2*log(T_c/T)**2*exp(0.4540086*log(T_c/T) + 0.0920241*log(T_c/T)**2 + 0.0211161*log(T_c/T)**3 + 0.00406162*log(T_c/T)**4))",
+   "params": {},
+   "rationale": "The exact expansion near T_c, re-summed in log(T_c/T); goes wrong at low temperature."
+  },
+  {
+   "id": "C8",
+   "name": "Two exact branches joined by one switch, short form (Nullius, 2026)",
+   "expression": "H_c0*sqrt(exp(-(0.56*(T_c/T - 1))**(87/10))*3.0159912*(T/T_c)**2*log(T_c/T)**2*exp(0.4540086*log(T_c/T) + 0.0920241*log(T_c/T)**2 + 0.0211161*log(T_c/T)**3 + 0.00406162*log(T_c/T)**4) + (1 - exp(-(0.56*(T_c/T - 1))**(87/10)))*(1 - 2.1148126*(T/T_c)**2 + 4.535463*(T/T_c)*besselk1(1.763877*T_c/T)))",
+   "params": {},
+   "rationale": "Every number in the branches is exact; 0.56 and 8.7 in the switch were chosen to minimise the largest error."
+  },
+  {
+   "id": "C9",
+   "name": "Two exact branches joined by one switch (Nullius, 2026)",
+   "expression": "H_c0*sqrt(exp(-(0.705*(T_c/T - 1))**(51/5))*3.0159912*(T/T_c)**2*log(T_c/T)**2*exp(0.4540086*log(T_c/T) + 0.0920241*log(T_c/T)**2 + 0.0211161*log(T_c/T)**3 + 0.00406162*log(T_c/T)**4) + (1 - exp(-(0.705*(T_c/T - 1))**(51/5)))*(1 - 2.1148126*(T/T_c)**2 + 4.535463*(T/T_c)*besselk1(1.763877*T_c/T) + 8*besselk0(1.763877*T_c/T)**2 - 2.2677315*(T/T_c)*besselk1(3.527754*T_c/T)))",
+   "params": {},
+   "rationale": "Every number in the branches is exact; 0.705 and 10.2 in the switch were chosen to minimise the largest error."
+  }
+ ]
+}

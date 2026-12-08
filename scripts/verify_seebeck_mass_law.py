@@ -12,8 +12,8 @@ import mpmath as mp
 import sympy as sp
 
 mp.mp.dps = 50
-A_SWITCH, POWER = mp.mpf("1.45"), mp.mpf("4.9")
-PADE_A, PADE_B = mp.mpf("0.810367"), mp.mpf("0.948438")
+A_SWITCH, POWER = mp.mpf("0.926"), mp.mpf("6.66")
+PADE_A, PADE_B = mp.mpf("-0.0614325"), mp.mpf("0.0766387")
 K_E = mp.mpf("1.380649e-23") / mp.mpf("1.602176634e-19")
 A_METAL = (mp.mpf(3) / 2) ** (mp.mpf(2) / 3) * 3 / mp.pi ** 2
 A_CLASSICAL = (3 * mp.sqrt(mp.pi) / 4) ** (mp.mpf(2) / 3)
@@ -57,7 +57,7 @@ def snyder2022(s):
 
 def classical_series():
     x, u = sp.symbols("x u", positive=True)
-    order = 3
+    order = 4          # the u^2 coefficient of the result needs x(u) through u^3: one order more than it looks
     f0 = sum(sp.Rational((-1) ** (k + 1), k) * x ** k for k in range(1, order + 2))
     f1 = sum(sp.Rational((-1) ** (k + 1), k ** 2) * x ** k for k in range(1, order + 2))
     fm = sum((-1) ** (k + 1) * x ** k / sp.sqrt(k) for k in range(1, order + 2))
@@ -66,13 +66,19 @@ def classical_series():
     for _ in range(order):
         xu = sp.series(u * sp.exp(s_plus_log.subs(x, xu) - 2), u, 0, order).removeO()
     ser = sp.series((u * fm.subs(x, xu) / f0.subs(x, xu) ** 2) ** sp.Rational(2, 3), u, 0, order).removeO()
-    return [sp.simplify(sp.expand(ser).coeff(u, k)) for k in range(order)]
+    return [sp.simplify(sp.expand(ser).coeff(u, k)) for k in range(3)]
 
 
 def main():
     c = classical_series()
     print("1. classical series:", " + ".join(f"({sp.nsimplify(q)})*u^{k}" for k, q in enumerate(c)))
     assert c[0] == 1 and sp.simplify(c[1] - (1 - sp.sqrt(2)) / 3) == 0
+    assert sp.simplify(c[2] - (sp.Rational(1, 54) - 5 * sp.sqrt(2) / 18 + 2 * sp.sqrt(3) / 9)) == 0
+    for eta in (-9, -12):                # the same coefficient from the exact relation, not from this series
+        sv, qv = exact(mp.mpf(eta))
+        uv = mp.exp(2 - sv)
+        lim = (qv * uv ** (mp.mpf(2) / 3) / A_CLASSICAL - 1 - float(c[1]) * uv) / uv ** 2
+        assert abs(lim - float(c[2])) < 20 * uv, (eta, lim)
     c1, c2 = float(c[1]), float(c[2])
     assert abs((c1 - c2 / c1) - float(PADE_A)) < 1e-6 and abs(-c2 / c1 - float(PADE_B)) < 1e-6   # the Pade form used
 

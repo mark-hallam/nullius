@@ -9,12 +9,67 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
+import mpmath as mp
 import sympy as sp
 from sympy.parsing.sympy_parser import parse_expr, rationalize, standard_transformations
 
 BASE = ("kg", "m", "s", "A", "K", "mol", "cd")  # SI base units = dimension axes
 FUNCS = {"exp": sp.exp, "log": sp.log, "sqrt": sp.sqrt, "sin": sp.sin, "cos": sp.cos,
-         "tan": sp.tan, "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh}
+         "tan": sp.tan, "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh,
+         # modified Bessel functions of the second kind, K_0 and K_1 (thermal sums over a gap or a band edge)
+         "besselk0": lambda x: sp.besselk(0, x), "besselk1": lambda x: sp.besselk(1, x)}
+NUMPY = [{"besselk": lambda n, x: __import__("scipy.special").special.kv(n, x)}, "numpy"]   # for sympy.lambdify
+
+
+def besselk_mp(n, x):
+    """K_0(x) and K_1(x) for real x > 0 to the working precision of mpmath, by the convergent series (carried
+    with the extra digits its cancellation costs) or, for large x, the asymptotic series cut at its smallest
+    term. mpmath's own besselk is correct but takes up to a second per value in the middle range."""
+    x, dps = mp.mpf(x), mp.mp.dps
+    if not (n in (0, 1) and x > 0 and mp.isfinite(x)):
+        return mp.besselk(n, x)
+    if x > mp.mpf("1.2") * dps + 10:
+        mu, term, s, k = 4 * n * n, mp.mpf(1), mp.mpf(1), 1
+        while True:
+            term *= (mu - (2 * k - 1) ** 2) / (8 * k * x)
+            s += term
+            if abs(term) < mp.eps * abs(s) / 8:
+                return mp.sqrt(mp.pi / (2 * x)) * mp.exp(-x) * s
+            k += 1
+    with mp.workdps(dps + int(x) + 15):              # the series cancels down to exp(-2x)
+        q, g, small = x * x / 4, mp.euler, mp.eps * mp.mpf(10) ** (-int(x))
+        if n == 0:
+            term, h, i0, s, k = mp.mpf(1), mp.mpf(0), mp.mpf(1), mp.mpf(0), 0
+            while term >= small * i0:
+                k += 1
+                term *= q / (k * k)
+                h += mp.mpf(1) / k
+                i0 += term
+                s += term * h
+            r = -(mp.log(x / 2) + g) * i0 + s
+        else:
+            term, h, i1, s, k = mp.mpf(1), mp.mpf(0), mp.mpf(1), 1 - 2 * g, 0
+            while term >= small * i1:
+                k += 1
+                term *= q / (k * (k + 1))
+                h += mp.mpf(1) / k
+                i1 += term
+                s += term * (2 * h + mp.mpf(1) / (k + 1) - 2 * g)
+            r = 1 / x + mp.log(x / 2) * (x / 2) * i1 - (x / 4) * s
+    return +r
+
+
+MPMATH = [{"besselk": besselk_mp}, "mpmath"]            # for sympy.lambdify, multi-precision
+
+
+def func_name(expr) -> str | None:
+    """The name a whitelisted function call goes by (in error messages and in the Lean certificate), else None."""
+    if not isinstance(expr, sp.Function):
+        return None
+    name = expr.func.__name__
+    if name == "besselk" and len(expr.args) == 2 and expr.args[0] in (sp.Integer(0), sp.Integer(1)):
+        return f"besselk{expr.args[0]}"
+    return name if name in FUNCS and len(expr.args) == 1 else None
 NUMBERS = {"pi": sp.pi}
 ONE = (sp.Integer(0),) * 7
 MAX_LEN, MAX_TOKENS, MAX_DEPTH, MAX_EXP, MAX_BITS = 600, 400, 60, 1000, 20000
@@ -167,10 +222,11 @@ def dim_of(expr: sp.Expr, dims: dict) -> tuple:
             raise DimError(f"({base})**({ex}): a non-numeric power needs a dimensionless base "
                            f"and exponent, got [{fmt(db)}]**[{fmt(de)}]")
         return ONE
-    if isinstance(expr, sp.Function) and expr.func.__name__ in FUNCS:
-        for a in expr.args:
-            d = dim_of(a, dims)
-            if d != ONE:
-                raise DimError(f"{expr.func.__name__}() of a dimensional quantity [{fmt(d)}]")
+    if isinstance(expr, sp.Abs):            # SymPy writes sqrt(x**2) as |x|: same dimension as x
+        return dim_of(expr.args[0], dims)
+    if func_name(expr):
+        d = dim_of(expr.args[-1], dims)
+        if d != ONE:
+            raise DimError(f"{func_name(expr)}() of a dimensional quantity [{fmt(d)}]")
         return ONE
     raise DimError(f"unsupported construct: {expr}")

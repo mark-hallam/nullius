@@ -16,7 +16,7 @@ import sympy as sp
 from scipy import optimize, stats
 
 from . import lean
-from .units import DimError, dim_of, fmt, parse, parse_unit
+from .units import MPMATH, NUMPY, DimError, dim_of, fmt, parse, parse_unit
 
 MAX_PARAMS = 6
 EXACT_LADDER = (50, 100, 200, 400, 800)   # digits tried in turn by the exact re-evaluation
@@ -110,7 +110,7 @@ class Model:
         self.target = sp.Symbol(pack.target.name, positive=True)
         self.target_dim = parse_unit(pack.target.unit)
         self.args = [self.syms[s.name] for s in known] + list(self.psyms.values())
-        self.fn = sp.lambdify(self.args, self.expr, modules="numpy")
+        self.fn = sp.lambdify(self.args, self.expr, modules=NUMPY)
         self._d: dict = {}  # exact derivatives, compiled on first use
         self._exprs: dict = {(): self.expr}
         self._mp: dict = {}       # the same expressions compiled for 50-digit arithmetic, on first use
@@ -148,7 +148,7 @@ class Model:
             return y
         fn = self._mp.get(key)
         if fn is None:
-            fn = self._mp[key] = sp.lambdify(self.args, self._exprs[key], modules="mpmath")
+            fn = self._mp[key] = sp.lambdify(self.args, self._exprs[key], modules=MPMATH)
 
         level = [0]   # index into EXACT_LADDER that the last point needed: neighbours need about the same
 
@@ -224,7 +224,7 @@ class Model:
             for name in wrt:
                 expr = sp.diff(expr, self.psyms[name] if name in self.psyms else self.syms[name])
             self._exprs[wrt] = expr
-            fn = self._d[wrt] = sp.lambdify(self.args, expr, modules="numpy")
+            fn = self._d[wrt] = sp.lambdify(self.args, expr, modules=NUMPY)
         return self._eval(fn, X, p, wrt)
 
 

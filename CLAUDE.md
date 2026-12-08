@@ -11,7 +11,7 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - NIST hydrogen levels download on first use to `~/.cache/nullius/data`. Never commit or redistribute them.
 
 ## Commands
-- `python -m pytest -q -n auto tests`: 183 tests, about a minute.
+- `python -m pytest -q -n auto tests`: 202 tests, about a minute.
 - `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
 - `nullius verify --scale full`: about 20 minutes. Run it after any change to `engine.py`, `lean.py`,
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
@@ -25,7 +25,7 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - `nullius/NulliusKernel.lean` (the checker) and `nullius/KernelTheorems.lean` (theorems about the checker).
 - `nullius/units.py`: the safe parser. Proposal text is never executed.
 - `nullius/packs/`: kepler, blackbody, hydrogen, wiedemann_franz, metals_lattice, metals_magnetic and
-  lorenz_seebeck, weighted_mobility, hall_factor, pisarenko, lorenz_scattering (two packs), einstein_relation, bloch_gruneisen, bcs_gap and seebeck_mass
+  lorenz_seebeck, weighted_mobility, hall_factor, pisarenko, lorenz_scattering (two packs), einstein_relation, bloch_gruneisen, bcs_gap, bcs_critical_field and seebeck_mass
   (`_exact.py` is their shared helper; their data are exact theory; the findings are in
   `docs/findings/`),
   plus `data/`
