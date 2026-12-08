@@ -92,15 +92,22 @@ arithmetic): the classical series in exact form, the metallic coefficient `1/(4 
 2.701% at 85 µV/K). In Nullius the formula is law `E6` of `candidates/seebeck_mass.json`; Lean proves it
 dimensionally homogeneous, prefactor included.
 
-## Scope
+## Scope and prior art
 
 One parabolic band, acoustic-phonon scattering, the Hall factor of that model: the setting of the 2022
-formula. Kang and Snyder, arXiv:1710.06896, give a piecewise formula they state is within 2%, and the
-classical piece subtracts 0.17. The 2022 logistic blend quoted above is that shift joined to the
-metallic term; the journal PDF was not opened, so the author list and the stated error are taken
-from the abstract and from later quotations. The series in `s`, the factor `exp(-pi^2/(3 s))` inside
-the metallic mass, the Padé numbers in the short form, and the switches were not found in the sources
-checked on 8 December 2026. That is not a claim of priority.
+formula.
+
+The classical branch has a published ancestor: Kang and Snyder (arXiv:1710.06896, Eq. 9) give
+`[3 n_H/(16 sqrt(pi)) (exp(s - 2) - 0.17)]^(2/3)`, stated within 2% above 75 µV/K. The prefactor is the
+one used here. The fitted shift 0.17 is not `(sqrt(2) - 1)/2`, which is 0.207 and is the first
+correction of a different series. Zhu et al. (2021) have the same shape for the true carrier density.
+Lee, Kim and co-authors (*Advanced Functional Materials*, 2022) published a fitted formula described
+as valid at all degeneracy; the abstract, which is all that could be read, does not state its
+accuracy. The numbers of the 2022 formula quoted above were confirmed against its abstract. The
+journal PDF was not opened, and the 2.70% is this project's measurement.
+
+The series in `s`, the factor `exp(-pi^2/(3 s))` inside the metallic mass, and the switches were not
+found in the sources checked on 8 December 2026. That is not a claim of priority.
 
 ## Citation
 

@@ -18,6 +18,10 @@ gives the Lorenz number to **within 0.05% for every value of S**. `(k_B/e)^2 = 0
 
 The formula in general use, `L = 1.5 + exp(-|S| / 116 µV/K)` in 10⁻⁸ W Ω K⁻² (Kim, Gibbs, Tang, Wang and
 Snyder, *APL Materials* 3, 041506, 2015), is a fit to the same relation and is within 3.65% of it.
+The same authors give a longer fit, `L = 1.49 - 0.49 exp(-|S|/21) + 1.40 exp(-|S|/85)` (Kim's thesis,
+Caltech 2016, Eqn 8.12; the paper points to its supplement for it), stated as within 0.5% above about
+10 µV/K. We measure 0.33% above 10 µV/K and 1.8% at `S = 0`. That is the most accurate published
+formula found, so the fair comparison is 0.05% at every `S` against 0.33% above 10 µV/K.
 
 | S (µV/K) | exact L (10⁻⁸ W Ω K⁻²) | this formula | Kim et al. 2015 |
 |---|---|---|---|
@@ -30,6 +34,26 @@ Snyder, *APL Materials* 3, 041506, 2015), is a fit to the same relation and is w
 | 200 | 1.6176 | 1.6176 (+0.001%) | 1.6761 (+3.62%) |
 | 300 | 1.5279 | 1.5279 (+0.000%) | 1.5760 (+3.15%) |
 | 500 | 1.4893 | 1.4893 (+0.000%) | 1.5133 (+1.62%) |
+
+## What exists already
+
+- **The two published fits** above (Kim et al. 2015), and closed forms for `S` and `L` in the reduced
+  carrier density with the exact limits `2` and `pi^2/3`, at under 2% (Zhu et al., *npj Comput. Mater.*
+  7, 116, 2021).
+- **The metallic branch**, in an equivalent form. For a transport weight linear in energy the Sommerfeld
+  series of the Lorenz ratio stops after one term, `L/L0 = 1 - pi^2 T^2/(3 E_F^2)` up to exponentially
+  small terms (Das Sarma and Lin, arXiv:2610.41101, 30 October 2026); with `S = pi^2 k_B T/(3 e E_F)`
+  that is `L = L0 - S^2`. The general identity behind it is Price's (*IBM J. Res. Dev.* 1, 147, 1957),
+  and `L0 - S^2` is in print as an approximation (Chen and Podloucky, arXiv:1212.0803; Yao, Wilson,
+  Zebarjadi and Opeil, arXiv:1704.03029). What is stated here is how good it is for this model: exact up
+  to exponentially small terms.
+- **The first classical correction.** Das Sarma and Lin's Eq. 101 multiplies the same shape of
+  rational coefficient by `E_F/T`. The factor `u/4`, with `u = exp(2 - s)`, is that correction
+  rewritten in the Seebeck coefficient. The preprint does not print `u`.
+
+A literature search on 8 December 2026 did not find the vanishing second- and third-order classical
+terms, the explicit leading exponential error of the metallic branch written in `s`, or this switch.
+That is not a claim of priority. Kim's supplement and the standard thermoelectric books were not opened.
 
 ## Why it works: two exact statements
 

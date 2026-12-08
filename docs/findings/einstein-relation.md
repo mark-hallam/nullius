@@ -1,4 +1,4 @@
-# The generalised Einstein relation and the Fermi level, in closed form
+# The generalised Einstein relation and the Fermi level: a closed form built from the exact series
 
 **Mark Hallam, with Nullius. 8 December 2026.**
 
@@ -30,24 +30,30 @@ A4 = 1585/6912 + 5 sqrt 2/32 - 5 sqrt 3/24 - sqrt 5/25
 with an error below `0.00002 * max(1, |eta|)`; its derivative `d eta/d ln u` gives `D/mu` to 0.0045%, so
 one function serves both and the two stay thermodynamically consistent.
 
-## How this compares with what is used
+## How this compares with what exists
 
-The classical series is Joyce and Dixon's (Applied Physics Letters 31, 354, 1977). The radicals
-through `A4`, including `1585/6912`, are printed in Laine's Aalto thesis (2014) and cited to that
-letter. The degenerate branch is the Sommerfeld expansion. Nilsson's 1973 formula, on the range used
-in the verification script, misses the level by up to 0.006 and the Einstein ratio by 0.8% when this
-project differentiates it. Chang and Izabelle (Journal of Applied Physics 65, 2162, 1989) state a
-fractional error of 0.05% in `F_(-1/2)`. Van Cong and Debiais (1993) state a relative error of
-`2.11e-4` in `eta`. Antia (1993) and Fukushima (2015) are tighter still, and they are tables of
-coefficients. Those PDFs were not remeasured here. The switches `(u/7)^5.5` and `(u/10)^7`, and the
-Einstein ratio written out as the differentiated Joyce–Dixon polynomial, were not found in the
-sources checked on 8 December 2026. This is a short formula with those ends. It is not a record
-against Nilsson alone.
+**This is not a new capability.** Chang and Izabelle (*Journal of Applied Physics* 65, 2162, 1989) give
+full-range closed forms for the Fermi level and for `F_-1/2` in terms of `u`, with stated maximum errors
+of 0.033% and 0.05%. The second gives `D/mu` to 0.05% at every carrier density, against 0.037% for the
+direct formula above. For the Fermi level the formula here is closer on the relative error used in this
+write-up, and its derivative gives `D/mu` to 0.0045%. Only the abstract of that paper could be read.
+Van Cong and Debiais (1993) state a relative error of `2.11e-4` in `eta`.
+
+The classical series is Joyce and Dixon's (Applied Physics Letters 31, 354, 1977). The radicals through
+`A4`, including `1585/6912`, are printed in Laine's Aalto thesis (2014). For `D/mu` the classical
+series is also Kroemer's (*IEEE Transactions on Electron Devices* 25, 850, 1978). Nilsson's full-range
+forms (1973, 1978), as transcribed from later reviews and differentiated here, miss `eta` by 0.006 to
+0.011. Antia (1993) and Fukushima (2015) are tighter still, and they are tables of coefficients.
+AlQurashi and Selvakumar (2020) give a closed-form doping-dependent `D/mu`. The switches `(u/7)^5.5`
+and `(u/10)^7` were not found in the sources checked on 8 December 2026.
+
+What this write-up adds is a formula built only from the two exact series and one two-number switch,
+with the other numbers exact, whose derivative is consistent with it.
 
 ## What is exact in it
 
-Every number in the two branches. The non-degenerate branch is the Joyce-Dixon series with its
-coefficients in exact form, `D/mu = (k_B T/e)(1 + sum_k k A_k u^k)`; the degenerate branch is the
+Every number in the two branches. The non-degenerate branch is the Joyce-Dixon and Kroemer series with
+its coefficients in exact form, `D/mu = (k_B T/e)(1 + sum_k k A_k u^k)`; the degenerate branch is the
 Sommerfeld expansion, `eta = v - pi^2/(12 v) - ...`, an asymptotic series. Only the two numbers in each
 switch were chosen to minimise the largest error. The accuracy relies on the two branch errors having
 opposite signs where they meet, so the switch numbers must be used as written.

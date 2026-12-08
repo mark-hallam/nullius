@@ -21,9 +21,11 @@ gives the weighted mobility to **within 0.06% for every value of S**.
 
 The formula in general use (G. Jeffrey Snyder, Alemayouh H. Snyder, Maxwell Wood, Ramya Gurunathan,
 Berhanu H. Snyder and Changning Niu, *Advanced Materials* 32, 2001537, 2020) joins `exp(s - 2)` and
-`3 s / pi^2` with a logistic switch. The authors state that it is within 3% for `|S| > 20 µV/K`.
-On this grid the same blend is 3.185% off in that range, and it departs from the exact relation
-below the range they stated.
+`3 s / pi^2` with a logistic switch. Its authors state 3% for `|S| > 20 µV/K`. On this grid the same
+blend is 3.185% off in that range, and it departs from the exact relation below the range they stated.
+The same two branches are in Kang and Snyder (arXiv:1710.06896). With retuned switch numbers the
+authors report better: 1.5% for 5.33 and 1.09 (Zhang et al., *Science Advances* 2020). Snyder 2020
+mentions 5.34 and 1.14, which this grid measures at 1.25%. Those are the best published figures found.
 
 **Corollary.** The exact relation is `g = 1 / F_0(eta)` with `F_0(eta) = log(1 + exp(eta))`, so the
 reduced chemical potential itself follows in closed form from the Seebeck coefficient:
@@ -83,11 +85,16 @@ correction, so each branch keeps its exact approach to its limit.
 
 One parabolic band, acoustic-phonon scattering: the setting of the 2020 formula. Real materials depart
 from that model by more than either formula's error; the gain is a formula that adds no error of its
-own, is right for metals, and has exact limits. The two ends `exp(s - 2)` and `3 s / pi^2`, and a
-sigmoid join, are the 2020 formula. Zhang et al., Science Advances 2020, join the same ends for the
-power factor. The correction `-exp(2 - s)/72`, the vanishing of the first-order term in `u`, and the
-switch `0.72` with power `15/2` were not found in the sources checked on 8 December 2026. The 2020
-supporting information was not opened. That is not a claim of priority.
+own, is right for metals, and has exact limits.
+
+**Prior art.** The two branches `exp(s - 2)` and `3 s/pi^2` are Kang and Snyder's and are joined by a
+logistic switch in Snyder et al. (2020) and Zhang et al. (2020), with a best reported accuracy of 1.5%.
+The corollary `B_E = (k_B/e)^2 sigma g` is Zhang et al.'s equation at that accuracy. Zhu et al. (*npj
+Computational Materials* 7, 116, 2021) give a fitted all-range relation that avoids `eta`, at about 2%.
+The vanishing first-order term, the coefficient `-1/72`, and the switch `0.72` with power `15/2` were
+not found in the sources checked on 8 December 2026. The supplements of Heo, Snyder and co-authors
+(*Energy and Environmental Science* 2026) and of Novitskii and Mori (*Materials Today Physics* 2025)
+were not opened. That is not a claim of priority.
 
 This is the second closed form from the same method; the first is
 [the Lorenz number](lorenz-seebeck.md).

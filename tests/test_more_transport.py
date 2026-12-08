@@ -6,7 +6,7 @@ import pytest
 from _util import candidates, needs_lean
 
 from nullius.engine import judge_all
-from nullius.packs import PACKS, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
+from nullius.packs import PACKS, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
 
 worst = lambda v: next(g for g in v["gates"] if g["gate"] == "simulation")["checks"][0]["predicted"] - 1
 
@@ -89,3 +89,22 @@ def test_einstein_relation_verdicts(tmp_path):
     assert v["D1"]["killed_by"] == "data" and v["D2"]["killed_by"] == "data"
     assert not v["D4"]["survived"] and not v["D5"]["survived"]
     assert v["D6"]["survived"] and worst(v["D6"]) < 5e-4
+
+
+def test_bloch_gruneisen_integral_and_limits():
+    assert float(bg.j5(40)) == pytest.approx(bg.J5_INF, rel=1e-9)                    # 120 zeta(5)
+    assert float(bg.j5(mp.mpf("0.01"))) == pytest.approx(0.01 ** 4 / 4 * (1 - 0.01 ** 2 / 18), rel=1e-9)
+    x = mp.mpf("0.999999")                                                            # the two branches of j5 agree
+    assert float(bg.j5(x)) == pytest.approx(float(bg.j5(1)), rel=1e-5)
+    direct = mp.quad(lambda t: t ** 5 / (mp.expm1(t) * -mp.expm1(-t)), [0, 1, 3])
+    assert float(bg.j5(3)) == pytest.approx(float(direct), rel=1e-14)
+    assert len(PACKS["bloch-gruneisen"].load()["y"]) == 80
+
+
+@needs_lean
+def test_bloch_gruneisen_verdicts(tmp_path):
+    v = {x["id"]: x for x in judge_all(PACKS["bloch-gruneisen"], candidates("bloch-gruneisen"), tmp_path)}
+    assert v["B3"]["killed_by"] == "formal"                              # T used without Theta
+    assert v["B1"]["killed_by"] == "data" and v["B2"]["killed_by"] == "data"
+    assert not v["B4"]["survived"] and not v["B5"]["survived"]
+    assert v["B6"]["survived"] and worst(v["B6"]) < 1e-4                 # within 0.01% at every temperature

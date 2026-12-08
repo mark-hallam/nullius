@@ -21,9 +21,11 @@ gives the Seebeck coefficient to **within 0.04% for every carrier density**.
 Two textbook formulas cover the two ends. The nondegenerate form, `S = (k_B/e)(2 - ln p)`, is within
 1% only above about 300 µV/K; the degenerate (Mott) form, `S = (k_B/e) pi^2/(3 t)`, only below about
 32 µV/K. Where thermoelectric materials work, in between, the better of the two is wrong by up to 13%
-(at 145 µV/K) on this grid. Novitskii and Mori, arXiv:2502.03837, already describe that gap, about
-13% near 145 µV/K, and they find no evidence that Pisarenko published the formula. They trace it to
-Bronstein, 1932–33. That paper was not opened.
+(at 145 µV/K) on this grid. Novitskii and Mori (*Materials Today Physics* 58, 101845, 2025) already
+describe that gap, and they find no evidence that Pisarenko published the formula. They trace it to
+Bronstein, 1932–33. That paper was not opened. Zhu et al. (*npj Computational Materials* 7, 116, 2021)
+print `s = ln(1.075 + e^2/p)`. On this grid that expression is within 0.22% above 56 µV/K and 1.7%
+near 28 µV/K, and it does not tend to the degenerate limit.
 
 ## What is exact in it
 
@@ -73,15 +75,20 @@ above is the robust one (0.08% under the same change), and it is the one recorde
    3,499 points, and the two textbook formulas. A second, separately written check on 5,000 points
    gives the same 0.039%.
 
-## Scope
+## Scope and prior art
 
 One parabolic band, acoustic-phonon scattering. `n` here is the true carrier density; to start from a
-Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md). Zhu et al., npj
-Computational Materials 2021, print a log form that does not tend to `n^(-2/3)`. The number
-`(2 - sqrt(2))/4` equals Unger's published coefficient in an approximation to the Fermi–Dirac integral
-`F_(1/2)`; printing it as the coefficient of `p` in `s - (2 - ln p)` was not found. The higher
-radicals, the Padé, and the switches `9.04` and `0.84` were not found in the sources checked on
-8 December 2026. That is not a claim of priority.
+Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md).
+
+The two limiting formulas and the 13% gap between them are known (Novitskii and Mori, 2025). Zhu et al.
+(2021) already give one formula for `S(n)`, and it has the wrong degenerate limit. The reverse
+direction, carrier density or effective mass from `S`, is the 2022 formula, at about 2.7% on this grid.
+The degenerate series is the standard Sommerfeld expansion. `(2 - sqrt(2))/4` equals Unger's published
+coefficient in an approximation to `F_(1/2)`; printing it as the coefficient of `p` in
+`s - (2 - ln p)` was not found. The higher radicals and the switches `9.04` and `0.84` were not found
+in the sources checked on 8 December 2026. Those coefficients follow from known Fermi-integral series,
+so that absence is weak evidence, and it is not a claim of priority. The 2026 *Energy and Environmental
+Science* paper "Effective mass model for thermoelectrics" was not opened.
 
 ## How it was found
 
