@@ -55,11 +55,11 @@ smaller than any power of `s`. The branch alone is within 0.1% for `S < 35 µV/K
 **2. Semiconductors.** With `u = exp(2 - s)`,
 
 ```
-g = (1/u) * (1 + 0*u - u^2/72 + u^3/18 + ...)
+g = (1/u) * (1 + 0*u - u^2/72 + 0*u^3 - (7/86400) u^4 + ...)
 ```
 
-The first-order correction vanishes identically, so `g = exp(s - 2) - exp(2 - s)/72` is correct to
-second order: within 0.1% for `S > 119 µV/K`.
+The first- and third-order corrections vanish identically, so `g = exp(s - 2) - exp(2 - s)/72` is
+correct to third order: within 0.1% for `S > 119 µV/K`.
 
 The closed form joins the two branches with one switch whose two numbers, `0.72` and the power `15/2`,
 were chosen to minimise the largest error. It falls off as `exp(-3.75 s)`, faster than the classical
@@ -75,7 +75,7 @@ correction, so each branch keeps its exact approach to its limit.
      limit, and the classical limit with its approach `(g u - 1)/u^2 -> -1/72`.
    - The same gates kill the 2020 formula (data) and each branch alone.
 2. **Independent verification** (`python scripts/verify_weighted_mobility_law.py`). No referee code, no
-   pack data, 50-digit arithmetic: the classical series in exact rationals (`1, 0, -1/72, 1/18`), the
+   pack data, 50-digit arithmetic: the classical series in exact rationals (`1, 0, -1/72, 0, -7/86400`), the
    metallic branch at four values of `s`, and 20,000 points, `S` from 0.001 to 4050 µV/K: largest
    error 0.0571% at 89 µV/K (2020 formula: 3.185% at 47 µV/K for `S > 20 µV/K`). The corollary for
    `eta` is checked at the same points.
