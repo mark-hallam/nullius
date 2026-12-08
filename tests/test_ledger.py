@@ -203,3 +203,43 @@ def test_every_pack_has_a_data_file_the_ledger_can_hash():
         seen.setdefault(fname, []).append(name)
     shared = {f: p for f, p in seen.items() if len(p) > 1}
     assert shared == {"metals_lattice.csv": ["metals-lattice", "metals-magnetic"]}     # every other pack has its own file
+
+
+@needs_lean
+def test_loop_reads_the_shared_ledger_and_does_not_judge_a_known_law_again(run, ledger_repo, tmp_path):
+    """A newcomer's loop is told what others already had judged, and a proposal that is the same law as one in
+    the ledger, written differently, is noted and not judged again."""
+    from nullius.proposer import run_loop
+    r = ledger.submit(run, ledger_repo, "alice", "test")
+    _git(ledger_repo, "checkout", "-q", "main"), _git(ledger_repo, "merge", "-q", r["branch"])
+    newton = next(x for x in ledger.read(ledger_repo, "kepler") if x["survived"] and not x["params"])
+    seen = {}
+
+    def backend(system, prompt, round_no):
+        seen["prompt"] = prompt
+        return json.dumps([
+            {"name": "Newton again, rearranged", "expression": "sqrt(4*pi**2*a*a*a/(m*G+M*G))", "params": {}, "rationale": "x"},
+            {"name": "something new and wrong", "expression": "2*pi*sqrt(a**3/(G*(M+3*m)))", "params": {}, "rationale": "x"}])
+
+    out = tmp_path / "loop"
+    verdicts = run_loop(K, 1, 2, out, backend, ledger_dir=ledger_repo)
+    assert "from the shared ledger" in seen["prompt"] and newton["expression"] in seen["prompt"]
+    assert [v["expression"] for v in verdicts] == ["2*pi*sqrt(a**3/(G*(M+3*m)))"]       # only the new law was judged
+    known = json.loads((out / "already_known.json").read_text())
+    assert len(known) == 1 and known[0]["survived"] and known[0]["first_submitted_by"] == "alice"
+    assert known[0]["fingerprint"] == newton["fingerprint"]
+    run_loop(K, 1, 1, tmp_path / "alone", backend)                                        # without a ledger: as before
+    assert "from the shared ledger" not in seen["prompt"]
+
+
+def test_a_push_that_is_refused_says_to_fork(run, ledger_repo, monkeypatch):
+    real = ledger._git
+
+    def git(d, *args):
+        if args and args[0] == "push":
+            raise ledger.LedgerError("git push: remote: Permission to mark-hallam/nullius-ledger.git denied")
+        return real(d, *args)
+
+    monkeypatch.setattr(ledger, "_git", git)
+    with pytest.raises(ledger.LedgerError, match="gh repo fork mark-hallam/nullius-ledger --clone"):
+        ledger.submit(run, ledger_repo, "bob", "test", open_pr=True)

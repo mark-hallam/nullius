@@ -39,6 +39,8 @@ def main(argv=None):
     lp.add_argument("--proposer", choices=["claude-cli", "api", "file"], default="claude-cli")
     lp.add_argument("--model", default=None)
     lp.add_argument("--out", type=Path)
+    lp.add_argument("--ledger", type=Path, help="your clone of the shared ledger: tells the proposer what others have "
+                                                "already had judged and skips laws that are already in it")
     for name, helptext in (("mutate", "mutation-test the referee on the pack's accepted law"),
                            ("calibrate", "Monte Carlo calibration of the data gate")):
         sp_ = sub.add_parser(name, help=helptext)
@@ -112,7 +114,7 @@ def main(argv=None):
     elif a.cmd == "loop":
         from .proposer import NeedProposals, make_backend, run_loop
         try:
-            verdicts = run_loop(pack, a.rounds, a.per_round, out, make_backend(a.proposer, a.model, out))
+            verdicts = run_loop(pack, a.rounds, a.per_round, out, make_backend(a.proposer, a.model, out), ledger_dir=a.ledger)
         except NeedProposals as need:
             print(f"Round prompt written to {need.prompt_path}\nPaste it into Claude, save the JSON reply as "
                   f"{need.reply_path}, then run the same command again (add --out {out}).")

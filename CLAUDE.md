@@ -11,7 +11,7 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
 - NIST hydrogen levels download on first use to `~/.cache/nullius/data`. Never commit or redistribute them.
 
 ## Commands
-- `python -m pytest -q -n auto tests`: 204 tests, about a minute.
+- `python -m pytest -q -n auto tests`: 206 tests, about a minute.
 - `nullius verify --scale quick`: about 1 minute. It must PASS before every push.
 - `nullius verify --scale full`: about 20 minutes. Run it after any change to `engine.py`, `lean.py`,
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.

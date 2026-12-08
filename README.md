@@ -137,8 +137,29 @@ nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 204 tests
+python -m pytest -q -n auto tests               # 206 tests
 ```
+
+### Take part: your AI usage, the shared ledger
+
+Three commands after the quick start. You need the GitHub command-line tool (`gh`) signed in, and Claude Code
+signed in for the default proposer.
+
+```bash
+gh repo fork mark-hallam/nullius-ledger --clone                          # your own copy of the shared ledger
+nullius loop bcs-gap --rounds 3 --ledger nullius-ledger                  # your Claude proposes, the referee judges
+nullius submit runs/bcs-gap/<timestamp> --ledger nullius-ledger --contributor <your GitHub name> \
+        --proposer "<the model you used>" --open-pr                      # records -> a pull request to the ledger
+```
+
+- `--ledger` tells the proposer what others have already had judged, and a proposal that is the same law as one
+  already in the ledger, however it is written, is not judged again. Nobody pays twice for a dead law.
+- Everything goes in, kills as well as survivors, under the name you give.
+- The pull request is re-judged from scratch by the pinned referee. A maintainer approves the first run from a
+  new contributor (GitHub's rule for forks) and merges it; the
+  [findings page](https://mark-hallam.github.io/nullius-ledger/) rebuilds itself within minutes.
+- No key or password leaves your machine: the proposer is your own Claude Code, the Anthropic API with your key,
+  or `--proposer file`, which writes each prompt to a file for you to paste into any AI chat.
 
 ### Let Claude propose (on your own Claude subscription)
 

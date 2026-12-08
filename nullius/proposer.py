@@ -120,8 +120,30 @@ def pack_brief(pack: Pack, D: dict) -> list[str]:
     return lines
 
 
-def build_prompt(pack: Pack, D: dict, history: list[dict], n: int) -> str:
+MAX_SHARED = 60          # laws from the shared ledger quoted in one prompt
+
+
+def shared_laws(ledger_dir: Path | None, pack: Pack, pull: bool = True) -> dict[str, dict]:
+    """What the shared ledger already holds for this pack: fingerprint -> the latest record of that law.
+    The clone is brought up to date first when it can be (no network, no remote: it is used as it stands)."""
+    if ledger_dir is None:
+        return {}
+    from . import ledger
+    if pull:
+        subprocess.run(["git", "-C", str(ledger_dir), "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
+    return {fp: max(recs, key=lambda r: r["time"]) for fp, recs in ledger.known(Path(ledger_dir), pack.name).items()}
+
+
+def build_prompt(pack: Pack, D: dict, history: list[dict], n: int, shared: dict[str, dict] | None = None) -> str:
     lines = pack_brief(pack, D)
+    if shared:
+        recs = sorted(shared.values(), key=lambda r: (not r["survived"], r["time"]))        # survivors first
+        lines += ["", f"Already judged by others, from the shared ledger ({len(recs)} laws). Do not propose these again, "
+                      "in any algebraic form; learn from the verdicts:"]
+        for r in recs[:MAX_SHARED]:
+            lines.append(f"- {r['expression']} -> {'SURVIVED' if r['survived'] else 'KILLED'}: {r['reason']}")
+        if len(recs) > MAX_SHARED:
+            lines.append(f"- ... and {len(recs) - MAX_SHARED} more.")
     if history:
         lines += ["", "Verdicts so far (do not repeat a killed law; learn from the reasons):"]
         for v in history:
@@ -142,8 +164,13 @@ def parse_candidates(text: str) -> list[dict]:
     return [c for c in items if isinstance(c, dict) and isinstance(c.get("expression"), str)]
 
 
-def run_loop(pack: Pack, rounds: int, per_round: int, outdir: Path, backend=None, client=None) -> list[dict]:
-    """Resumable: rounds already in outdir/verdicts.json are kept and skipped."""
+def run_loop(pack: Pack, rounds: int, per_round: int, outdir: Path, backend=None, client=None,
+             ledger_dir: Path | None = None) -> list[dict]:
+    """Resumable: rounds already in outdir/verdicts.json are kept and skipped.
+
+    With ledger_dir (a clone of the shared ledger), the proposer is told what others have already had judged, and
+    a proposal that is the same law as one in the ledger (same fingerprint, however it is written) is not judged
+    again: it is noted in outdir/already_known.json with the verdict on record."""
     outdir = Path(outdir)
     backend = backend or AnthropicBackend(client=client)
     D = pack.load()
@@ -153,12 +180,31 @@ def run_loop(pack: Pack, rounds: int, per_round: int, outdir: Path, backend=None
     for r in range(1, rounds + 1):
         if r in done:
             continue
-        text = backend(SYSTEM, build_prompt(pack, D, history, per_round), r)
-        cands = []
+        shared = shared_laws(ledger_dir, pack, pull=(r == min(set(range(1, rounds + 1)) - done)))
+        text = backend(SYSTEM, build_prompt(pack, D, history, per_round, shared), r)
+        cands, repeats = [], []
         for j, c in enumerate(parse_candidates(text), start=1):
             cand = Candidate.from_dict(c, f"R{r}.{j}")
             cand.id = f"R{r}.{j}"
-            cands.append(cand)
+            fp = None
+            if shared:
+                from . import ledger
+                try:
+                    fp = ledger.fingerprint(pack, cand)
+                except Exception:           # a law that cannot be fingerprinted is judged: the gates say why it fails
+                    fp = None
+            if fp in shared:
+                repeats.append({"id": cand.id, "expression": cand.expression, "fingerprint": fp,
+                                "survived": shared[fp]["survived"], "reason": shared[fp]["reason"],
+                                "first_submitted_by": shared[fp]["contributor"]})
+            else:
+                cands.append(cand)
+        if repeats:
+            path = outdir / "already_known.json"
+            outdir.mkdir(parents=True, exist_ok=True)
+            old = json.loads(path.read_text()) if path.exists() else []
+            path.write_text(json.dumps(old + repeats, indent=1) + "\n")
+            print(f"round {r}: {len(repeats)} proposal(s) already in the shared ledger, not judged again")
         history += judge_many(pack, cands, D, outdir)
         write_ledger(pack, history, outdir)  # checkpoint every round
     return history

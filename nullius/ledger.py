@@ -363,7 +363,14 @@ def submit(run_dir: Path, ledger_dir: Path, contributor: str, proposer: str, ope
     _git(ledger_dir, "commit", "-q", "-m", msg)
     url = None
     if open_pr:
-        _git(ledger_dir, "push", "-q", "-u", "origin", branch)
+        try:
+            _git(ledger_dir, "push", "-q", "-u", "origin", branch)
+        except LedgerError as err:
+            raise LedgerError(
+                f"could not push {branch} to this clone's origin ({str(err)[:200]}). The records are committed on that "
+                "branch. If this is a clone of the main ledger, you cannot push to it: make your own copy with "
+                "`gh repo fork mark-hallam/nullius-ledger --clone`, run `nullius submit` against that folder, and the "
+                "pull request will go to the main ledger.") from err
         proc = subprocess.run(["gh", "pr", "create", "--fill"], cwd=ledger_dir, capture_output=True, text=True)
         if proc.returncode:
             raise LedgerError(f"gh pr create: {proc.stderr.strip()[:300]}")
