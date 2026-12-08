@@ -95,7 +95,8 @@ The vanishing first-order term, the coefficient `-1/72`, and the switch `0.72` w
 not found in the sources checked on 8 December 2026. Heo, Snyder and co-authors (*Energy and Environmental Science* 19, 2026, "Effective mass model for
 thermoelectrics") were read in full: their Eq. 5 is the 2020 blend unchanged and their Eq. 4 is Kim's
 2015 formula, so those two were still the formulas in use in May 2026. Novitskii and Mori (2025) were read
-in full and contain neither the series nor a joined form. The supplements of both were not opened. That is
+in full and contain neither the series nor a joined form. The supplements of both were read as well: Heo and co-authors restate the blend as within about 3% for
+`|S| > 20 µV/K`, and neither supplement contains the series or a joined form. That is
 not a claim of priority.
 
 This is the second closed form from the same method; the first is

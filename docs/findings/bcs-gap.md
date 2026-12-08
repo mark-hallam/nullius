@@ -69,8 +69,12 @@ correction. The specific-heat jump that follows from it is the exact `12/(7 zeta
 A literature search on 8 December 2026 did not find the third coefficient in closed form, the expansion
 written as an exponential in `ln(T_c/T)` (which is what makes one branch accurate down to `t = 0.26`), or
 a closed form more accurate than 0.29%. That is not a claim of priority. Einzel's two 2003 papers could
-not be read; a formula of his type with two fitted corrections cannot do better than about 0.13% by our
-fit, but that is an estimate, not a reading. The textbooks (Abrikosov, Gor'kov and Dzyaloshinskii;
+not be read in full. His own two-page summary of them was (Walther-Meissner-Institut Annual Report 2002,
+pp. 21-22): the interpolation there is for the response functions of the superconductor (entropy, heat
+capacity, spin susceptibility, normal-fluid density), joining their exact low-temperature and near-`T_c`
+forms, with deviations described as "in many cases within the (sub-)percent regime". It is not a
+formula for the gap, though the full papers may contain one; a gap formula of the tanh type with two
+fitted corrections cannot do better than about 0.13% by our fit, which is an estimate, not a reading. The textbooks (Abrikosov, Gor'kov and Dzyaloshinskii;
 Tinkham; Leggett) were not opened.
 
 For comparison, the same construction from printed ingredients alone (the two-coefficient expansion, the

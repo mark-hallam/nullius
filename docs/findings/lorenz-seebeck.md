@@ -55,7 +55,8 @@ A literature search on 8 December 2026 did not find the vanishing second- and th
 terms, the explicit leading exponential error of the metallic branch written in `s`, or this switch.
 That is not a claim of priority. Kim et al.'s paper was read in full: it states 5% for `|S|` above about
 10 µV/K, notes that its formula departs from the metal limit below that, and points to its supplement for
-the 0.5% formula. The supplement itself and the standard thermoelectric books were not opened.
+the 0.5% formula. The supplement was read: its Eq. S1 is the two-exponential formula above, stated within
+0.5% above about 10 µV/K. The standard thermoelectric books were not opened.
 
 ## Why it works: two exact statements
 
@@ -137,7 +138,8 @@ Kim's Caltech thesis (2016, eq. 8.12) already give full-range fits in `|S|`. Das
 arXiv:2610.41101, print the related metallic and classical corrections as powers of `T/E_F`. The
 series `2 + exp(2 - s)/4` with the coefficients of `u^2` and `u^3` equal to zero, the rational
 `-7/81000`, and the switch `(sinh(s)/0.635)^7` were not found in the sources checked on 8 December
-2026. Kim's supplement and the standard thermoelectric books were not opened. That is not a claim
+2026. Kim's supplement was read (its Eq. S1 is the 0.5% fit quoted above); the standard thermoelectric
+books were not opened. That is not a claim
 of priority.
 
 ## How it was found

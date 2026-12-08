@@ -89,7 +89,7 @@ coefficient in an approximation to `F_(1/2)`; printing it as the coefficient of 
 in the sources checked on 8 December 2026. Those coefficients follow from known Fermi-integral series,
 so that absence is weak evidence, and it is not a claim of priority. Novitskii and Mori's paper and the 2026
 *Energy and Environmental Science* paper "Effective mass model for thermoelectrics" were read in full;
-neither contains the series or a formula for the whole range. Their supplements were not opened.
+neither contains the series or a formula for the whole range. Their supplements were read as well and contain neither.
 
 ## How it was found
 

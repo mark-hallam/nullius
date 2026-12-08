@@ -35,8 +35,10 @@ coefficient at which it is reached about 3 µV/K high:
 | 2.0 | 0.050% | 3.8% | 2.8649 | 2.8649 | 2.8335 | 313.6 | 313.6 | 316.7 |
 
 The errors of the published formula are our measurement of it as printed (`k_B/e = 86.3 µV/K`, the
-factor 1.34, 116 µV/K); the paper states no accuracy for Eq. 7 that we could find in its main text, and
-its supplement was not opened.
+factor 1.34, 116 µV/K). They agree with its authors' own statement in the supplement: below 3% for
+`|S| > 100 µV/K` and approaching about 4% at lower thermopower. For the peak itself the supplement gives a
+separate fit, `zT_max = B/(0.232 + 0.293 B^(2/3))` (their Eq. S13), stated within 0.5%; we measure 0.06% to
+0.23%. The formula above reproduces the peak to better than 0.01% without a separate fit.
 
 ## Why it is exact in form
 

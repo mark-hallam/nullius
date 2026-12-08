@@ -82,8 +82,12 @@ both are already good. The approach to both limits is exact: the relative error 
 A literature search on 8 December 2026 did not find the Bessel terms written for the critical field,
 any coefficient beyond Vagov's, the form in `ln(1/t)`, or a full-range formula with a stated accuracy of
 0.1% or better. That is not a claim of priority. Not opened: Sheahen's paper beyond its abstract,
-Mühlschlegel's tables, Swenson's report IS-0399 (Ames Laboratory, 1962, "An integration of the BCS
-expression for the critical field of superconductors"), and the standard textbooks.
+Mühlschlegel's tables, and the standard textbooks. Swenson's report IS-399 (Ames Laboratory, 1962, "An
+integration of the BCS expression for the critical field of superconductors") has not been digitised;
+its abstract, in the laboratory's annual summary IS-500, describes a numerical integration giving the
+reduced gap and critical field against the square of the reduced temperature, which is a table and not a
+formula. Einzel's 2003 interpolation covers the entropy and heat capacity to about a per cent, from
+which the field would follow by integration; his summary gives no formula for the field.
 
 ## How it came about
 
