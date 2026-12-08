@@ -6,7 +6,7 @@ import pytest
 from _util import candidates, needs_lean
 
 from nullius.engine import judge_all
-from nullius.packs import PACKS, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
+from nullius.packs import PACKS, bcs_gap as gap, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
 
 worst = lambda v: next(g for g in v["gates"] if g["gate"] == "simulation")["checks"][0]["predicted"] - 1
 
@@ -108,3 +108,27 @@ def test_bloch_gruneisen_verdicts(tmp_path):
     assert v["B1"]["killed_by"] == "data" and v["B2"]["killed_by"] == "data"
     assert not v["B4"]["survived"] and not v["B5"]["survived"]
     assert v["B6"]["survived"] and worst(v["B6"]) < 1e-4                 # within 0.01% at every temperature
+
+
+def test_bcs_gap_exact_solver():
+    t, d = gap.point("0.05")                                                    # near T_c: the square-root law
+    assert float(d) == pytest.approx(float(mp.sqrt(8 * mp.exp(2 * mp.euler) / (7 * mp.zeta(3)) * (1 - t))), rel=2e-3)
+    t, d = gap.point(20)                                                        # low temperature: the exponential law
+    a = mp.pi * mp.exp(-mp.euler)
+    assert float(1 - d) == pytest.approx(float(mp.sqrt(2 * mp.pi * t / a) * mp.exp(-a / t)), rel=2e-2)
+    lo, hi = gap.point("2.999999"), gap.point("3.000001")                       # the two representations join at z = 3
+    assert float(hi[1] - lo[1]) == pytest.approx(1.4e-7, rel=0.05) and lo[0] > hi[0]
+    z = mp.mpf(1)                                                               # the gap equation itself, by quadrature
+    t, d = gap.point(z)
+    integral = mp.quad(lambda y: 1 / (mp.sqrt(y * y + z * z) * (mp.exp(mp.sqrt(y * y + z * z)) + 1)), [0, 1, 4, 20, 80])
+    assert float(mp.log(1 / d)) == pytest.approx(float(2 * integral), rel=1e-12)
+    assert len(PACKS["bcs-gap"].load()["y"]) == 80
+
+
+@needs_lean
+def test_bcs_gap_verdicts(tmp_path):
+    v = {x["id"]: x for x in judge_all(PACKS["bcs-gap"], candidates("bcs-gap"), tmp_path)}
+    assert v["G3"]["killed_by"] == "formal"                              # T_c left out
+    assert all(v[k]["killed_by"] == "data" for k in ("G1", "G2", "G4"))  # tanh, square root, Langmann-Triola
+    assert not v["G5"]["survived"] and not v["G6"]["survived"]
+    assert v["G7"]["survived"] and worst(v["G7"]) < 1.1e-4               # within 0.011% at every temperature

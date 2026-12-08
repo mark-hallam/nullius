@@ -1,0 +1,53 @@
+{
+ "candidates": [
+  {
+   "id": "G1",
+   "name": "tanh formula in general use (Gross et al. 1986)",
+   "expression": "1.764*k_B*T_c*tanh(1.74*sqrt(T_c/T - 1))",
+   "params": {},
+   "rationale": "The interpolation used to fit gap data; no accuracy is stated with it."
+  },
+  {
+   "id": "G2",
+   "name": "Near-T_c law",
+   "expression": "3.063256282*k_B*T_c*sqrt(1 - T/T_c)",
+   "params": {},
+   "rationale": "The Ginzburg-Landau square root, used at every temperature."
+  },
+  {
+   "id": "G3",
+   "name": "T_c left out",
+   "expression": "1.764*k_B*tanh(1.74*sqrt(T_c/T - 1))",
+   "params": {},
+   "rationale": "A units error: an energy per kelvin."
+  },
+  {
+   "id": "G4",
+   "name": "Langmann and Triola (2023)",
+   "expression": "k_B*T_c*(1.763876989*(1 - (T/T_c)**2)**(3/2) + 3.0633*(T/T_c)**2*sqrt(1 - T/T_c))",
+   "params": {},
+   "rationale": "The most accurate published closed form found; its authors state 0.3%."
+  },
+  {
+   "id": "G5",
+   "name": "Near-T_c branch alone",
+   "expression": "1.763876989*k_B*T_c*(T/T_c)*sqrt(3.015991244*log(T_c/T)*exp(0.6810128684*log(T_c/T) + 0.1582828144*log(T_c/T)**2 + 0.03579957218*log(T_c/T)**3))",
+   "params": {},
+   "rationale": "The exact expansion near T_c, re-summed in log(T_c/T)."
+  },
+  {
+   "id": "G6",
+   "name": "Low-temperature branch alone",
+   "expression": "1.763876989*k_B*T_c*(1 - sqrt(3.562144836*T/T_c)*exp(-1.763876989*T_c/T)*(1 - T/(14.11101591*T_c)))",
+   "params": {},
+   "rationale": "The exact low-temperature form with its first correction."
+  },
+  {
+   "id": "G7",
+   "name": "Two exact branches joined by one switch (Nullius, 2026)",
+   "expression": "1.763876989*k_B*T_c*(exp(-(0.6*(T_c/T - 1))**5)*(T/T_c)*sqrt(3.015991244*log(T_c/T)*exp(0.6810128684*log(T_c/T) + 0.1582828144*log(T_c/T)**2 + 0.03579957218*log(T_c/T)**3)) + (1 - exp(-(0.6*(T_c/T - 1))**5))*(1 - sqrt(3.562144836*T/T_c)*exp(-1.763876989*T_c/T)*(1 - T/(14.11101591*T_c))))",
+   "params": {},
+   "rationale": "Every number in the branches is exact; the two in the switch (0.6 and 5) were chosen to minimise the largest error."
+  }
+ ]
+}

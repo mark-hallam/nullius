@@ -54,6 +54,8 @@ The **Pisarenko relation**, the Seebeck coefficient against carrier density that
 
 The **Lorenz number for other scattering mechanisms** (polar-optical-like and ionised-impurity), where the acoustic formula is wrong by up to 33% and 50%: closed forms within **0.014%** and **0.056%**, the exact series behind them, and a first-order result for any scattering exponent. [docs/findings/lorenz-other-scattering.md](docs/findings/lorenz-other-scattering.md).
 
+The **BCS superconducting gap** against temperature, fitted to tunnelling, penetration-depth and specific-heat data through an interpolation formula: a closed form within **0.010% at every temperature** (the tanh formula in general use: 1.9%; the most accurate published form found: 0.29%). The low-temperature form and the first two terms near `T_c` are known results; added are a third exact coefficient, the re-summation in `ln(T_c/T)` and the joined formula. [docs/findings/bcs-gap.md](docs/findings/bcs-gap.md).
+
 The **Bloch-Gruneisen resistivity** of a metal, fitted to resistivity data throughout condensed-matter physics and needing an integral at every step: a closed form within **0.0065% at every temperature** (the 2012 fit in use: about 3% at low temperature, with twelve fitted numbers). It applies Pässler's (2021) method for the Debye function to this function; the exact series at both ends were already known. [docs/findings/bloch-gruneisen.md](docs/findings/bloch-gruneisen.md).
 
 The **generalised Einstein relation** of device physics and the Fermi level from the carrier density, built only from the two exact series and one switch: within 0.04% and 0.002%. Not a new capability: Chang and Izabelle (1989) reach 0.05% and 0.03%. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
@@ -123,13 +125,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # fifteen packs; see `nullius packs`
+nullius packs                                   # sixteen packs; see `nullius packs`
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 180 tests
+python -m pytest -q -n auto tests               # 183 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)

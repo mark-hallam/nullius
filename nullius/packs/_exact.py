@@ -21,6 +21,7 @@ def load_csv(name: str, inputs: list[str], target: str, label):
         col = lambda k: np.array([float(r[k]) for r in rows])
         return {"X": {k: col(k) for k in inputs}, "y": col(target), "sy": np.zeros(len(rows)), "sx": {},
                 "train": np.arange(len(rows)) % 2 == 0, "labels": [label(r) for r in rows]}
+    load.data_path = DATA_DIR / name                    # the ledger hashes the file behind every pack
     return load
 
 

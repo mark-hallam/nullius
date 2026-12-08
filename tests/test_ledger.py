@@ -189,3 +189,17 @@ def test_record_carries_the_protocol_and_rejudge_uses_it(ledger_repo, tmp_path):
     assert rec["gates"][1]["metrics"]["dof"] == int((~D["train"]).sum())
     ledger.submit(tmp_path / "run", ledger_repo, "alice", "test-model")
     assert ledger.rejudge(ledger_repo, "main", tmp_path / "work")["passed"]
+
+
+def test_every_pack_has_a_data_file_the_ledger_can_hash():
+    from nullius.ledger import data_hashes
+    from nullius.packs import PACKS
+    seen = {}
+    for name, pack in PACKS.items():
+        if name == "hydrogen":                       # its levels are downloaded on first use, not shipped
+            continue
+        (fname, digest), = data_hashes(pack).items()
+        assert len(digest) == 64
+        seen.setdefault(fname, []).append(name)
+    shared = {f: p for f, p in seen.items() if len(p) > 1}
+    assert shared == {"metals_lattice.csv": ["metals-lattice", "metals-magnetic"]}     # every other pack has its own file

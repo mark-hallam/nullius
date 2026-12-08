@@ -275,6 +275,22 @@ def bloch_gruneisen(_raw=None):
     write(OUT / "bloch_gruneisen.csv", out)
 
 
+def bcs_gap(_raw=None):
+    """Exact BCS gap: 80 points, Delta/(k_B T) from 0.15 to 35 on a logarithmic grid (T/T_c from 0.997 down to 0.05),
+    T_c cycled over four elemental superconductors. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import bcs_gap as bg
+    out = []
+    for i in range(80):
+        z = mp.mpf("0.15") * (mp.mpf(35) / mp.mpf("0.15")) ** (mp.mpf(i) / 79)
+        t, d = bg.point(z)
+        tc = (1.18, 3.72, 7.2, 9.25)[i % 4]
+        out.append(dict(t=mp.nstr(t, 17), T=mp.nstr(t * mp.mpf(tc), 17), T_c=repr(tc),
+                        Delta=mp.nstr(d * mp.pi * mp.exp(-mp.euler) * mp.mpf(bg.KB) * mp.mpf(tc), 17)))
+    write(OUT / "bcs_gap.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

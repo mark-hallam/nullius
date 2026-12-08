@@ -64,8 +64,11 @@ def _value(tag: str, k: int) -> mp.mpf:
 
 def data_hashes(pack: Pack) -> dict[str, str]:
     """sha256 of every data file behind a pack."""
-    mod = sys.modules[pack.load.__module__]
-    path = Path(mod.data_path()) if hasattr(mod, "data_path") else Path(mod.DATA)
+    if hasattr(pack.load, "data_path"):                 # loaders made by packs._exact.load_csv name their own file
+        path = Path(pack.load.data_path)
+    else:
+        mod = sys.modules[pack.load.__module__]
+        path = Path(mod.data_path()) if hasattr(mod, "data_path") else Path(mod.DATA)
     if not path.exists():
         pack.load()  # downloads on first use (NIST levels)
     return {path.name: hashlib.sha256(path.read_bytes()).hexdigest()}
