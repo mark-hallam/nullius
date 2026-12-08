@@ -137,7 +137,7 @@ nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 206 tests
+python -m pytest -q -n auto tests               # 208 tests
 ```
 
 ### Take part: your AI usage, the shared ledger

@@ -177,3 +177,14 @@ def test_zt_verdicts(tmp_path):
     assert v["Z1"]["killed_by"] == "data" and 0.03 < worst(v["Z1"]) < 0.04   # Heo et al. 2026, Eq. 7: 3.6% on this grid
     assert not v["Z5"]["survived"] and not v["Z6"]["survived"]           # replacing one factor is not enough
     assert v["Z7"]["survived"] and worst(v["Z7"]) < 6e-4                 # within 0.06% for every S and B
+
+
+@pytest.mark.parametrize("script", ["verify_bcs_superfluid_density.py", "verify_bcs_specific_heat.py"])
+def test_gap_corollary_scripts(script):
+    """The clean-limit superfluid density and the specific heat from the gap formula: each script asserts its numbers."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    out = subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "scripts" / script)],
+                         capture_output=True, text=True, timeout=300)
+    assert out.returncode == 0 and "all assertions passed" in out.stdout, out.stdout[-500:] + out.stderr[-500:]

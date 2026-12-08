@@ -91,9 +91,19 @@ directly. Largest errors over the whole temperature range, against the exact cur
 | kinetic inductance | the inverse of the above | 0.013% | 2.8% |
 | dirty-limit penetration depth | its inverse square root | 0.007% | 1.4% |
 | ultrasonic attenuation, `alpha_s/alpha_n` | `2/(exp(Delta/(k_B T)) + 1)` | 0.04% | 6.0% |
+| clean-limit superfluid density (and penetration depth, 0.004%) | `1 - 2 sum_k (-1)^(k+1) k z K_1(k z)`, `z = Delta/(k_B T)` | 0.0074% | 2.1% |
+| electronic specific heat | a Bessel sum in `Delta` and `dDelta/dT` (Johnston, arXiv:1304.2275, Eq. 20b) | 0.053% | 4.6% |
 
 The errors stay bounded and go to zero at `T_c`, although the superfluid density vanishes and the kinetic
-inductance diverges there. These are the quantities behind the design of Josephson junctions and
+inductance diverges there. The first four are elementary functions of the gap. The last two are short sums over
+Bessel functions (a few terms at low temperature; near `T_c` the equivalent sum over Matsubara frequencies is
+used): what the formula removes is solving the gap equation at every temperature, not the sum. For comparison,
+the two-fluid approximation `1 - (T/T_c)^4` for the clean-limit superfluid density is up to 97% off near
+`T_c` (it has twice the right slope), and Ferrell's piecewise specific-heat formula is 0.8% off on the upper
+part of the range it covers. Einzel's 2003 interpolations of these response functions (see below) were not
+read in full. These two rows were found and first checked by Grok Build, working alongside Claude on this
+project, and re-checked independently: `scripts/verify_bcs_superfluid_density.py`,
+`scripts/verify_bcs_specific_heat.py`. These are the quantities behind the design of Josephson junctions and
 kinetic-inductance detectors. The [critical field](bcs-critical-field.md) is not of this kind (it is an
 integral over the gap) and has its own closed form.
 
