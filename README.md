@@ -160,6 +160,8 @@ claude mcp add nullius -- nullius-mcp               # Claude Code (this repo als
 
 ### The shared ledger
 
+The latest findings, built from the ledger on every accepted record: **https://mark-hallam.github.io/nullius-ledger/**
+
 Every law judged can go into a public, append-only record, so nobody re-tries a dead law and survivors gather independent replications. Design: [docs/LEDGER.md](docs/LEDGER.md).
 
 ```bash
