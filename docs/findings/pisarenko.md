@@ -18,9 +18,12 @@ M = (pi^2 / (3 t)) * (1 + pi^2 / (12 t^2))                                      
 
 gives the Seebeck coefficient to **within 0.04% for every carrier density**.
 
-Two textbook formulas cover the two ends. Pisarenko's, `S = (k_B/e)(2 - ln p)`, is within 1% only above
-about 300 µV/K; the degenerate (Mott) form, `S = (k_B/e) pi^2/(3 t)`, only below about 32 µV/K. Where
-thermoelectric materials work, in between, the better of the two is wrong by up to 13% (at 145 µV/K).
+Two textbook formulas cover the two ends. The nondegenerate form, `S = (k_B/e)(2 - ln p)`, is within
+1% only above about 300 µV/K; the degenerate (Mott) form, `S = (k_B/e) pi^2/(3 t)`, only below about
+32 µV/K. Where thermoelectric materials work, in between, the better of the two is wrong by up to 13%
+(at 145 µV/K) on this grid. Novitskii and Mori, arXiv:2502.03837, already describe that gap, about
+13% near 145 µV/K, and they find no evidence that Pisarenko published the formula. They trace it to
+Bronstein, 1932–33. That paper was not opened.
 
 ## What is exact in it
 
@@ -30,7 +33,7 @@ thermoelectric materials work, in between, the better of the two is wrong by up 
 d1 = (2 - sqrt 2)/4      d2 = (-55 + 18 sqrt 2 + 16 sqrt 3)/144      d3 = (16 - 29 sqrt 2 - 8 sqrt 3 + 16 sqrt 6)/144
 ```
 
-Pisarenko's formula is the first two terms. The four numbers in `C` are the Pade form of this series
+The textbook nondegenerate formula is the first two terms. The four numbers in `C` are the Pade form of this series
 carried to `d4`: derived, not fitted, and with no pole for any positive `p`.
 
 **Heavily doped.** `s = (pi^2/(3 t)) (1 + pi^2/(12 t^2) + 7 pi^4/(360 t^4) + ...)`. The degenerate form is
@@ -73,10 +76,12 @@ above is the robust one (0.08% under the same change), and it is the one recorde
 ## Scope
 
 One parabolic band, acoustic-phonon scattering. `n` here is the true carrier density; to start from a
-Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md). To our knowledge the
-series and these closed forms have not been published; a search of the literature on 8 December 2026
-found the two limiting formulas and their ranges of validity, and two papers on related models that
-could not be read in full.
+Hall measurement, multiply the Hall density by the [Hall factor](hall-factor.md). Zhu et al., npj
+Computational Materials 2021, print a log form that does not tend to `n^(-2/3)`. The number
+`(2 - sqrt(2))/4` equals Unger's published coefficient in an approximation to the Fermi–Dirac integral
+`F_(1/2)`; printing it as the coefficient of `p` in `s - (2 - ln p)` was not found. The higher
+radicals, the Padé, and the switches `9.04` and `0.84` were not found in the sources checked on
+8 December 2026. That is not a claim of priority.
 
 ## How it was found
 

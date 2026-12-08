@@ -95,8 +95,12 @@ dimensionally homogeneous, prefactor included.
 ## Scope
 
 One parabolic band, acoustic-phonon scattering, the Hall factor of that model: the setting of the 2022
-formula. To our knowledge the series above and this formula have not been published; a search of the
-literature on 8 December 2026 found the 2022 formula and uses of it.
+formula. Kang and Snyder, arXiv:1710.06896, give a piecewise formula they state is within 2%, and the
+classical piece subtracts 0.17. The 2022 logistic blend quoted above is that shift joined to the
+metallic term; the journal PDF was not opened, so the author list and the stated error are taken
+from the abstract and from later quotations. The series in `s`, the factor `exp(-pi^2/(3 s))` inside
+the metallic mass, the Padé numbers in the short form, and the switches were not found in the sources
+checked on 8 December 2026. That is not a claim of priority.
 
 ## Citation
 

@@ -72,9 +72,13 @@ approach to the limits is not exact; it is checked in the verification script an
 ## Scope
 
 One parabolic band; a power-law relaxation time is itself an idealisation of polar-optical scattering.
-To our knowledge these closed forms, the `lam = 2` metallic branch and the general leading coefficient
-have not been published; a search of the literature on 8 December 2026 found only the acoustic formula
-and numerical routes.
+The limits `lam + 2` and `pi^2/3` are the standard Fermi-integral results. Wang, Askarpour, Maassen
+and Lundstrom, arXiv:1710.03711, state the nondegenerate limits 2 and 4 and the degenerate limit
+`pi^2/3`. Das Sarma and Lin, arXiv:2610.41101, print the first classical correction in `E_F/T`, and
+it vanishes at their transport exponent `s = 2`, which is `lam = 1` in the convention used here.
+The same statements rewritten in the reduced Seebeck coefficient, including `pi^2/3 - s^2/5`,
+`pi^2/3 + s^2/15 + 16 s^4/(225 pi^2)`, and the two switches, were not found in the sources checked
+on 8 December 2026. That is not a claim of priority.
 
 ## How it was found
 

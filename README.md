@@ -36,13 +36,13 @@ The first failure kills the law, and the reason goes back to the proposer for th
 
 ## Findings: closed forms for thermoelectric and semiconductor transport
 
-Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation. With `s = |S| e/k_B`:
+Thermoelectrics labs split a measured thermal conductivity into its electronic and lattice parts with a Lorenz number estimated from the Seebeck coefficient. The formula in general use (Kim et al., 2015) is a fit, within 3.65% of the exact single-parabolic-band relation. The seven closed forms below are shortcuts for integrals and limits that were already in print. A literature check on 8 December 2026 found the predecessor named in each write-up. What that check did not find is the series written in the measured Seebeck coefficient or the reduced density, and the fitted switches that join the two ends. Several standard books and paper PDFs were not opened, so that absence is not a claim of priority. With `s = |S| e/k_B`:
 
 `L = (k_B/e)^2 [ C + (M - C) / (1 + (sinh(s)/0.635)^7) ]`, with `M = pi^2/3 - s^2` and `C = 2 + exp(2 - s)/4`
 
 is within **0.05% for every S**, and both of its branches are exact statements: `L = L0 - S^2` for metals, up to exponentially small terms, and `L = (k_B/e)^2 [2 + exp(2 - s)/4]` for semiconductors, where the second- and third-order corrections vanish identically. Statement, proof and how to re-check it in ten seconds: [docs/findings/lorenz-seebeck.md](docs/findings/lorenz-seebeck.md).
 
-The same method gives the **weighted mobility**, the number thermoelectric materials are compared by. The formula in general use (Snyder et al., 2020) is within 3.2% for `|S| > 20 µV/K`. With `g = C + (M - C) / (1 + (2 sinh(s/2)/0.72)^(15/2))`, `M = 3s/pi^2` and `C = exp(s - 2) - exp(2 - s)/72`,
+The same method gives the **weighted mobility**, the number thermoelectric materials are compared by. The formula in general use (Snyder, Snyder, Wood, Gurunathan, Snyder and Niu, 2020) is stated by its authors to be within 3% for `|S| > 20 µV/K`; on this grid it is 3.2% off in that range. With `g = C + (M - C) / (1 + (2 sinh(s/2)/0.72)^(15/2))`, `M = 3s/pi^2` and `C = exp(s - 2) - exp(2 - s)/72`,
 
 `mu_w = 3 h^3 sigma / (8 pi e (2 m_e k_B T)^(3/2)) * g(s)`
 
@@ -54,7 +54,7 @@ The **Pisarenko relation**, the Seebeck coefficient against carrier density that
 
 The **Lorenz number for other scattering mechanisms** (polar-optical-like and ionised-impurity), where the acoustic formula is wrong by up to 33% and 50%: closed forms within **0.014%** and **0.056%**, the exact series behind them, and a first-order result for any scattering exponent. [docs/findings/lorenz-other-scattering.md](docs/findings/lorenz-other-scattering.md).
 
-The **generalised Einstein relation** of device physics, diffusion coefficient over mobility at any doping, and the Fermi level itself from the carrier density: within **0.04%** and **0.002%**, against 0.8% and 0.006 for the best published full-range closed form measured (Nilsson, 1973). A convenience result with stated prior art. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
+The **generalised Einstein relation** of device physics, diffusion coefficient over mobility at any doping, and the Fermi level itself from the carrier density: within **0.04%** and **0.002%**. The classical coefficients are Joyce and Dixon's (1977), in print through four terms. Nilsson (1973) is one earlier closed form, not the best one: Chang and Izabelle, Van Cong and Debiais, Antia, and Fukushima are tighter on their own stated errors. [docs/findings/einstein-relation.md](docs/findings/einstein-relation.md).
 
 The **Seebeck effective mass** from the Seebeck coefficient and the Hall carrier density: within **0.04% for every S** (the 2022 formula in use: 2.70%, and no real value below 20 µV/K). Nullius's automated campaign found it, by adding the leading exponentially small term on the metallic side; a short form within 0.4% is given too. [docs/findings/seebeck-mass.md](docs/findings/seebeck-mass.md).
 

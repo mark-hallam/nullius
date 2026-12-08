@@ -19,9 +19,11 @@ C(s) = exp(s - 2) - exp(2 - s) / 72      classical branch
 
 gives the weighted mobility to **within 0.06% for every value of S**.
 
-The formula in general use (Snyder, Snyder, Wood, Witting, Hanus and Dunham, *Advanced Materials* 32,
-2001537, 2020) joins `exp(s - 2)` and `3 s / pi^2` with a logistic switch. It is within 3.2% of the
-exact relation for `|S| > 20 µV/K`, as its authors state, and departs from it below that.
+The formula in general use (G. Jeffrey Snyder, Alemayouh H. Snyder, Maxwell Wood, Ramya Gurunathan,
+Berhanu H. Snyder and Changning Niu, *Advanced Materials* 32, 2001537, 2020) joins `exp(s - 2)` and
+`3 s / pi^2` with a logistic switch. The authors state that it is within 3% for `|S| > 20 µV/K`.
+On this grid the same blend is 3.185% off in that range, and it departs from the exact relation
+below the range they stated.
 
 **Corollary.** The exact relation is `g = 1 / F_0(eta)` with `F_0(eta) = log(1 + exp(eta))`, so the
 reduced chemical potential itself follows in closed form from the Seebeck coefficient:
@@ -81,9 +83,11 @@ correction, so each branch keeps its exact approach to its limit.
 
 One parabolic band, acoustic-phonon scattering: the setting of the 2020 formula. Real materials depart
 from that model by more than either formula's error; the gain is a formula that adds no error of its
-own, is right for metals, and has exact limits. To our knowledge neither the closed form nor the
-vanishing of the first-order classical correction has been published; a search of the literature on
-8 December 2026 found the 2020 formula and uses of it.
+own, is right for metals, and has exact limits. The two ends `exp(s - 2)` and `3 s / pi^2`, and a
+sigmoid join, are the 2020 formula. Zhang et al., Science Advances 2020, join the same ends for the
+power factor. The correction `-exp(2 - s)/72`, the vanishing of the first-order term in `u`, and the
+switch `0.72` with power `15/2` were not found in the sources checked on 8 December 2026. The 2020
+supporting information was not opened. That is not a claim of priority.
 
 This is the second closed form from the same method; the first is
 [the Lorenz number](lorenz-seebeck.md).
