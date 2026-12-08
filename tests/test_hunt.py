@@ -40,7 +40,7 @@ def zt_ledger(tmp_path):
 def test_standing_and_goal_come_from_the_ledger(zt_ledger):
     st = hunt.standing(zt_ledger, Z)
     assert 0.03 < st["in_use"] < 0.05 and st["best"] is None
-    assert "Heo et al. 2026" in hunt.goal_text(st) and "smaller largest error than both" in hunt.goal_text(st)
+    assert "Heo et al. 2026" in hunt.goal_text(st) and "more accurate than both" in hunt.goal_text(st)
 
 
 def test_a_tired_problem_rests_and_every_problem_wakes_when_all_are_tired(tmp_path):
@@ -49,6 +49,14 @@ def test_a_tired_problem_rests_and_every_problem_wakes_when_all_are_tired(tmp_pa
     assert h.pick() == "zt-seebeck"
     h.state["packs"]["zt-seebeck"]["since_better"] = 2
     assert h.pick() == "kepler" and h.state["packs"]["zt-seebeck"]["since_better"] == 0
+
+
+def test_more_tuned_constants_is_not_a_finding():
+    st = {"in_use_params": 0, "survivors": [(1e-4, 0)]}
+    assert hunt.bar_for(st, 3) == 0.0 and hunt.bar_for(st, 0) == 1e-4      # a refit of a 0-constant law: never
+    st = {"in_use_params": 4, "survivors": [(1e-4, 0), (1e-6, 4)]}
+    assert hunt.bar_for(st, 2) == 1e-4 and hunt.bar_for(st, 4) == 1e-6
+    assert hunt.bar_for({"in_use_params": None, "survivors": []}, 5) is None
 
 
 def test_limit_errors_are_waited_out():

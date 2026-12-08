@@ -55,7 +55,8 @@ def largest_error(gates: list[dict]) -> float | None:
 
 def standing(ledger_dir: Path | None, pack: Pack) -> dict:
     """The formula in use and the best law on record for a problem, from the shared ledger."""
-    out = {"in_use": None, "in_use_name": None, "best": None, "best_expression": None}
+    out = {"in_use": None, "in_use_name": None, "best": None, "best_expression": None, "survivors": [],
+           "in_use_params": None}
     if ledger_dir is None:
         return out
     from . import ledger
@@ -68,10 +69,28 @@ def standing(ledger_dir: Path | None, pack: Pack) -> dict:
         if e is None:
             continue
         if r["id"] in in_use and (out["in_use"] is None or e < out["in_use"]):
-            out["in_use"] = e
-        if r["survived"] and (out["best"] is None or e < out["best"]):
-            out["best"], out["best_expression"] = e, r["expression"]
+            out["in_use"], out["in_use_params"] = e, len(r.get("params") or {})
+        if r["survived"]:
+            out["survivors"].append((e, len(r.get("params") or {})))
+            if out["best"] is None or e < out["best"]:
+                out["best"], out["best_expression"] = e, r["expression"]
     return out
+
+
+MARGIN = 2.0      # a finding must be at least this many times more accurate than the law it replaces
+
+
+def bar_for(st: dict, n_params: int) -> float | None:
+    """The error a law with n_params fitted constants must beat, or 0.0 when it cannot be a finding at all.
+
+    A finding may use no more fitted constants than the formula in use (adding tuned constants to a known formula is
+    curve fitting, not a discovery), and must beat every law on record that uses no more fitted constants than it
+    does. None when nothing on record is as simple."""
+    k_ref = st.get("in_use_params")
+    if k_ref is not None and n_params > k_ref:
+        return 0.0
+    errs = [e for e, k in st.get("survivors", []) if k <= n_params]
+    return min(errs) if errs else None
 
 
 def goal_text(st: dict) -> str | None:
@@ -82,7 +101,9 @@ def goal_text(st: dict) -> str | None:
         parts.append(f"the best law on record is off by up to {st['best']:.4%}: {st['best_expression']}")
     if not parts:
         return None
-    return "; ".join(parts) + ". A finding must survive every gate with a smaller largest error than both."
+    return "; ".join(parts) + (f". A finding must survive every gate and be at least {MARGIN:g} times more accurate than both, "
+                               "using no more fitted constants than the formula in use. Adding tuned constants to a known "
+                               "formula does not count; better structure (exact limits, exact series terms) does.")
 
 
 def is_fatal(exc: BaseException) -> bool:
@@ -139,6 +160,7 @@ class Hunt:
         from .proposer import run_loop
         pack, ps = self.packs[name], self.state["packs"][name]
         st = standing(self.ledger_dir, pack)
+        st["survivors"] += [tuple(x) for x in ps.get("survivors", [])]      # this hunt's own survivors count too
         if ps["best"] is not None and (st["best"] is None or ps["best"] < st["best"]):
             st["best"], st["best_expression"] = ps["best"], ps.get("best_expression")
         r = ps["rounds"] + 1
@@ -155,12 +177,16 @@ class Hunt:
                 continue
             if ps["best"] is None or e < ps["best"]:
                 ps["best"], ps["best_expression"] = e, v["expression"]
-            beats_record = st["best"] is None or e < st["best"]
-            beats_in_use = st["in_use"] is not None and e < st["in_use"]
-            if beats_record:
+            k = len(v.get("params") or {})
+            bar = bar_for(st, k)
+            ps.setdefault("survivors", []).append([e, k])
+            beats_record = bar is None or e * MARGIN <= bar
+            beats_in_use = st["in_use"] is not None and e * MARGIN <= st["in_use"]
+            if st["best"] is None or e < st["best"]:
                 better = True
             if beats_record and beats_in_use:
-                found.append(self.finding(pack, v, e, st))
+                st["survivors"].append((e, k))
+                found.append(self.finding(pack, v, e, dict(st, best=bar)))
                 st["best"], st["best_expression"] = e, v["expression"]
         ps["since_better"] = 0 if better else ps["since_better"] + 1
         self.note({"event": "round", "pack": name, "round": r, "judged": len(mine),
