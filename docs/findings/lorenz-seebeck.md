@@ -53,7 +53,9 @@ formula found, so the fair comparison is 0.05% at every `S` against 0.33% above 
 
 A literature search on 8 December 2026 did not find the vanishing second- and third-order classical
 terms, the explicit leading exponential error of the metallic branch written in `s`, or this switch.
-That is not a claim of priority. Kim's supplement and the standard thermoelectric books were not opened.
+That is not a claim of priority. Kim et al.'s paper was read in full: it states 5% for `|S|` above about
+10 µV/K, notes that its formula departs from the metal limit below that, and points to its supplement for
+the 0.5% formula. The supplement itself and the standard thermoelectric books were not opened.
 
 ## Why it works: two exact statements
 

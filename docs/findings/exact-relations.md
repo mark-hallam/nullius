@@ -54,8 +54,11 @@ dilogarithm and the vanishing of the higher even virial coefficients (Viefers, R
 *Am. J. Phys.*, 1995, arXiv:hep-th/9408011), and the equivalence of the two-dimensional Fermi and
 Bose gases (May, *Phys. Rev.* 135, A1515, 1964; Lee, *Phys. Rev. E* 55, 1518, 1997). *What was not found:*
 the identification of the acoustic-phonon Seebeck coefficient with that entropy, and so the closed form
-of `S` against conductivity. Kang and Snyder's supplement (2017) gives the two limits; later work uses
-numerical tables.
+of `S` against conductivity. Kang and Snyder's supplement (2017) gives the two limits. Novitskii and Mori (arXiv:2502.03837,
+Eq. 13) give the lightly doped limit as a straight line, `s = b - ln(sigma)`, and find that it agrees with
+the numerical solution down to about 90 µV/K; the formula above is exact at every doping and reduces to
+that line (`s = 2 - ln G`) when `G` is small. Heo, Snyder and co-authors (2026) build their `zT` formula
+on the fitted 2020 blend.
 
 ## 2. A relation between three measured quantities
 

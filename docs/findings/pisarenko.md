@@ -87,8 +87,9 @@ The degenerate series is the standard Sommerfeld expansion. `(2 - sqrt(2))/4` eq
 coefficient in an approximation to `F_(1/2)`; printing it as the coefficient of `p` in
 `s - (2 - ln p)` was not found. The higher radicals and the switches `9.04` and `0.84` were not found
 in the sources checked on 8 December 2026. Those coefficients follow from known Fermi-integral series,
-so that absence is weak evidence, and it is not a claim of priority. The 2026 *Energy and Environmental
-Science* paper "Effective mass model for thermoelectrics" was not opened.
+so that absence is weak evidence, and it is not a claim of priority. Novitskii and Mori's paper and the 2026
+*Energy and Environmental Science* paper "Effective mass model for thermoelectrics" were read in full;
+neither contains the series or a formula for the whole range. Their supplements were not opened.
 
 ## How it was found
 
