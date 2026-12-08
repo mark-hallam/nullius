@@ -54,21 +54,24 @@ class AnthropicBackend:
 class ClaudeCLIBackend:
     """Runs `claude -p` (Claude Code), billed to whatever account that CLI is signed in to."""
 
-    def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 900):
-        self.model, self.timeout = model, timeout
+    def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 900,
+                 tools: list[str] | None = None):
+        self.model, self.timeout, self.tools = model, timeout, tools or []
         self.binary = binary or os.environ.get("CLAUDE_BIN") or shutil.which("claude") or "claude"
 
     def __call__(self, system: str, prompt: str, round_no: int) -> str:
         cmd = [self.binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", system]
         if self.model:
             cmd += ["--model", self.model]
+        if self.tools:                     # e.g. the prior-art reviewer may search and read the web, nothing else
+            cmd += ["--allowedTools", ",".join(self.tools)]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout)
         try:
             out = json.loads(proc.stdout)
         except json.JSONDecodeError:
             raise RuntimeError(f"claude CLI gave no JSON (exit {proc.returncode}): {proc.stderr[-500:]}") from None
         if out.get("is_error") or "result" not in out:
-            raise RuntimeError(f"claude CLI error: {out.get('terminal_reason') or out.get('result') or out}"[:600])
+            raise RuntimeError(f"claude CLI error: {out.get('terminal_reason', '')}: {out.get('result') or out}"[:600])
         return out["result"]
 
 
@@ -86,9 +89,9 @@ class FileBackend:
         raise NeedProposals(ask, reply)
 
 
-def make_backend(kind: str, model: str | None, outdir: Path):
+def make_backend(kind: str, model: str | None, outdir: Path, tools: list[str] | None = None):
     if kind == "claude-cli":
-        return ClaudeCLIBackend(model)
+        return ClaudeCLIBackend(model, tools=tools)
     if kind == "api":
         return AnthropicBackend(model)
     if kind == "file":
@@ -134,8 +137,11 @@ def shared_laws(ledger_dir: Path | None, pack: Pack, pull: bool = True) -> dict[
     return {fp: max(recs, key=lambda r: r["time"]) for fp, recs in ledger.known(Path(ledger_dir), pack.name).items()}
 
 
-def build_prompt(pack: Pack, D: dict, history: list[dict], n: int, shared: dict[str, dict] | None = None) -> str:
+def build_prompt(pack: Pack, D: dict, history: list[dict], n: int, shared: dict[str, dict] | None = None,
+                 goal: str | None = None) -> str:
     lines = pack_brief(pack, D)
+    if goal:
+        lines += ["", f"The bar to beat: {goal}"]
     if shared:
         recs = sorted(shared.values(), key=lambda r: (not r["survived"], r["time"]))        # survivors first
         lines += ["", f"Already judged by others, from the shared ledger ({len(recs)} laws). Do not propose these again, "
@@ -165,23 +171,23 @@ def parse_candidates(text: str) -> list[dict]:
 
 
 def run_loop(pack: Pack, rounds: int, per_round: int, outdir: Path, backend=None, client=None,
-             ledger_dir: Path | None = None) -> list[dict]:
+             ledger_dir: Path | None = None, first_round: int = 1, goal: str | None = None) -> list[dict]:
     """Resumable: rounds already in outdir/verdicts.json are kept and skipped.
 
     With ledger_dir (a clone of the shared ledger), the proposer is told what others have already had judged, and
     a proposal that is the same law as one in the ledger (same fingerprint, however it is written) is not judged
-    again: it is noted in outdir/already_known.json with the verdict on record."""
+    again: it is noted in outdir/already_known.json with the verdict on record. Rounds before first_round are
+    taken as done (nullius hunt runs one round at a time); goal is the bar to beat, told to the proposer."""
     outdir = Path(outdir)
     backend = backend or AnthropicBackend(client=client)
     D = pack.load()
     ledger = outdir / "verdicts.json"
     history: list[dict] = json.loads(ledger.read_text())["verdicts"] if ledger.exists() else []
     done = {int(m.group(1)) for v in history if (m := re.fullmatch(r"R(\d+)\.\d+", v["id"]))}
-    for r in range(1, rounds + 1):
-        if r in done:
-            continue
-        shared = shared_laws(ledger_dir, pack, pull=(r == min(set(range(1, rounds + 1)) - done)))
-        text = backend(SYSTEM, build_prompt(pack, D, history, per_round, shared), r)
+    todo = [r for r in range(first_round, rounds + 1) if r not in done]
+    for r in todo:
+        shared = shared_laws(ledger_dir, pack, pull=(r == todo[0]))
+        text = backend(SYSTEM, build_prompt(pack, D, history, per_round, shared, goal), r)
         cands, repeats = [], []
         for j, c in enumerate(parse_candidates(text), start=1):
             cand = Candidate.from_dict(c, f"R{r}.{j}")

@@ -99,7 +99,8 @@ def test_submit_then_rejudge_accepts_honest_records(run, ledger_repo, tmp_path):
     r = ledger.submit(run, ledger_repo, "alice", "test-model")
     assert r["records"] == 9 and r["new"] == 9 and r["branch"].startswith("submit/alice-")
     result = ledger.rejudge(ledger_repo, "main", tmp_path / "work")
-    assert result["passed"] and result["counts"] == {"new law": 9, "replication": 0, "does not reproduce": 0, "verdict conflicts": 0}
+    assert result["passed"] and result["counts"] == {"new law": 9, "replication": 0, "does not reproduce": 0, "verdict conflicts": 0,
+                                                     "findings": 0, "findings that fail the extra checks": 0}
     # merged, then submitted again by someone else: accepted as replications
     _git(ledger_repo, "checkout", "-q", "main"), _git(ledger_repo, "merge", "-q", r["branch"])
     r2 = ledger.submit(run, ledger_repo, "bob", "test-model")

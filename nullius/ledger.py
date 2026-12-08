@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import math
 import platform
 import subprocess
 import sys
@@ -307,10 +308,51 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
             seen.setdefault(rec["fingerprint"], set()).add(rec["verdict"])
         rows.append({"id": rec.get("id"), "pack": rec.get("pack"), "expression": rec["expression"],
                      "verdict": rec.get("verdict"), "result": kind, "conflict": conflict, "differences": diffs[:8]})
+    if base:
+        _scrutinize_findings(ledger_dir, recs, rows, old, Path(workdir))
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
     counts["verdict conflicts"] = sum(r["conflict"] for r in rows)
-    return {"passed": not problems and all(r["result"] != "does not reproduce" for r in rows),
+    counts["findings"] = sum(bool(r.get("finding")) for r in rows)
+    counts["findings that fail the extra checks"] = sum(r.get("finding") == "failed" for r in rows)
+    return {"passed": not problems and all(r["result"] != "does not reproduce" for r in rows)
+                      and not counts["findings that fail the extra checks"],
             "problems": problems, "records": rows, "counts": counts}
+
+
+def _scrutinize_findings(ledger_dir: Path, recs: list[dict], rows: list[dict], old: list[dict], workdir: Path):
+    """A submitted law that reproduces, survives, and beats both the formula in use and the best law already in
+    the ledger claims to be a finding. Reproducing its verdict is not enough for that: it must also pass the extra
+    checks (nullius.scrutiny), or the submission is not accepted. Prior art is left to a person (see the summary)."""
+    from .hunt import largest_error
+    from .packs import PACKS
+    from . import scrutiny
+    meta = ledger_dir / "site" / "problems.json"
+    problems = json.loads(meta.read_text()).get("problems", {}) if meta.exists() else {}
+    best: dict[str, float] = {}
+    in_use: dict[str, float] = {}
+    for r in old + recs:
+        e = largest_error(r.get("gates") or [])
+        if e is None:
+            continue
+        if r.get("id") in problems.get(r.get("pack"), {}).get("in_use", []):
+            in_use[r["pack"]] = min(e, in_use.get(r["pack"], math.inf))
+    for r in old:
+        e = largest_error(r.get("gates") or [])
+        if r.get("survived") and e is not None:
+            best[r["pack"]] = min(e, best.get(r["pack"], math.inf))
+    for i, (rec, row) in enumerate(zip(recs, rows)):
+        if row["result"] != "new law" or not rec.get("survived"):
+            continue
+        e = largest_error(rec.get("gates") or [])
+        pack = rec["pack"]
+        if e is None or pack not in in_use or e >= in_use[pack] or e >= best.get(pack, math.inf):
+            continue
+        cand = Candidate(str(rec.get("id")), str(rec.get("name")), rec["expression"], rec["params"])
+        result = scrutiny.run(PACKS[pack], cand, rec["fingerprint"], workdir / f"f{i}")
+        row["finding"] = "passed" if result["passed"] else "failed"
+        row["scrutiny"] = result["checks"]
+        if not result["passed"]:
+            row["differences"] = [f"{c['name']}: {c['detail']}" for c in result["checks"] if not c["passed"]]
 
 
 def _old_lines(ledger_dir: Path, base: str) -> list[str]:
@@ -329,12 +371,20 @@ def summary(result: dict) -> str:
     if c.get("verdict conflicts"):
         lines += [f"**{c['verdict conflicts']} verdict conflict(s):** the same law, written differently, got a "
                   "different verdict. The records reproduce, so this is a fault in the referee to investigate.", ""]
+    if c.get("findings"):
+        lines += [f"**{c['findings']} law(s) beat the formula in use and the best law in the ledger.** Each was judged "
+                  "again on swapped and resampled data and re-evaluated in 50-digit arithmetic: "
+                  f"{c['findings'] - c['findings that fail the extra checks']} passed, "
+                  f"{c['findings that fail the extra checks']} failed. Before such a law is shown as literature-checked, "
+                  "a person must search the published literature (`nullius check-finding` starts that search).", ""]
     lines += [f"- **Not accepted:** {p}" for p in result["problems"]]
     if result["records"]:
         lines += ["| pack | law | verdict | result |", "|---|---|---|---|"]
         for r in result["records"]:
             why = f": {'; '.join(r['differences'][:3])}" if r["differences"] else ""
             flag = " (verdict conflict)" if r.get("conflict") else ""
+            if r.get("finding"):
+                flag += f" (claims a finding: extra checks {r['finding']})"
             lines.append(f"| {r['pack']} | `{r['expression'][:80]}` | {r['verdict']} | {r['result']}{flag}{why} |")
     return "\n".join(lines)
 

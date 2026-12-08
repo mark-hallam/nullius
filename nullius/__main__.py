@@ -4,6 +4,10 @@
   nullius judge kepler candidates/kepler.json       judge a file of candidate laws
   nullius loop hydrogen --rounds 3                  Claude proposes, referee judges, verdicts fed back
         --proposer claude-cli (default; your Claude subscription) | api (ANTHROPIC_API_KEY) | file
+  nullius hunt --ledger ../nullius-ledger             keep hunting for findings over every problem until stopped;
+                                                    a finding must also pass extra checks and a prior-art check
+  nullius check-finding --ledger L --pack zt-seebeck --id Z6
+                                                    extra checks and prior-art check for one law in the ledger
   nullius mutate blackbody --n 60                   referee power: corrupt the accepted law n ways
   nullius calibrate kepler --n 100                  false-kill rate and sensitivity of the data gate
   nullius report runs/kepler/...                    HTML report of a run
@@ -55,6 +59,30 @@ def main(argv=None):
     vp.add_argument("--scale", choices=["quick", "standard", "full"], default="standard")
     vp.add_argument("--seed", type=int, default=2026)
     vp.add_argument("--out", type=Path)
+    hp = sub.add_parser("hunt", help="keep looking for findings, over every problem, until stopped")
+    hp.add_argument("packs", nargs="*", help="problems to hunt (default: all)")
+    hp.add_argument("--ledger", type=Path, help="your clone of the shared ledger (strongly advised: it gives the bar "
+                    "to beat and what others have already tried)")
+    hp.add_argument("--proposer", choices=["claude-cli", "api"], default="claude-cli")
+    hp.add_argument("--model", default=None)
+    hp.add_argument("--per-round", type=int, default=6)
+    hp.add_argument("--plateau", type=int, default=5, help="rounds without a better law before a problem rests")
+    hp.add_argument("--max-hours", type=float, default=None)
+    hp.add_argument("--max-rounds", type=int, default=None)
+    hp.add_argument("--out", type=Path, default=Path("runs") / "hunt")
+    hp.add_argument("--no-review", action="store_true", help="skip the reviewer AI's literature search")
+    hp.add_argument("--no-search", action="store_true", help="skip the open paper indexes")
+    hp.add_argument("--on-finding", default=None, help="command to run on a finding (gets NULLIUS_FINDING etc.)")
+    hp.add_argument("--submit", metavar="CONTRIBUTOR", default=None,
+                    help="send each finding to the shared ledger as a pull request, credited to this name "
+                         "(--ledger must be your fork)")
+    cf = sub.add_parser("check-finding", help="extra checks and prior-art check for one law in the ledger")
+    cf.add_argument("--ledger", type=Path, required=True)
+    cf.add_argument("--pack", required=True, choices=PACKS)
+    cf.add_argument("--id", required=True, help="the record's id, e.g. Z6")
+    cf.add_argument("--no-review", action="store_true")
+    cf.add_argument("--no-search", action="store_true")
+    cf.add_argument("--out", type=Path)
     sb = sub.add_parser("submit", help="add a run's records to a clone of the shared ledger, on a new branch")
     sb.add_argument("run_dir", type=Path)
     sb.add_argument("--ledger", type=Path, required=True, help="your clone of the ledger repository")
@@ -92,6 +120,53 @@ def main(argv=None):
         print(r["url"] or f"To propose them: git -C {a.ledger} push -u origin {r['branch']}, then open a pull request "
               "(or run submit again with --open-pr).")
         return 0
+    if a.cmd == "hunt":
+        from .hunt import Hunt
+        from .proposer import make_backend
+        unknown = [n for n in a.packs if n not in PACKS]
+        if unknown:
+            print(f"unknown problem(s): {', '.join(unknown)}; see `nullius packs`")
+            return 2
+        a.out.mkdir(parents=True, exist_ok=True)
+        reviewer = None if a.no_review else make_backend(a.proposer, a.model, a.out, tools=["WebSearch", "WebFetch"])
+        h = Hunt([PACKS[n] for n in (a.packs or PACKS)], a.out, make_backend(a.proposer, a.model, a.out),
+                 ledger_dir=a.ledger, per_round=a.per_round, plateau=a.plateau, reviewer=reviewer,
+                 do_search=not a.no_search, on_finding=a.on_finding, submit_contributor=a.submit,
+                 proposer_name=a.model or a.proposer)
+        print(f"Hunting over {len(h.packs)} problem(s). Stop with Ctrl-C or: touch {a.out / 'STOP'}")
+        from .hunt import CannotPropose
+        try:
+            st = h.run(a.max_rounds, a.max_hours)
+        except CannotPropose as exc:
+            print(f"{exc}\nFix that (for Claude Code: run `claude` once and sign in), then run the same command: "
+                  "the hunt resumes where it stopped.")
+            return 1
+        print(f"{st['rounds']} round(s) in all, {st['findings']} candidate finding(s): {a.out / 'findings.jsonl'}")
+        return 0
+    if a.cmd == "check-finding":
+        from . import hunt, ledger, priorart, scrutiny
+        from .proposer import make_backend
+        pack = PACKS[a.pack]
+        recs = [r for r in ledger.read(a.ledger, pack.name) if r["id"] == a.id]
+        if not recs:
+            print(f"no record {a.id} in {pack.name}")
+            return 1
+        r = max(recs, key=lambda x: x["time"])
+        cand = Candidate(r["id"], r["name"], r["expression"], r["params"], r.get("rationale", ""))
+        out = a.out or Path("runs") / "check-finding" / f"{pack.name}-{a.id}"
+        extra = scrutiny.run(pack, cand, r["fingerprint"], out)
+        print(scrutiny.summary(extra))
+        reviewer = None if a.no_review else make_backend("claude-cli", None, out, tools=["WebSearch", "WebFetch"])
+        prior = priorart.check(pack, cand, r["fingerprint"], None, hunt.largest_error(r["gates"]), reviewer,
+                               not a.no_search)
+        print(f"Prior art: {prior['status']}")
+        if prior["review"]:
+            print(f"  {prior['review']['summary']}")
+            for s_ in prior["review"]["sources"]:
+                print(f"  - {s_.get('relation', '')}: {s_.get('citation', '')} {s_.get('url', '')}")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "check.json").write_text(json.dumps({"scrutiny": extra, "prior_art": prior}, indent=1, default=float))
+        return 0 if extra["passed"] else 1
     if a.cmd == "rejudge":
         from . import ledger
         out = a.out or Path("runs") / "rejudge" / time.strftime("%Y%m%d-%H%M%S")

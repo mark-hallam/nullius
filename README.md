@@ -161,6 +161,37 @@ nullius submit runs/bcs-gap/<timestamp> --ledger nullius-ledger --contributor <y
 - No key or password leaves your machine: the proposer is your own Claude Code, the Anthropic API with your key,
   or `--proposer file`, which writes each prompt to a file for you to paste into any AI chat.
 
+### Leave it hunting: `nullius hunt`
+
+```bash
+nullius hunt --ledger nullius-ledger --submit <your GitHub name>        # every problem, until you stop it
+nullius hunt zt-seebeck bcs-gap --ledger nullius-ledger --max-hours 8  # chosen problems, for a night
+```
+
+- **It keeps going.** One round at a time, over every problem: the AI is told the bar to beat (the formula in use
+  and the best law on record), everything already in the ledger, and every verdict so far. A problem that goes
+  five rounds without a better law rests while the others are worked; when all have rested, all wake again.
+  A usage limit or a dropped connection is waited out (5 minutes, doubling to an hour), not treated as the end.
+  State is saved after every round, so a stopped hunt resumes where it was. It stops at `--max-hours`,
+  `--max-rounds`, Ctrl-C, or `touch runs/hunt/STOP`.
+- **A survivor is not yet a finding.** A law that survives the gates and beats both the formula in use and the
+  best on record must also pass the **extra checks**: judged again with the fitting and scoring rows swapped, on
+  three more random splits (seeded by the law's fingerprint, so nobody picks them), and re-evaluated in 50-digit
+  arithmetic independently of the referee. All 14 literature-checked findings in the ledger pass them.
+- **Then prior art.** The law is checked against the shared ledger and the formula in use; the open paper indexes
+  OpenAlex and arXiv are searched for a reading list; and a reviewer AI, allowed only to search and read the web,
+  is asked whether the formula or its idea is already published, and must answer *found*, *partly known* or
+  *not found*, with its sources and what it could not read. Anything found is reported as "not new". The best a
+  law can get is "not found in the sources checked": never "first", and a person reads the sources before
+  anything is said in public.
+- **Then the shared ledger checks it again.** With `--submit`, a finding goes to the ledger as a pull request.
+  CI judges it from scratch with the pinned referee and, because it claims to beat the formula in use, runs the
+  extra checks again; a claimed finding that fails them is not accepted.
+- Each finding is written to `runs/hunt/findings/<problem>-<id>/finding.md`; `--on-finding "<command>"` runs
+  your command (for example a phone notification) with the file's path in `NULLIUS_FINDING`.
+- `nullius check-finding --ledger nullius-ledger --pack zt-seebeck --id Z7` runs the extra checks and the
+  prior-art search for any law already in the ledger.
+
 ### Let Claude propose (on your own Claude subscription)
 
 ```bash

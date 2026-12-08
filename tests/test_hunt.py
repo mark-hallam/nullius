@@ -1,0 +1,146 @@
+"""The hunt keeps going, checks a would-be finding twice over, and asks about prior art before reporting it.
+The ledger's CI repeats the extra checks on any submitted law that claims to beat the formula in use."""
+import json
+import subprocess
+import sys
+
+import pytest
+from _util import candidates, needs_lean
+
+from nullius import hunt, ledger, priorart, scrutiny
+from nullius.engine import Candidate, judge_all
+from nullius.packs import PACKS
+
+Z = PACKS["zt-seebeck"]
+ZC = {c.id: c for c in candidates("zt_seebeck")}
+
+
+def _git(d, *args):
+    subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                   check=True, capture_output=True)
+
+
+@pytest.fixture
+def zt_ledger(tmp_path):
+    """A ledger holding only the formula in use for zT (Heo et al. 2026, about 3.8% off)."""
+    d = tmp_path / "ledger"
+    d.mkdir()
+    _git(d, "init", "-q", "-b", "main")
+    (d / "site").mkdir()
+    (d / "site" / "problems.json").write_text(json.dumps(
+        {"problems": {"zt-seebeck": {"in_use": ["Z1"], "in_use_name": "Heo et al. 2026"}}}))
+    _git(d, "add", "."), _git(d, "commit", "-q", "-m", "start")
+    _git(d, "config", "user.name", "t"), _git(d, "config", "user.email", "t@example.invalid")
+    judge_all(Z, [ZC["Z1"]], tmp_path / "in-use")
+    r = ledger.submit(tmp_path / "in-use", d, "alice", "test")
+    _git(d, "checkout", "-q", "main"), _git(d, "merge", "-q", r["branch"])
+    return d
+
+
+def test_standing_and_goal_come_from_the_ledger(zt_ledger):
+    st = hunt.standing(zt_ledger, Z)
+    assert 0.03 < st["in_use"] < 0.05 and st["best"] is None
+    assert "Heo et al. 2026" in hunt.goal_text(st) and "smaller largest error than both" in hunt.goal_text(st)
+
+
+def test_a_tired_problem_rests_and_every_problem_wakes_when_all_are_tired(tmp_path):
+    h = hunt.Hunt([PACKS["kepler"], Z], tmp_path, backend=None, plateau=2, log=lambda *_: None)
+    h.state["packs"]["kepler"]["since_better"] = 2
+    assert h.pick() == "zt-seebeck"
+    h.state["packs"]["zt-seebeck"]["since_better"] = 2
+    assert h.pick() == "kepler" and h.state["packs"]["zt-seebeck"]["since_better"] == 0
+
+
+def test_limit_errors_are_waited_out():
+    assert hunt.is_limit(RuntimeError("claude CLI error: Claude AI usage limit reached|1765000000"))
+    assert hunt.is_limit(RuntimeError("Error 529 overloaded"))
+    assert not hunt.is_limit(ValueError("no JSON array in the model's reply"))
+    assert hunt.is_fatal(RuntimeError("claude CLI error: api_error: Not logged in · Please run /login"))
+
+
+def test_a_proposer_that_cannot_run_stops_the_hunt_with_a_reason(tmp_path):
+    def backend(system, prompt, round_no):
+        raise RuntimeError("claude CLI error: api_error: Not logged in · Please run /login")
+    h = hunt.Hunt([PACKS["kepler"]], tmp_path, backend, sleep=lambda s: pytest.fail("must not wait"), log=lambda *_: None)
+    with pytest.raises(hunt.CannotPropose, match="Not logged in"):
+        h.run(max_rounds=3)
+
+
+def test_reviewer_replies_are_held_to_a_fixed_form():
+    r = priorart.parse_review('Here: {"status": "Not found", "summary": "s", "sources": [{"citation": "c"}], '
+                              '"not_checked": ["paywalled"]}')
+    assert r["status"] == "not found" and r["not_checked"] == ["paywalled"]
+    with pytest.raises(ValueError):
+        priorart.parse_review('{"status": "new!"}')
+
+
+@needs_lean
+def test_hunt_waits_out_a_limit_then_checks_a_finding_before_reporting_it(zt_ledger, tmp_path):
+    z7 = ZC["Z7"]
+    calls = {"n": 0}
+
+    def backend(system, prompt, round_no):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("claude CLI error: usage limit reached")
+        assert "The bar to beat" in prompt and "Heo et al. 2026" in prompt
+        return json.dumps([{"name": z7.name, "expression": z7.expression, "params": {}, "rationale": "x"},
+                           {"name": "wrong", "expression": "S**2/(S**2 + 1/B)", "params": {}, "rationale": "x"}])
+
+    def reviewer(system, prompt, round_no):
+        assert "already published" in prompt and z7.expression in prompt
+        return json.dumps({"status": "not found", "summary": "nothing", "sources": [], "not_checked": []})
+
+    waits, flag = [], tmp_path / "pinged.txt"
+    ping = f'{sys.executable} -c "import os; open({str(flag)!r}, \'w\').write(os.environ[\'NULLIUS_STATUS\'])"'
+    out = tmp_path / "hunt"
+    h = hunt.Hunt([Z], out, backend, ledger_dir=zt_ledger, per_round=2, reviewer=reviewer, do_search=False,
+                  on_finding=ping, sleep=waits.append, log=lambda *_: None)
+    st = h.run(max_rounds=1)
+    assert waits == [hunt.WAIT_FIRST] and st["rounds"] == 1 and st["findings"] == 1
+    rec = json.loads(next((out / "findings").glob("*/finding.json")).read_text())
+    assert rec["status"].startswith("candidate finding") and rec["scrutiny"]["passed"]
+    assert rec["prior_art"]["status"] == "not found in the sources checked"
+    assert rec["largest_error"] < 0.001 < rec["formula_in_use_error"]
+    assert flag.read_text().startswith("candidate finding")
+    again = hunt.Hunt([Z], out, backend, ledger_dir=zt_ledger, log=lambda *_: None)    # resumes from saved state
+    assert again.state["packs"]["zt-seebeck"]["rounds"] == 1 and again.state["findings"] == 1
+
+
+@needs_lean
+def test_a_law_the_literature_already_has_is_not_reported_as_a_finding(zt_ledger, tmp_path):
+    z7 = ZC["Z7"]
+    backend = lambda s, p, r: json.dumps([{"name": "z7", "expression": z7.expression, "params": {}}])
+    reviewer = lambda s, p, r: json.dumps({"status": "found", "summary": "in X 2020", "sources": [], "not_checked": []})
+    h = hunt.Hunt([Z], tmp_path / "h", backend, ledger_dir=zt_ledger, reviewer=reviewer, do_search=False,
+                  log=lambda *_: None)
+    h.run(max_rounds=1)
+    rec = json.loads(next((tmp_path / "h" / "findings").glob("*/finding.json")).read_text())
+    assert rec["status"] == "not new: found in the literature" and h.state["findings"] == 0
+
+
+@needs_lean
+def test_the_extra_checks_are_reproducible():
+    z7 = ZC["Z7"]
+    D = Z.load()
+    a = [x[1].tolist() for x in scrutiny._splits(D, "abc")]
+    assert a == [x[1].tolist() for x in scrutiny._splits(D, "abc")] != [x[1].tolist() for x in scrutiny._splits(D, "abd")]
+    assert (scrutiny._splits(D, "abc")[0][1] == ~D["train"]).all()                       # the swap
+    assert scrutiny._precision(Z, z7, {}, D)["passed"]
+
+
+@needs_lean
+@pytest.mark.parametrize("extra_passes", [True, False])
+def test_ledger_ci_repeats_the_extra_checks_on_a_claimed_finding(zt_ledger, tmp_path, monkeypatch, extra_passes):
+    base = subprocess.run(["git", "-C", str(zt_ledger), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    judge_all(Z, [ZC["Z7"], ZC["Z2"]], tmp_path / "new")
+    r = ledger.submit(tmp_path / "new", zt_ledger, "bob", "test")
+    _git(zt_ledger, "checkout", "-q", r["branch"])
+    if not extra_passes:
+        monkeypatch.setattr(scrutiny, "run", lambda *a, **k: {"passed": False, "checks": [
+            {"name": "swap", "passed": False, "detail": "killed by data"}]})
+    res = ledger.rejudge(zt_ledger, base, tmp_path / "rj")
+    claimed = [x for x in res["records"] if x.get("finding")]
+    assert len(claimed) == 1 and claimed[0]["expression"] == ZC["Z7"].expression
+    assert res["passed"] is extra_passes and res["counts"]["findings"] == 1
+    assert "beat the formula in use" in ledger.summary(res)
