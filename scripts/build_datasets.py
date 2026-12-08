@@ -307,6 +307,20 @@ def bcs_critical_field(_raw=None):
     write(OUT / "bcs_critical_field.csv", out)
 
 
+def zt_seebeck(_raw=None):
+    """Exact figure of merit zT(S, B): 80 points, reduced chemical potential from -5 to 30 (S from about 600 down
+    to 5 uV/K), the quality factor B cycled over six values. No raw source: theory."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import mpmath as mp
+    from nullius.packs import zt_seebeck as zs
+    out = []
+    for i in range(80):
+        eta, b = mp.mpf(-5) + mp.mpf(35) * i / 79, zs.BS[i % len(zs.BS)]
+        s, z = zs.zt_exact(eta, b)
+        out.append(dict(eta=mp.nstr(eta, 17), S=mp.nstr(s * mp.mpf(zs.KB) / mp.mpf(zs.QE), 17), B=repr(b), zT=mp.nstr(z, 17)))
+    write(OUT / "zt_seebeck.csv", out)
+
+
 def hydrogenic(raw):
     """NIST ASD levels are not redistributed: this writes them to the user data cache
     (the hydrogen pack downloads them itself on first use if they are missing)."""

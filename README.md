@@ -58,6 +58,8 @@ The **BCS superconducting gap** against temperature, fitted to tunnelling, penet
 
 The **BCS critical field** against temperature, usually extrapolated with a parabola that is up to 15% off near `T_c`: a closed form within **0.0005% at every temperature**, from the exact expansions at both ends (the first terms of each are in print; the next ones, and the joined form, were not found). [docs/findings/bcs-critical-field.md](docs/findings/bcs-critical-field.md).
 
+The **thermoelectric figure of merit** `zT` from the Seebeck coefficient and the quality factor, a formula published in 2026 (Heo, Snyder and co-authors): the same structure with the closed forms above in place of the two fitted pieces is within **0.055%** where the published one is up to 3.8% off and puts the peak `zT` about 1% low. [docs/findings/zt-seebeck.md](docs/findings/zt-seebeck.md).
+
 **Exact relations behind these formulas.** For acoustic-phonon scattering the Seebeck coefficient is exactly the entropy per particle of a two-dimensional ideal Fermi gas, which gives the Seebeck coefficient against conductivity in closed form with a dilogarithm, and the same function is a Bose (Bloch-Gruneisen) transport integral. A relation between conductivity, Seebeck coefficient and Lorenz number holds along a doping series whatever the scattering exponent, and it explains which series terms vanish. [docs/findings/exact-relations.md](docs/findings/exact-relations.md).
 
 The **Bloch-Gruneisen resistivity** of a metal, fitted to resistivity data throughout condensed-matter physics and needing an integral at every step: a closed form within **0.0065% at every temperature** (the 2012 fit in use: about 3% at low temperature, with twelve fitted numbers). It applies Pässler's (2021) method for the Debye function to this function; the exact series at both ends were already known. [docs/findings/bloch-gruneisen.md](docs/findings/bloch-gruneisen.md).
@@ -129,13 +131,13 @@ pip install -e ".[all]"
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
   | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
 
-nullius packs                                   # seventeen packs; see `nullius packs`
+nullius packs                                   # eighteen packs; see `nullius packs`
 nullius judge kepler candidates/kepler.json     # judge a file of laws
 nullius report runs/kepler/<timestamp>          # shareable HTML report
 nullius mutate hydrogen --n 100                 # how many corrupted laws slip through?
 nullius calibrate kepler --n 400                # how often is a true law wrongly killed?
 nullius verify --scale quick                    # prove and measure the referee (about a minute)
-python -m pytest -q -n auto tests               # 202 tests
+python -m pytest -q -n auto tests               # 204 tests
 ```
 
 ### Let Claude propose (on your own Claude subscription)

@@ -6,7 +6,7 @@ import pytest
 from _util import candidates, needs_lean
 
 from nullius.engine import judge_all
-from nullius.packs import PACKS, bcs_critical_field as bcf, bcs_gap as gap, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk
+from nullius.packs import PACKS, bcs_critical_field as bcf, bcs_gap as gap, bloch_gruneisen as bg, einstein_relation as er, lorenz_scattering as lsc, lorenz_seebeck as ls, pisarenko as pk, zt_seebeck as zs
 
 worst = lambda v: next(g for g in v["gates"] if g["gate"] == "simulation")["checks"][0]["predicted"] - 1
 
@@ -157,3 +157,23 @@ def test_bcs_critical_field_verdicts(tmp_path):
     assert v["C5"]["survived"] and 1e-4 < worst(v["C5"]) < 1.5e-4        # the first candidate: within 0.013%
     assert v["C8"]["survived"] and worst(v["C8"]) < 2e-5                 # short form: within 0.002%
     assert v["C9"]["survived"] and worst(v["C9"]) < 6e-6                 # within 0.0006% at every temperature
+
+
+def test_zt_exact_relation_and_limits():
+    s, z = zs.zt_exact(-9, 0.4)                                             # lightly doped: zT -> B s^2 exp(2 - s)
+    assert float(z) == pytest.approx(float(mp.mpf("0.4") * s ** 2 * mp.exp(2 - s)), rel=2e-3)
+    s, z = zs.zt_exact(400, 0.4)                                            # metal: zT -> 3 s^2/pi^2
+    assert float(z) == pytest.approx(float(3 * s ** 2 / mp.pi ** 2), rel=2e-2)
+    s, ell = ls.exact(mp.mpf(1))                                            # the identity zT = s^2/(g/B + L)
+    g = 1 / mp.log1p(mp.e)
+    assert float(zs.zt_exact(1, 0.7)[1]) == pytest.approx(float(s ** 2 / (g / mp.mpf("0.7") + ell)), rel=1e-14)
+    assert len(PACKS["zt-seebeck"].load()["y"]) == 80
+
+
+@needs_lean
+def test_zt_verdicts(tmp_path):
+    v = {x["id"]: x for x in judge_all(PACKS["zt-seebeck"], candidates("zt-seebeck"), tmp_path)}
+    assert v["Z4"]["killed_by"] == "formal"                              # S used without k_B/e
+    assert v["Z1"]["killed_by"] == "data" and 0.03 < worst(v["Z1"]) < 0.04   # Heo et al. 2026, Eq. 7: 3.6% on this grid
+    assert not v["Z5"]["survived"] and not v["Z6"]["survived"]           # replacing one factor is not enough
+    assert v["Z7"]["survived"] and worst(v["Z7"]) < 6e-4                 # within 0.06% for every S and B

@@ -13,6 +13,7 @@
 | `pisarenko_spb.csv`, `lorenz_lam1_spb.csv`, `lorenz_lam2_spb.csv` | Computed, not measured: `scripts/build_datasets.py` | 80 exact points each: Seebeck coefficient against carrier density (acoustic scattering), and Lorenz number against Seebeck coefficient for relaxation time ~ E^(1/2) and E^(3/2). |
 | `einstein_relation.csv` | Computed, not measured: `scripts/build_datasets.py` (`einstein_relation`) | 80 exact points of the diffusion-coefficient-over-mobility ratio of a parabolic band against carrier density. |
 | `bcs_critical_field.csv` | Computed, not measured: `scripts/build_datasets.py` (`bcs_critical_field`) | 80 exact points of the weak-coupling BCS thermodynamic critical field against temperature. |
+| `zt_seebeck.csv` | Computed, not measured: `scripts/build_datasets.py` (`zt_seebeck`) | 80 exact points of the figure of merit zT against the Seebeck coefficient and the quality factor. |
 | `bcs_gap.csv` | Computed, not measured: `scripts/build_datasets.py` (`bcs_gap`) | 80 exact points of the weak-coupling BCS gap against temperature. |
 | `bloch_gruneisen.csv` | Computed, not measured: `scripts/build_datasets.py` (`bloch_gruneisen`) | 80 exact points of the Bloch-Gruneisen resistivity against temperature. |
 | hydrogen and He+ levels | [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/levels_form.html) (H I, He II) | NIST Standard Reference Data: **not redistributed here**. The hydrogen pack downloads them from NIST on first use into `~/.cache/nullius/data` (override with `NULLIUS_DATA`). |
