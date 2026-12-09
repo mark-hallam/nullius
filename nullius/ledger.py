@@ -223,14 +223,68 @@ def _git(ledger_dir: Path, *args: str) -> str:
     return proc.stdout
 
 
+LIBRARY_SPECS = "library/specs/"
+LIBRARY_CONNECTIONS = "library/connections.jsonl"
+
+
+def check_library(ledger_dir: Path, base: str | None) -> dict:
+    """Formula-library changes: every added or changed spec must pass its six checks again, and every added
+    connection that claims to hold must hold again at 50 digits. Without base: everything in the library."""
+    from . import connect
+    from .spec import Spec
+    ledger_dir = Path(ledger_dir)
+    if base:
+        changed = [p for p in _git(ledger_dir, "diff", "--name-only", "--no-renames", "--diff-filter=AM", base, "HEAD")
+                   .splitlines() if p.startswith(LIBRARY_SPECS) and p.endswith(".json")]
+        new_lines = [raw[1:] for raw in _git(ledger_dir, "diff", "-U0", base, "HEAD", "--", LIBRARY_CONNECTIONS)
+                     .splitlines() if raw.startswith("+") and not raw.startswith("+++")]
+    else:
+        changed = [str(p.relative_to(ledger_dir)) for p in (ledger_dir / LIBRARY_SPECS).glob("**/*.json")]
+        path = ledger_dir / LIBRARY_CONNECTIONS
+        new_lines = path.read_text().splitlines() if path.exists() else []
+    specs, conns, problems = [], [], []
+    for p in changed:
+        try:
+            r = Spec.load(ledger_dir / p).validate()
+            failed = [c["check"] for c in r["checks"] if not c["passed"]]
+        except Exception as exc:  # noqa: BLE001 - an unreadable spec is refused
+            failed = [f"unreadable: {str(exc)[:200]}"]
+        specs.append({"path": p, "passed": not failed, "failed": failed})
+        if failed:
+            problems.append(f"{p}: fails {', '.join(failed)}")
+    for i, line in enumerate(new_lines, start=1):
+        if not line.strip():
+            continue
+        try:
+            c = json.loads(line)
+        except ValueError:
+            problems.append(f"connection {i}: not JSON")
+            continue
+        if c.get("verdict") == "holds":
+            v = connect.verify(c, seed=f"{c.get('lhs')}|{c.get('rhs')}")
+            ok = v["verdict"] == "holds"
+            conns.append({"a": c.get("a"), "b": c.get("b"), "reproduced": ok})
+            if not ok:
+                problems.append(f"connection {i} ({c.get('a')} ~ {c.get('b')}) claims to hold but does not: "
+                                f"{v.get('note') or v.get('largest_difference')}")
+    return {"specs": specs, "connections": conns, "problems": problems}
+
+
 def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
     """Records added since `base`, and every way the change breaks the append-only rule."""
     problems, lines = [], []
     for row in _git(ledger_dir, "diff", "--numstat", "--no-renames", base, "HEAD").splitlines():
         added, removed, path = row.split("\t")
         parts = Path(path).parts
+        if path.startswith(LIBRARY_SPECS) and path.endswith(".json"):
+            continue                                 # a library spec: checked by check_library()
+        if path == LIBRARY_CONNECTIONS:
+            if removed != "0":
+                problems.append(f"{path}: {removed} existing line(s) changed or removed; connections are append-only")
+            continue
         if not (len(parts) == 3 and parts[0] == "ledger" and path.endswith(".jsonl")):
-            problems.append(f"{path}: a submission may only add records under ledger/<pack>/")
+            problems.append(f"{path}: a submission may only add records under ledger/<pack>/, specs under "
+                            f"{LIBRARY_SPECS} and connections to {LIBRARY_CONNECTIONS}")
         elif removed != "0":
             problems.append(f"{path}: {removed} existing line(s) changed or removed; the ledger is append-only")
     if problems:
@@ -310,7 +364,11 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
                      "verdict": rec.get("verdict"), "result": kind, "conflict": conflict, "differences": diffs[:8]})
     if base:
         _scrutinize_findings(ledger_dir, recs, rows, old, Path(workdir))
+    lib = check_library(ledger_dir, base)
+    problems = problems + lib["problems"]
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
+    counts["library specs"] = len(lib["specs"])
+    counts["library connections"] = len(lib["connections"])
     counts["verdict conflicts"] = sum(r["conflict"] for r in rows)
     counts["findings"] = sum(bool(r.get("finding")) for r in rows)
     counts["new formulas"] = sum(r.get("finding") == "new formula" for r in rows)
@@ -318,7 +376,7 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
     counts["findings that fail the extra checks"] = sum(r.get("finding") == "failed" for r in rows)
     return {"passed": not problems and all(r["result"] != "does not reproduce" for r in rows)
                       and not counts["findings that fail the extra checks"],
-            "problems": problems, "records": rows, "counts": counts}
+            "problems": problems, "records": rows, "counts": counts, "library": lib}
 
 
 def _scrutinize_findings(ledger_dir: Path, recs: list[dict], rows: list[dict], old: list[dict], workdir: Path):
@@ -393,6 +451,10 @@ def summary(result: dict) -> str:
                   f"numbers, each earning its place; a fit, never a discovery), "
                   f"{c['findings that fail the extra checks']} failed the extra checks. Before a new formula is shown "
                   "as literature-checked, a person must search the published literature (`nullius check-finding`).", ""]
+    if c.get("library specs") or c.get("library connections"):
+        lines += [f"Formula library: {c.get('library specs', 0)} spec(s) checked again (units, 30 vs 50 digits, limits, "
+                  f"published values, anchoring), {c.get('library connections', 0)} connection(s) re-verified to 50 "
+                  "digits.", ""]
     lines += [f"- **Not accepted:** {p}" for p in result["problems"]]
     if result["records"]:
         lines += ["| pack | law | verdict | result |", "|---|---|---|---|"]

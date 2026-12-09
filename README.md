@@ -174,6 +174,19 @@ nullius lookup bcs-gap    # one formula: exact definition, most exact formula, t
 nullius lookup bcs-gap --json
 ```
 
+**Growing the library, in parallel.** Each formula is a spec (`nullius/spec.py`): what it computes, its exact
+definition in a small safe language that Nullius evaluates to any precision (integrals, sums, roots of equations,
+Fermi-Dirac integrals, special functions; never run as code), the limits and published values that anchor it, the
+formulas in use, its lineage and its links. `nullius library --field thermodynamics --count 50 --workers 8` has AI
+agents write specs in parallel; each must pass six checks (units; the same value at 30 and 50 digits; every limit;
+every published value; anchored to an outside source, never to its own arithmetic; no empty limits), then a review by
+an AI from a different maker. Accepted specs go to the shared ledger's `library/specs/`, where every pull request
+checks them again, and each spec without a closed form becomes a problem the hunt works on (`nullius hunt --specs`).
+
+**Connections.** `nullius connect --specs <folder>` has an AI propose relationships between formulas as identities;
+Nullius evaluates both sides at random points to 50 digits; a relationship that holds goes to a literature reviewer.
+One that is not found in print is a **new connection (candidate)**, a finding of its own.
+
 Accuracy comes first: a formula may grow longer and use more exact pieces (series terms, special functions, exact
 fractions) if that makes it more exact. Being more accurate is never, by itself, a claim to be new: a result is called
 new only after it is traced back to the original derivations and the literature.

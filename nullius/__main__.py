@@ -30,6 +30,7 @@ from .packs import PACKS
 
 AUDITORS = "codex-cli:gpt-6-luna,claude-cli:claude-opus-5-5"
 LIBRARY = "https://mark-hallam.github.io/nullius-ledger/formulas/index.json"
+AUTHORS = "claude-cli:claude-opus-5-5,codex-cli:gpt-6-luna"
 
 
 def load_library(source: str) -> dict:
@@ -110,6 +111,8 @@ def main(argv=None):
     vp.add_argument("--out", type=Path)
     hp = sub.add_parser("hunt", help="keep looking for findings, over every problem, until stopped")
     hp.add_argument("packs", nargs="*", help="problems to hunt (default: all)")
+    hp.add_argument("--specs", type=Path, default=None, help="also hunt every formula of the library in this folder "
+                    "of specs (e.g. <ledger>/library/specs)")
     hp.add_argument("--ledger", type=Path, help="your clone of the shared ledger (strongly advised: it gives the bar "
                     "to beat and what others have already tried)")
     hp.add_argument("--proposer", choices=["claude-cli", "api"], default="claude-cli")
@@ -148,6 +151,25 @@ def main(argv=None):
     lk.add_argument("--search", default=None, help="list formulas whose title or description contains this text")
     lk.add_argument("--json", action="store_true", help="print the library entry as JSON (for agents)")
     lk.add_argument("--source", default=LIBRARY, help="the library's index.json: a web address or a local file")
+    sv = sub.add_parser("spec", help="check formula specs (the library's entries): nullius spec FILE ...")
+    sv.add_argument("files", nargs="+", type=Path)
+    lb = sub.add_parser("library", help="build the formula library in parallel: AIs write specs, Nullius checks "
+                        "them, an AI from another maker reviews them")
+    lb.add_argument("--field", action="append", required=True, help="a field, e.g. thermodynamics (repeatable)")
+    lb.add_argument("--count", type=int, default=10, help="formulas per field")
+    lb.add_argument("--workers", type=int, default=6)
+    lb.add_argument("--authors", default=AUTHORS, help="kind:model,kind:model; each spec is reviewed by the next one")
+    lb.add_argument("--existing", type=Path, default=None, help="a folder of specs already in the library")
+    lb.add_argument("--out", type=Path, default=Path("runs") / "library")
+    cn = sub.add_parser("connect", help="look for connections between formulas: proposed by an AI, verified to 50 "
+                        "digits, checked against the literature")
+    cn.add_argument("--specs", type=Path, required=True, help="a folder of specs")
+    cn.add_argument("--count", type=int, default=10)
+    cn.add_argument("--rounds", type=int, default=1)
+    cn.add_argument("--proposer", default="claude-cli:claude-opus-5-5")
+    cn.add_argument("--no-review", action="store_true")
+    cn.add_argument("--reviewer-model", default="claude-opus-5-5", help="the literature reviewer (Claude, with web search)")
+    cn.add_argument("--out", type=Path, default=Path("runs") / "connections")
     rj = sub.add_parser("rejudge", help="re-judge ledger records from scratch; exit 1 if any does not reproduce")
     rj.add_argument("--ledger", type=Path, required=True)
     rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
@@ -182,13 +204,19 @@ def main(argv=None):
     if a.cmd == "hunt":
         from .hunt import Hunt
         from .proposer import make_backend
-        unknown = [n for n in a.packs if n not in PACKS]
+        pool = dict(PACKS)
+        if a.specs:
+            from .spec import load_dir
+            for sid, sp_ in load_dir(a.specs).items():
+                if sid not in pool and not sp_.closed:      # a closed form is already exact: nothing to hunt
+                    pool[sid] = sp_.to_pack(a.out / "spec-data")
+        unknown = [n for n in a.packs if n not in pool]
         if unknown:
             print(f"unknown problem(s): {', '.join(unknown)}; see `nullius packs`")
             return 2
         a.out.mkdir(parents=True, exist_ok=True)
         reviewer = None if a.no_review else make_backend(a.proposer, a.model, a.out, tools=["WebSearch", "WebFetch"])
-        h = Hunt([PACKS[n] for n in (a.packs or PACKS)], a.out, make_backend(a.proposer, a.model, a.out),
+        h = Hunt([pool[n] for n in (a.packs or pool)], a.out, make_backend(a.proposer, a.model, a.out),
                  ledger_dir=a.ledger, per_round=a.per_round, plateau=a.plateau, reviewer=reviewer,
                  do_search=not a.no_search, on_finding=a.on_finding, submit_contributor=a.submit,
                  auditor=auditors(a.auditors, a.out),
@@ -232,6 +260,42 @@ def main(argv=None):
         out.mkdir(parents=True, exist_ok=True)
         (out / "check.json").write_text(json.dumps({"scrutiny": extra, "tuned_audit": audited, "prior_art": prior}, indent=1, default=float))
         return 0 if extra["passed"] else 1
+    if a.cmd == "spec":
+        from .spec import Spec
+        bad = 0
+        for f_ in a.files:
+            try:
+                r = Spec.load(f_).validate()
+            except Exception as exc:  # noqa: BLE001
+                print(f"{f_}: unreadable: {exc}")
+                bad += 1
+                continue
+            print(f"{f_}: {'PASS' if r['passed'] else 'FAIL'}")
+            for c in r["checks"]:
+                print(f"  {'ok ' if c['passed'] else 'NO '} {c['check']}: {c['note']}")
+            bad += not r["passed"]
+        return 1 if bad else 0
+    if a.cmd == "library":
+        from .library_build import Builder
+        existing = [p.stem for p in a.existing.glob("**/*.json")] if a.existing else []
+        b_ = Builder(a.out, auditors(a.authors, a.out), existing=existing, workers=a.workers)
+        for field in a.field:
+            b_.build(field, a.count)
+        return 0
+    if a.cmd == "connect":
+        from . import connect
+        from .proposer import make_backend
+        from .spec import load_dir
+        specs = load_dir(a.specs)
+        if len(specs) < 2:
+            print(f"need at least two specs in {a.specs}")
+            return 1
+        prop = auditors(a.proposer, a.out)[0][1]
+        rev = None if a.no_review else make_backend("claude-cli", a.reviewer_model, a.out, tools=["WebSearch", "WebFetch"])
+        for r in range(a.rounds):
+            print(f"round {r + 1}: {len(specs)} formulas")
+            connect.find(specs, prop, rev, a.out, a.count)
+        return 0
     if a.cmd == "lookup":
         try:
             lib = load_library(a.source)["formulas"]

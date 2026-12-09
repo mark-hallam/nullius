@@ -1,0 +1,219 @@
+"""Build the formula library in parallel: AI agents write specs, Nullius checks them, another AI reviews them.
+
+For a field (thermodynamics, fluids, chemistry ...):
+  1. catalogue  an AI lists well-known formulas of the field that are not in the library yet;
+  2. author     for each, in parallel, an AI writes the spec (nullius.spec): the exact definition in the safe
+                language, limits, published values with sources, the formulas in use, lineage and links;
+  3. check      Nullius runs the spec's six checks (units, 30 vs 50 digits, every limit, every published value,
+                anchored); a spec that fails goes back to its author once, with the failures;
+  4. review     an AI from a different maker than the author reads the spec and says whether the exact
+                definition is the standard one; only "correct" is accepted.
+Accepted specs are written to <out>/specs/<field>/<id>.json; the rest to <out>/rejected/ with the reasons; every step
+is logged to <out>/build.jsonl. Nothing here runs code an AI wrote.
+"""
+from __future__ import annotations
+
+import json
+import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from . import spec as S
+
+EXAMPLE = {
+    "id": "bloch-gruneisen", "title": "Resistivity of a metal against temperature",
+    "computes": "the electron-phonon resistivity of a metal against temperature", "fields": ["materials", "transport"],
+    "plain": "How the electrical resistance of a pure metal grows as it warms.",
+    "target": {"name": "rho", "unit": "kg*m**3/(s**3*A**2)", "meaning": "resistivity"},
+    "inputs": [{"name": "T", "unit": "K", "meaning": "temperature", "range": [2, 500], "scale": "log"},
+               {"name": "Theta", "unit": "K", "meaning": "Bloch-Gruneisen temperature", "range": [100, 400]},
+               {"name": "A", "unit": "kg*m**3/(s**3*A**2)", "meaning": "material coefficient", "range": [1e-8, 4e-8]}],
+    "constants": [],
+    "exact": {"form": "explicit", "expression": "A*(T/Theta)^5*integral(t^5*exp(t)/(exp(t)-1)^2, t, 0, Theta/T)"},
+    "limits": [{"name": "high temperature", "at": {"T": 5000, "Theta": 100, "A": 1e-8}, "form": "A*T/(4*Theta)",
+                "tolerance": 1e-3}],
+    "known_values": [{"at": {"T": 1, "Theta": 1e6, "A": 1}, "value": 1.244313306e-28, "tolerance": 1e-6,
+                      "source": "J_5(infinity) = 5! zeta(5) = 124.4313306 (Bloch 1930)"}],
+    "in_use": [{"name": "Goetsch and co-authors 2012", "expression": "(fitted form with 12 numbers)",
+                "source": "Goetsch et al., 2012"}],
+    "lineage": [{"stage": "exact derivation", "what": "the Bloch-Gruneisen integral", "source": "Bloch, 1930; Gruneisen, 1933"}],
+    "links": [{"to": "bose-einstein-integrals", "type": "built on", "note": "J_5(oo) = 5*Gamma(5)*zeta(5)"}],
+    "sources": ["F. Bloch, Z. Phys. 59, 208 (1930)"],
+}
+
+AUTHOR = ("You write formula specs for the Nullius formula library, a reference of exact physics and chemistry "
+          "formulas for people and AI agents. Precision and honesty matter more than coverage: give only sources you "
+          "are sure of, and write 'to trace' where you are not. Do not use tools. Reply with one JSON object only.")
+REVIEW = ("You review a formula spec for the Nullius formula library. Check that its exact definition is the standard, "
+          "correct one (right physics, right factors, right units, right regime), that its limits and published "
+          "values are right, and that its sources are real. Be strict. Do not use tools. Reply with one JSON object "
+          "only.")
+
+
+def author_prompt(item: dict, existing: list[str], failures: list[str] | None = None) -> str:
+    lines = [
+        f"Write the spec for: {item['title']} ({item.get('why', '')}). Use the id {item['id']!r}.",
+        "",
+        "The format (a JSON object):", S.__doc__.split("The six checks")[0].split("Formula specs:")[1].strip(),
+        "",
+        "The exact definition is written in this language, evaluated by Nullius to any precision:",
+        __import__("nullius.exactlang", fromlist=["x"]).__doc__.split("Functions, beyond")[1].strip(),
+        "",
+        f"Constants a spec may use (list their names in 'constants'): {', '.join(sorted(S.CONSTANTS))}.",
+        "Units are SI base units written like kg*m**2/(s**2*K). Ranges must stay where the definition is valid "
+        "and evaluates quickly. The definition must be THE exact one (for a formula with no closed form: the "
+        "integral, sum, equation or parametric relation it comes from), not an approximation. Give 1 to 3 limits "
+        "(the 'at' point must be far into the limit, and 'form' is the limiting law there) and 1 to 3 published "
+        "values taken from an outside table, handbook or paper (not computed from your own definition), with their source. 'at' gives every independent input (and the parameter, for a parametric spec). "
+        "List the formulas in use, in referee syntax (Python/SymPy with the input names), with their sources.",
+        "Rules that specs most often break: every name in an expression must be a declared input, a listed "
+        "constant, the parameter, or a variable bound by integral/nsum/root (declare material parameters as inputs "
+        "with ranges); no name may be a function or constant name of the language (gamma, zeta, E, pi, root, sum, "
+        "abs ...): write gam, kappa, E_a instead; an expression is never an equation (no '='); no point of the "
+        "ranges, limits or published values may give 0/0, a division by zero or a value outside the definition's "
+        "domain (keep inputs that may be equal in non-overlapping ranges); a parameter-free 'at' must still give every "
+        "independent input; keep integrals smooth so they evaluate in well under a second.",
+        f"'fields': one or more of {', '.join(FIELDS)} (these exact words, most specific first).",
+        f"Ids already in the library (link to them where they relate): {', '.join(existing) or 'none'}",
+        "",
+        "An example of a good spec:", json.dumps(EXAMPLE, indent=1),
+    ]
+    if failures:
+        lines += ["", "Your previous spec failed these checks; fix them:"] + [f"- {f}" for f in failures]
+    return "\n".join(lines)
+
+
+def review_prompt(spec: dict, rebuttal: str | None = None) -> str:
+    return ("The spec:\n" + json.dumps({k: v for k, v in spec.items() if not k.startswith("_")}, indent=1)
+            + (f"\n\nThe author's answer to your earlier review:\n{rebuttal}" if rebuttal else "")
+            + "\n\nNullius has already checked numerically that the definition evaluates, has consistent units, and "
+            "meets its own stated limits and published values; your job is whether those are the RIGHT ones. Reply as "
+            "JSON: {\"verdict\": \"correct\" | \"minor issues\" | \"wrong\" | \"unsure\", \"issues\": "
+            "[{\"issue\": \"...\", \"severity\": \"major\" | \"minor\"}], \"standard_reference\": \"...\"}. "
+            "'wrong' only for a major error in the exact definition, a limit or a published value: name it precisely "
+            "and check your own algebra first (for example x + 2*log10(y) = 0 is the same as x = -2*log10(y)). Also "
+            "major: a published value computed from the spec's own definition instead of taken from an outside table "
+            "or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor.")
+
+
+
+def catalogue_prompt(field: str, n: int, existing: list[str]) -> str:
+    return (f"List {n} well-known formulas of {field} that an engineer or scientist computes with, each with an exact "
+            "definition that can be written as a closed form, an integral, a sum, an equation to solve, or a relation "
+            "through a parameter. Prefer formulas whose everyday form is an approximation of a more exact one. Leave "
+            f"out these, already in the library: {', '.join(existing) or 'none'}. Reply as a JSON array of "
+            '{"id": "short-kebab-case-id", "title": "...", "why": "what it computes, in one line"}.')
+
+
+_MP = threading.Lock()
+FIELDS = ("mechanics", "fluids", "thermodynamics", "chemistry", "electrochemistry", "materials", "transport",
+          "thermoelectrics", "superconductivity", "electromagnetism", "optics", "quantum", "nuclear", "astrophysics",
+          "geophysics", "acoustics", "biophysics", "mathematics")
+
+
+def _json(text: str, kind: str):
+    """The first JSON array or object in a reply (replies sometimes add text or a second object after it)."""
+    start = text.find("[" if kind == "array" else "{")
+    if start < 0:
+        raise ValueError(f"no JSON {kind} in the reply")
+    return json.JSONDecoder().raw_decode(text[start:])[0]
+
+
+class Builder:
+    def __init__(self, out: Path, authors: list[tuple[str, object]], existing: list[str] | None = None,
+                 workers: int = 6, log=print):
+        self.out, self.authors, self.workers, self.log = Path(out), authors, workers, log
+        self.existing = list(existing or [])
+        self._lock = threading.Lock()
+        (self.out / "specs").mkdir(parents=True, exist_ok=True)
+        (self.out / "rejected").mkdir(parents=True, exist_ok=True)
+        self.existing += [p.stem for p in (self.out / "specs").glob("**/*.json")]
+
+    def note(self, event: dict):
+        event["time"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with self._lock, open(self.out / "build.jsonl", "a") as f:
+            f.write(json.dumps(event, default=str) + "\n")
+
+    def catalogue(self, field: str, n: int) -> list[dict]:
+        name, backend = self.authors[0]
+        items = _json(backend("You list formulas. Reply with JSON only.", catalogue_prompt(field, n, self.existing), 0),
+                      "array")
+        items = [i for i in items if isinstance(i, dict) and re.match(r"^[a-z0-9-]{3,60}$", str(i.get("id", "")))
+                 and i["id"] not in self.existing]
+        self.note({"event": "catalogue", "field": field, "by": name, "items": [i["id"] for i in items]})
+        return items[:n]
+
+    def one(self, item: dict, k: int, field: str) -> dict:
+        a_name, author = self.authors[k % len(self.authors)]
+        r_name, reviewer = self.authors[(k + 1) % len(self.authors)]
+        failures, data, result = None, None, None
+        for attempt in (1, 2, 3):
+            try:
+                data = _json(author(AUTHOR, author_prompt(item, self.existing, failures), 0), "object")
+                data["id"] = item["id"]
+                with _MP:                       # mpmath's precision is global: one check at a time
+                    result = S.Spec(data).validate()
+            except Exception as exc:  # noqa: BLE001 - an unreadable or unparsable spec is a failed attempt
+                result = {"passed": False, "checks": [{"check": "readable spec", "passed": False,
+                                                        "note": f"{type(exc).__name__}: {str(exc)[:300]}"}]}
+            if result["passed"]:
+                break
+            failures = [f"{c['check']}: {c['note']}" for c in result["checks"] if not c["passed"]]
+        rec = {"id": item["id"], "field": field, "author": a_name, "checks": result}
+        accepted = False
+        if result["passed"]:
+            review = self._review(reviewer, data)
+            if review["verdict"] in ("wrong", "unsure"):
+                # once: the author fixes the error or answers it, Nullius checks again, the same reviewer looks again
+                ask = ("A reviewer from another AI maker found these issues in your spec:\n"
+                       + json.dumps(review.get("issues"), indent=1) + "\nIf an issue is right, fix the spec; if it is "
+                       "wrong, keep that part and explain why in a field \"_rebuttal\". Reply with the whole spec as one "
+                       "JSON object.\n\nYour spec:\n" + json.dumps({k: v for k, v in data.items() if not k.startswith("_c")}))
+                try:
+                    revised = _json(author(AUTHOR, ask, 0), "object")
+                    revised["id"] = item["id"]
+                    with _MP:
+                        res2 = S.Spec(revised).validate()
+                    if res2["passed"]:
+                        data, result = revised, res2
+                        review = self._review(reviewer, data, str(revised.get("_rebuttal", "")) or None)
+                        rec["revised"] = True
+                except Exception as exc:  # noqa: BLE001
+                    rec["revision_error"] = str(exc)[:300]
+            rec["review"] = {"by": r_name, **review}
+            accepted = review["verdict"] in ("correct", "minor issues")
+        rec["accepted"] = accepted
+        data = data or {}
+        data["_checked"] = {"checks": result, "review": rec.get("review"), "author": a_name}
+        folder = re.sub(r"[^a-z0-9]+", "-", str((data.get("fields") or [field])[0]).lower()).strip("-") or "general"
+        where = self.out / ("specs" if accepted else "rejected") / (folder if accepted else "") / f"{item['id']}.json"
+        where.parent.mkdir(parents=True, exist_ok=True)
+        where.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+        if accepted:
+            with self._lock:
+                self.existing.append(item["id"])
+        self.note({"event": "spec", **{k: rec[k] for k in ("id", "field", "author", "accepted")},
+                   "failed": [c["check"] for c in result["checks"] if not c["passed"]],
+                   "review": (rec.get("review") or {}).get("verdict")})
+        self.log(f"  {'accepted' if accepted else 'rejected'}: {item['id']}"
+                 + ("" if accepted else f" ({', '.join(c['check'] for c in result['checks'] if not c['passed']) or 'review: ' + str((rec.get('review') or {}).get('verdict'))})"))
+        return rec
+
+    def _review(self, reviewer, data, rebuttal=None) -> dict:
+        try:
+            review = _json(reviewer(REVIEW, review_prompt(data, rebuttal), 0), "object")
+            review["verdict"] = str(review.get("verdict", "")).lower().strip()
+        except Exception as exc:  # noqa: BLE001
+            review = {"verdict": "unsure", "issues": [{"issue": f"review failed: {exc}"[:300], "severity": "major"}]}
+        return review
+
+    def build(self, field: str, n: int) -> dict:
+        items = self.catalogue(field, n)
+        self.log(f"{field}: {len(items)} formula(s) to write, {self.workers} at a time")
+        with ThreadPoolExecutor(self.workers) as pool:
+            recs = list(pool.map(lambda kv: self.one(kv[1], kv[0], field), enumerate(items)))
+        acc = sum(r["accepted"] for r in recs)
+        self.log(f"{field}: {acc} accepted, {len(recs) - acc} rejected -> {self.out}")
+        return {"field": field, "accepted": acc, "rejected": len(recs) - acc}

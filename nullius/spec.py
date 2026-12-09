@@ -1,0 +1,354 @@
+"""Formula specs: one JSON file per formula, the unit of the Nullius formula library.
+
+A spec says what a formula computes, its exact definition (in nullius.exactlang, evaluated by Nullius to any
+precision, never run as code), the limits and published values that anchor that definition, the formulas in use, its
+lineage and its links. A spec that passes validate() becomes a library entry and, through to_pack(), a problem the
+hunt can work on with no hand-written code: its exact points are computed from the definition.
+
+    {"id": "bloch-gruneisen", "title": "...", "computes": "...", "fields": ["materials"],
+     "target": {"name": "rho", "unit": "kg*m**3/(s**3*A**2)", "meaning": "resistivity"},
+     "inputs": [{"name": "T", "unit": "K", "meaning": "temperature", "range": [1, 1000], "scale": "log"}, ...],
+     "constants": ["k_B"],
+     "exact": {"form": "explicit", "expression": "A*(T/Theta)^5*integral(t^5*exp(t)/(exp(t)-1)^2, t, 0, Theta/T)"}
+         or {"form": "parametric", "parameter": "eta", "range": [-20, 40], "scale": "linear",
+             "inputs": {"S": "k_B/e*(2*fermi(1, eta)/fermi(0, eta) - eta)"}, "target": "..."},
+     "limits": [{"name": "high temperature", "at": {"T": 1000, "Theta": 100, "A": 1}, "form": "A*T/(4*Theta)",
+                 "tolerance": 0.01}],
+     "known_values": [{"at": {...}, "value": 124.43, "tolerance": 1e-4, "source": "..."}],
+     "in_use": [{"name": "...", "expression": "...", "source": "..."}],
+     "lineage": [{"stage": "...", "what": "...", "source": "..."}],
+     "links": [{"to": "<id or piece>", "type": "uses | built on | limit of | same structure | ...", "note": "..."}],
+     "sources": ["..."]}
+
+The six checks (validate): it parses with only the declared names; its units are consistent; it evaluates to the
+same value at 30 and 50 digits; every stated limit holds; every published value is reproduced; and at least one
+limit and one published value with its source are given, so the definition is anchored outside the spec itself.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import re
+from fractions import Fraction
+from pathlib import Path
+
+import mpmath as mp
+import numpy as np
+
+from . import exactlang as X
+
+# SI constants a spec may use: (value, unit, meaning). Values are exact strings, or expressions in exact ones, so that
+# identities between them (R/F = k_B/e) hold to every digit: exact by definition since 2019, or CODATA 2022.
+CONSTANTS = {
+    "h": ("6.62607015e-34", "kg*m**2/s", "Planck constant"),
+    "hbar": ("h/(2*pi)", "kg*m**2/s", "reduced Planck constant"),
+    "k_B": ("1.380649e-23", "kg*m**2/(s**2*K)", "Boltzmann constant"),
+    "e": ("1.602176634e-19", "A*s", "elementary charge"),
+    "c": ("299792458", "m/s", "speed of light"),
+    "N_A": ("6.02214076e23", "1/mol", "Avogadro constant"),
+    "R": ("N_A*k_B", "kg*m**2/(s**2*K*mol)", "molar gas constant"),
+    "F": ("N_A*e", "A*s/mol", "Faraday constant"),
+    "G": ("6.67430e-11", "m**3/(kg*s**2)", "gravitational constant (CODATA 2022)"),
+    "m_e": ("9.1093837139e-31", "kg", "electron mass (CODATA 2022)"),
+    "m_p": ("1.67262192595e-27", "kg", "proton mass (CODATA 2022)"),
+    "eps0": ("8.8541878188e-12", "s**4*A**2/(kg*m**3)", "vacuum permittivity (CODATA 2022)"),
+    "mu0": ("1.25663706127e-6", "kg*m/(s**2*A**2)", "vacuum permeability (CODATA 2022)"),
+    "sigma_SB": ("2*pi^5*k_B^4/(15*h^3*c^2)", "kg/(s**3*K**4)", "Stefan-Boltzmann constant"),
+    "g_n": ("9.80665", "m/s**2", "standard gravity"),
+}
+
+
+def constant(name: str, digits: int = 60):
+    """The constant's value to `digits` digits."""
+    with mp.workdps(digits):
+        names = set(CONSTANTS)
+        env = {}
+        for k in ("h", "k_B", "e", "c", "N_A"):
+            env[k] = mp.mpf(CONSTANTS[k][0])
+        return X.evaluate(X.parse(CONSTANTS[name][0], names), env, digits)
+
+
+def constant_values(digits: int = 60) -> dict:
+    return {k: constant(k, digits) for k in CONSTANTS}
+
+
+N_DATA, N_DENSE, CYCLE = 80, 400, 4
+SELF_MADE = re.compile(r"(computed|calculated|derived|evaluated|follows)\s+(directly\s+)?(from|with|using|by)\s+(the|this|"
+                       r"its|our)?\s*(stated|spec|own|closed|definition|formula|exact|above|same)|identity of the "
+                       r"definition|by definition", re.I)
+NOT_CLOSED = {"integral", "nsum", "root", "fermi", "polylog", "lambertw"}
+FLOOR = 1e-3
+
+
+class SpecError(ValueError):
+    pass
+
+
+# ------------------------------------------------------------------------------------------------- units
+def _unit(text: str) -> tuple:
+    from .units import parse_unit
+    return tuple(Fraction(int(x.p), int(x.q)) if hasattr(x, "p") else Fraction(x) for x in parse_unit(text))
+
+
+ZERO = (Fraction(0),) * 7
+
+
+def _dims(e, d: dict):
+    """Dimension of an exactlang tree; variables bound by integral / nsum / root are dimensionless."""
+    import sympy as sp
+    if e.is_Symbol:
+        return d.get(e.name, ZERO)
+    if e.is_Number or e in (sp.pi, sp.E, sp.EulerGamma, sp.oo):
+        return ZERO
+    if e.is_Add:
+        ds = [_dims(a, d) for a in e.args]
+        for a, x in zip(e.args[1:], ds[1:]):
+            if x != ds[0]:
+                raise SpecError(f"adds quantities of different units (term {str(a)[:50]})")
+        return ds[0]
+    if e.is_Mul:
+        out = ZERO
+        for a in e.args:
+            out = tuple(p + q for p, q in zip(out, _dims(a, d)))
+        return out
+    if e.is_Pow:
+        base, ex = e.args
+        db = _dims(base, d)
+        if ex.is_Rational:
+            return tuple(p * Fraction(int(ex.p), int(ex.q)) for p in db)
+        if db != ZERO or _dims(ex, d) != ZERO:
+            raise SpecError(f"a non-numeric power needs a dimensionless base and exponent ({str(e)[:50]})")
+        return ZERO
+    if isinstance(e, sp.Function):
+        name, a = e.func.__name__, e.args
+        if name in X.BINDING:
+            inner = {**d, a[1].name: ZERO}
+            for lim in a[2:]:
+                if _dims(lim, d) != ZERO:
+                    raise SpecError(f"{name}(): the limits must be dimensionless")
+            body = _dims(a[0], inner)
+            return ZERO if name == "root" else body
+        if name == "abs":
+            return _dims(a[0], d)
+        if name == "sqrt":
+            return tuple(p / 2 for p in _dims(a[0], d))
+        for x in a:
+            if _dims(x, d) != ZERO:
+                raise SpecError(f"{name}() of a quantity with units")
+        return ZERO
+    raise SpecError(f"cannot find the units of {str(e)[:50]}")
+
+
+# ------------------------------------------------------------------------------------------------- the spec
+class Spec:
+    def __init__(self, data: dict, path: Path | None = None):
+        self.data, self.path = data, path
+        for key in ("id", "title", "computes", "fields", "target", "inputs", "exact"):
+            if key not in data:
+                raise SpecError(f"the spec has no {key!r}")
+        self.id = str(data["id"])
+        self.inputs = data["inputs"]
+        self.constants = [c for c in data.get("constants", [])]
+        for c in self.constants:
+            if c not in CONSTANTS:
+                raise SpecError(f"unknown constant {c!r}; available: {', '.join(CONSTANTS)}")
+        ex = data["exact"]
+        self.form = ex.get("form", "explicit")
+        self.param = ex.get("parameter") if self.form == "parametric" else None
+        self.names = {i["name"] for i in self.inputs} | set(self.constants) | ({self.param} if self.param else set())
+        self.target = X.parse(ex["target"] if self.form == "parametric" else ex["expression"], self.names)
+        self.dependent = {k: X.parse(v, self.names) for k, v in (ex.get("inputs") or {}).items()} if self.param else {}
+        for k in self.dependent:
+            if k not in {i["name"] for i in self.inputs}:
+                raise SpecError(f"parametric input {k!r} is not a declared input")
+        self.independent = [i for i in self.inputs if i["name"] not in self.dependent]
+        for i in self.independent:
+            if not (isinstance(i.get("range"), list) and len(i["range"]) == 2):
+                raise SpecError(f"input {i['name']!r} needs a range [low, high]")
+
+    @property
+    def closed(self) -> bool:
+        """The exact definition is itself a closed form: nothing for the hunt to improve."""
+        used = X.functions_used(self.target).union(*(X.functions_used(e) for e in self.dependent.values()))
+        return not self.param and not (used & NOT_CLOSED)
+
+    @classmethod
+    def load(cls, path: Path) -> "Spec":
+        return cls(json.loads(Path(path).read_text()), Path(path))
+
+    def env(self, point: dict) -> dict:
+        vals = constant_values()
+        out = {c: vals[c] for c in self.constants}
+        out.update(point)
+        return out
+
+    def value(self, point: dict, digits: int = 30):
+        """(inputs, target) at a point: the point gives every independent input, and the parameter if any."""
+        env = self.env(point)
+        with mp.workdps(digits):
+            for k, e in self.dependent.items():
+                env[k] = X.evaluate(e, env, digits)
+            y = X.evaluate(self.target, env, digits)
+        return {i["name"]: env[i["name"]] for i in self.inputs}, y
+
+    def grid(self, n: int) -> list[dict]:
+        """n points: the first independent input (or the parameter) swept, the others cycled over CYCLE values."""
+        def sweep(lo, hi, scale, m):
+            return (np.geomspace(lo, hi, m) if scale == "log" else np.linspace(lo, hi, m)).tolist()
+        if self.param:
+            ex = self.data["exact"]
+            main, rest = (self.param, *ex["range"], ex.get("scale", "linear")), self.independent
+        else:
+            first = self.independent[0]
+            main, rest = (first["name"], *first["range"], first.get("scale", "linear")), self.independent[1:]
+        xs = sweep(main[1], main[2], main[3], n)
+        cyc = {i["name"]: sweep(*i["range"], i.get("scale", "linear"), CYCLE) for i in rest}
+        return [{main[0]: x, **{k: v[j % CYCLE] for k, v in cyc.items()}} for j, x in enumerate(xs)]
+
+    # -------------------------------------------------------------------------- the six checks
+    def validate(self, digits=(30, 50), samples: int = 5) -> dict:
+        checks = []
+
+        def add(name, ok, note):
+            checks.append({"check": name, "passed": bool(ok), "note": note})
+
+        add("parses with only the declared names", True, f"{len(self.names)} names")
+        try:
+            d = {i["name"]: _unit(i["unit"]) for i in self.inputs}
+            d.update({c: _unit(CONSTANTS[c][1]) for c in self.constants})
+            if self.param:
+                d[self.param] = ZERO
+            for k, e in self.dependent.items():
+                if _dims(e, d) != d[k]:
+                    raise SpecError(f"the parametric expression for {k} does not have the units of {k}")
+            got, want = _dims(self.target, d), _unit(self.data["target"]["unit"])
+            if got != want:
+                raise SpecError(f"the exact definition has units {got}, the target {self.data['target']['unit']}")
+            for lim in self.data.get("limits", []):
+                if _dims(X.parse(lim["form"], self.names), d) != want:
+                    raise SpecError(f"limit {lim.get('name')!r} does not have the target's units")
+            add("units are consistent", True, "target, parametric inputs and limits")
+        except (SpecError, X.ExactError, ValueError) as exc:
+            add("units are consistent", False, str(exc)[:300])
+        pts = self.grid(samples)
+        worst, bad = 0.0, None
+        for p in pts:
+            try:
+                (_, a), (_, b) = self.value(p, digits[0]), self.value(p, digits[1])
+                if not (mp.isfinite(a) and mp.isfinite(b)) or b == 0:
+                    bad = f"no finite value at {p}"
+                    break
+                with mp.workdps(digits[1] + 10):
+                    worst = max(worst, float(abs(a / b - 1)))
+            except Exception as exc:  # noqa: BLE001 - a definition that does not evaluate fails the check
+                bad = f"{type(exc).__name__} at {p}: {str(exc)[:200]}"
+                break
+        add(f"same value at {digits[0]} and {digits[1]} digits", bad is None and worst < 1e-20,
+            bad or f"largest difference {worst:.1e} over {samples} points")
+        lims = self.data.get("limits", [])
+        for lim in lims:
+            try:
+                _, y = self.value(lim["at"], digits[0])
+                f = X.evaluate(X.parse(lim["form"], self.names), self.env({**lim["at"], **self.value(lim["at"])[0]}))
+                with mp.workdps(40):
+                    rel = float(abs(f / y - 1))
+                tol = float(lim.get("tolerance", 1e-3))
+                add(f"limit: {lim.get('name', '')}", rel <= tol, f"form vs exact {rel:.2e} (allowed {tol:g})")
+            except Exception as exc:  # noqa: BLE001
+                add(f"limit: {lim.get('name', '')}", False, str(exc)[:200])
+        vals = self.data.get("known_values", [])
+        for kv in vals:
+            try:
+                _, y = self.value(kv["at"], digits[0])
+                rel = float(abs(y / mp.mpf(kv["value"]) - 1))
+                tol = float(kv.get("tolerance", 1e-4))
+                add(f"published value ({kv.get('source', 'no source')})", rel <= tol and bool(kv.get("source")),
+                    f"exact {mp.nstr(y, 10)} vs published {kv['value']} ({rel:.1e}, allowed {tol:g})")
+            except Exception as exc:  # noqa: BLE001
+                add(f"published value ({kv.get('source', '')})", False, str(exc)[:200])
+        external = [v for v in vals if v.get("source") and not SELF_MADE.search(str(v["source"]))]
+        add("anchored: at least one limit and one published value from an outside source", bool(lims) and bool(external),
+            f"{len(lims)} limit(s), {len(external)} of {len(vals)} published value(s) from an outside source "
+            "(a value computed from the spec's own definition anchors nothing)")
+        defn = re.sub(r"\s+", "", str(self.data["exact"].get("expression") or self.data["exact"].get("target")))
+        empty = [lim.get("name", "") for lim in lims if re.sub(r"\s+", "", str(lim.get("form", ""))) == defn]
+        add("every limit is a different law from the definition", not empty,
+            f"limit(s) that only restate the definition: {', '.join(empty)}" if empty else f"{len(lims)} limit(s)")
+        return {"id": self.id, "passed": all(c["passed"] for c in checks), "checks": checks}
+
+    # -------------------------------------------------------------------------- the spec as a hunt problem
+    def data_file(self, cache: Path) -> Path:
+        """Exact points, computed once and cached by the spec's own hash."""
+        tag = hashlib.sha256(json.dumps(self.data, sort_keys=True).encode()).hexdigest()[:16]
+        path = Path(cache) / f"{self.id}-{tag}.csv"
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            names = [i["name"] for i in self.inputs]
+            rows = []
+            for kind, n in (("data", N_DATA), ("dense", N_DENSE)):
+                for p in self.grid(n):
+                    xs, y = self.value(p, 30)
+                    rows.append([kind] + [mp.nstr(xs[k], 20) for k in names] + [mp.nstr(y, 20)])
+            with open(path, "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["kind"] + names + [self.data["target"]["name"]])
+                w.writerows(rows)
+        return path
+
+    def to_pack(self, cache: Path):
+        from .engine import Pack, Sym
+        from .packs._exact import simulate_exact
+        path = self.data_file(cache)
+        names, tname = [i["name"] for i in self.inputs], self.data["target"]["name"]
+
+        def rows(kind):
+            r = [x for x in csv.DictReader(open(path)) if x["kind"] == kind]
+            return {k: np.array([float(x[k]) for x in r]) for k in names}, np.array([float(x[tname]) for x in r])
+
+        def load():
+            Xd, y = rows("data")
+            return {"X": Xd, "y": y, "sy": np.zeros(len(y)), "sx": {}, "train": np.arange(len(y)) % 2 == 0,
+                    "labels": [", ".join(f"{k} = {Xd[k][i]:.4g}" for k in names) for i in range(len(y))]}
+        load.data_path = path
+
+        def far():
+            out = []
+            for lim in self.data.get("limits", []):
+                xs, y = self.value(lim["at"], 30)
+                f = X.evaluate(X.parse(lim["form"], self.names), self.env({**lim["at"], **xs}))
+                with mp.workdps(40):
+                    if abs(y - f) <= mp.mpf(1e-12) * abs(y):   # no deviation left to compare an approach with:
+                        continue                               # the point is checked by validate() only
+                out.append((lim.get("name", "limit"), {k: np.array([float(xs[k])]) for k in names}, float(y), float(f)))
+            return out
+
+        use = (self.data.get("in_use") or [{}])[0]
+        return Pack(
+            name=self.id, title=self.data["title"],
+            question=(f"Find a closed-form law for {tname}: {self.data['computes']}. The exact relation is "
+                      f"{self.data['exact'].get('expression') or self.data['exact'].get('target')}"
+                      + (f" with {', '.join(f'{k} = {v}' for k, v in self.data['exact']['inputs'].items())}, "
+                         f"{self.param} running over {self.data['exact']['range']}" if self.param else "")
+                      + (f". The formula in use ({use.get('name')}): {use.get('expression')}" if use else "")
+                      + ". Wanted: the most exact closed form, good to 0.1% or better everywhere."),
+            target=Sym(tname, self.data["target"]["unit"], self.data["target"].get("meaning", "")),
+            inputs=[Sym(i["name"], i["unit"], i.get("meaning", "")) for i in self.inputs],
+            constants=[Sym(c, CONSTANTS[c][1], CONSTANTS[c][2], float(constant(c))) for c in self.constants],
+            load=load, simulate=simulate_exact(lambda: rows("dense"), far), floor=FLOOR,
+            reference=use.get("expression", ""),
+            data_note=f"{N_DATA} points of the exact relation (30-digit arithmetic, from the spec); 0.1% floor; "
+                      "fits on even rows, scored on odd rows.",
+            sim_note=f"Largest relative error over {N_DENSE} exact points below 0.1%, and the deviation from each "
+                     "stated limit must match the exact deviation to 2%.")
+
+
+def load_dir(directory: Path) -> dict[str, Spec]:
+    out = {}
+    for p in sorted(Path(directory).glob("**/*.json")):
+        try:
+            s = Spec.load(p)
+            out[s.id] = s
+        except (SpecError, X.ExactError, KeyError, json.JSONDecodeError):
+            continue
+    return out
