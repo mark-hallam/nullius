@@ -46,11 +46,12 @@ class ExactError(ValueError):
     """An exact definition is unreadable, unsafe or cannot be evaluated."""
 
 
-def parse(text: str, names: set[str]) -> sp.Expr:
+def parse(text: str, names: set[str], internal: bool = False) -> sp.Expr:
     """Parse with a whitelist: the given variable names, the functions and constants above, numbers, operators."""
     text = str(text).replace("^", "**")
-    if not text.strip() or len(text) > MAX_LEN:
-        raise ExactError(f"expression empty or longer than {MAX_LEN} characters")
+    limit_len, limit_tokens = (MAX_LEN * 20, MAX_TOKENS * 20) if internal else (MAX_LEN, MAX_TOKENS)
+    if not text.strip() or len(text) > limit_len:
+        raise ExactError(f"expression empty or longer than {limit_len} characters")
     allowed, pos, count, seen = set(names) | FUNCTIONS | set(CONSTANTS), 0, 0, set()
     while pos < len(text):
         m = _TOKEN.match(text, pos)
@@ -67,8 +68,8 @@ def parse(text: str, names: set[str]) -> sp.Expr:
             raise ExactError("numeric literal too long")
         count += not m.group("ws")
         pos = m.end()
-    if count > MAX_TOKENS:
-        raise ExactError(f"more than {MAX_TOKENS} tokens")
+    if count > limit_tokens:
+        raise ExactError(f"more than {limit_tokens} tokens")
     local = {n: sp.Symbol(n) for n in set(names) | seen}
     local.update({f: sp.Function(f) for f in FUNCTIONS})
     local.update(CONSTANTS)

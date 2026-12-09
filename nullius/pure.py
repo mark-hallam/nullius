@@ -15,10 +15,10 @@ The tree is canonical: two writings of the same expression that SymPy puts in th
 give the same tree, and so the same fingerprint (sha256 of the tree, the symbols' units and the constants). The
 canonical tree is accepted only if it agrees with the formula as written at every test point to 1e-40.
 
-Generated from the master, never copied by hand: the text form (Nullius's exact language, which parses back to the
-same tree), LaTeX and presentation MathML for people, and Python code with mpmath that computes the formula to any
-precision. check() proves the round trip (text -> tree -> the same fingerprint) and that the Python code and the
-tree give the same value at every test point; LaTeX and MathML are display forms, printed from the same tree.
+Generated from the master, never copied by hand: the text form (Nullius's exact language), LaTeX and presentation
+MathML for people, and Python code with mpmath that computes the formula to any precision. Every form is checked:
+the text, the LaTeX and the MathML are each read back (by readers that know exactly the notation printed here) and
+must give the identical master tree, and the Python code must give the same value as the tree at every test point.
 
 Test values: inputs and the exact value to 30 digits at 20 points, so any copy of the formula, in any program, can be
 checked against the original.
@@ -68,13 +68,15 @@ def _written_decimals(text: str) -> dict:
     return out
 
 
-def canonical(text: str, names: set[str]) -> sp.Expr:
+def canonical(text: str, names: set[str], internal: bool = False) -> sp.Expr:
     """The expression as SymPy's normal form, with every decimal as the exact rational of its written digits."""
-    expr = X.parse(text, names)                          # the whitelist and the binding rules
+    expr = X.parse(text, names, internal)                # the whitelist and the binding rules
     # A written decimal (a tuned number unless shown to be theory) is held apart while the expression is
     # normalised, so that it never merges with exact numbers: (2*sinh(s/2)/0.7)^(29/5) must not become
     # 6400000/117649*sinh(s/2)^(29/5), where the tuned 0.7 can no longer be seen.
-    exact = expr.xreplace({f: decimal_symbol(f) for f in expr.atoms(sp.Float)})
+    from sympy.core.parameters import distribute
+    with distribute(False):
+        exact = expr.xreplace({f: decimal_symbol(f) for f in expr.atoms(sp.Float)})
 
     def rebuild(e):                                      # bottom up, with SymPy's evaluation: its normal form
         if not e.args:
@@ -82,8 +84,14 @@ def canonical(text: str, names: set[str]) -> sp.Expr:
         args = [rebuild(a) for a in e.args]
         if isinstance(e, sp.Function) and e.func.__name__ in SYMPY_FUNCTIONS:
             return SYMPY_FUNCTIONS[e.func.__name__](*args)   # sqrt(x) is x^(1/2), always, as SymPy writes it
-        return e.func(*args)
-    return rebuild(exact)
+        out = e.func(*args)
+        if out.is_Pow and out.base.is_Mul and out.exp.is_Integer:
+            # (a*b)^n = a^n * b^n exactly for a whole number n: one normal form for (13*x)/(1728*y) and
+            # (13/1728)*x/y. Not done for fractional n, where it can be false for negative numbers.
+            out = sp.Mul(*[sp.Pow(f_, out.exp) for f_ in out.base.args])
+        return out
+    with distribute(False):                              # SymPy would turn 1728*(1 + x) into 1728 + 1728*x, so the
+        return rebuild(exact)                            # normal form would depend on how a formula is written
 
 
 # The standard functions in SymPy's own form, so that each has one way of being written (SymPy itself turns
@@ -295,13 +303,13 @@ def latex(t: dict, parent: int = 0) -> str:
     if "sym" in t:
         return _latex_sym(t["sym"]) if not t["sym"].startswith("_b") else f"u_{{{t['sym'][2:]}}}"
     if "const" in t:
-        return {"pi": "\\pi", "E": "e", "euler_gamma": "\\gamma", "oo": "\\infty"}[t["const"]]
+        return {"pi": "\\pi", "E": "\\mathrm{e}", "euler_gamma": "\\gamma", "oo": "\\infty"}[t["const"]]
     if "num" in t:
         if "written" in t:
             return t["written"]
         p, _, q = t["num"].partition("/")
-        return (f"\\frac{{{p.lstrip('-')}}}{{{q}}}" if q else p.lstrip("-")) if not p.startswith("-") or parent == 0 \
-            else f"-{latex({'num': t['num'][1:]}, 0)}"
+        body = f"\\frac{{{p.lstrip('-')}}}{{{q}}}" if q else p.lstrip("-")
+        return f"-{body}" if p.startswith("-") else body       # a negative number keeps its sign, wherever it sits
     if "op" in t:
         op, a = t["op"], t["args"]
         if op == "+":
@@ -321,21 +329,21 @@ def latex(t: dict, parent: int = 0) -> str:
         if _neg_power(t):
             return f"\\frac{{1}}{{{latex(_inverse(t), 2)}}}"
         base = latex(b, 4)
-        if "op" in b or ("num" in b and "/" in b["num"]):
+        if "op" in b or ("num" in b and ("/" in b["num"] or b["num"].startswith("-"))):
             base = f"\\left({latex(b)}\\right)"
-        return f"{base}^{{{latex(ex)}}}"
+        return f"{{{base}}}^{{{latex(ex)}}}"                  # braced base: {e}^{2} is a power of e, e^{x} is exp
     f, a = t["fn"], t["args"]
     var = lambda: (f"u_{{{t['var'][2:]}}}")
     if f == "integral":
         return f"\\int_{{{latex(a[1])}}}^{{{latex(a[2])}}} {latex(a[0])} \\, d{var()}"
     if f == "nsum":
-        return f"\\sum_{{{var()}={latex(a[1])}}}^{{{latex(a[2])}}} {latex(a[0], 2)}"
+        return f"\\sum_{{{var()}={latex(a[1])}}}^{{{latex(a[2])}}} \\left[{latex(a[0])}\\right]"
     if f == "root":
         return f"\\operatorname{{root}}_{{{var()} \\approx {latex(a[1])}}}\\left[{latex(a[0])} = 0\\right]"
     if f == "fermi":
         return f"\\mathcal{{F}}_{{{latex(a[0])}}}\\left({latex(a[1])}\\right)"
     if f in ("besselk", "besseli", "besselj", "bessely"):
-        return f"{f[-1].upper()}_{{{latex(a[0])}}}\\left({latex(a[1])}\\right)"
+        return f"\\operatorname{{{f[-1].upper()}}}_{{{latex(a[0])}}}\\left({latex(a[1])}\\right)"
     if f == "zeta":
         return f"\\zeta\\left({latex(a[0])}\\right)"
     if f == "gamma":
@@ -345,7 +353,7 @@ def latex(t: dict, parent: int = 0) -> str:
     if f == "abs":
         return f"\\left|{latex(a[0])}\\right|"
     if f == "exp":
-        return f"e^{{{latex(a[0])}}}"
+        return f"\\mathrm{{e}}^{{{latex(a[0])}}}"
     name = {"log": "\\ln", "sin": "\\sin", "cos": "\\cos", "tan": "\\tan", "sinh": "\\sinh",
             "cosh": "\\cosh", "tanh": "\\tanh"}.get(f, f"\\operatorname{{{f}}}")
     return f"{name}\\left({', '.join(latex(x) for x in a)}\\right)"
@@ -373,7 +381,9 @@ def mathml(t: dict, lhs: str | None = None) -> str:
         if "sym" in t:
             return sym(t["sym"])
         if "const" in t:
-            return mi({"pi": "&#x3C0;", "E": "e", "euler_gamma": "&#x3B3;", "oo": "&#x221E;"}[t["const"]])
+            if t["const"] == "E":
+                return '<mi mathvariant="normal">e</mi>'
+            return mi({"pi": "&#x3C0;", "euler_gamma": "&#x3B3;", "oo": "&#x221E;"}[t["const"]])
         if "num" in t:
             if "written" in t:
                 return f"<mn>{t['written']}</mn>"
@@ -414,15 +424,18 @@ def mathml(t: dict, lhs: str | None = None) -> str:
             return row(f"<munderover><mo>&#x2211;</mo>{row(sym(t['var']), '<mo>=</mo>', go(a[1]))}{go(a[2])}"
                        "</munderover>", go(a[0], 2))
         if f == "exp":
-            return f"<msup>{mi('e')}{go(a[0])}</msup>"
+            return f'<msup><mi mathvariant="normal">e</mi>{go(a[0])}</msup>'
         if f in ("besselk", "besseli", "besselj", "bessely"):
-            return row(f"<msub>{mi(f[-1].upper())}{go(a[0])}</msub>", par(go(a[1])))
+            return row(f'<msub><mi mathvariant="normal">{f[-1].upper()}</mi>{go(a[0])}</msub>', par(go(a[1])))
         if f == "fermi":
             return row(f"<msub><mi mathvariant=\"script\">F</mi>{go(a[0])}</msub>", par(go(a[1])))
         if f == "abs":
             return row("<mo>|</mo>", go(a[0]), "<mo>|</mo>")
+        if f == "root":                                  # root(f, x, x0): the variable is shown, as in the text form
+            return row('<mi mathvariant="normal">root</mi>',
+                       par(row(go(a[0]), "<mo>,</mo>", sym(t["var"]), "<mo>,</mo>", go(a[1]))))
         name = {"zeta": "&#x3B6;", "gamma": "&#x393;", "log": "ln", "polylog": "Li"}.get(f, f)
-        return row(mi(name), par(row(*sum(([go(x), "<mo>,</mo>"] for x in a), [])[:-1])))
+        return row(f'<mi mathvariant="normal">{name}</mi>', par(row(*sum(([go(x), "<mo>,</mo>"] for x in a), [])[:-1])))
     body = go(t)
     if lhs:
         body = row(sym(lhs), "<mo>=</mo>", body)
@@ -467,10 +480,10 @@ def fingerprint(definition, symbols: dict, constants: list[str]) -> str:
     return "nff1:" + hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def _tree_of(src: str, names: set[str]) -> tuple[dict, sp.Expr, sp.Expr]:
+def _tree_of(src: str, names: set[str], internal: bool = False) -> tuple[dict, sp.Expr, sp.Expr]:
     written = _written_decimals(src)
-    raw = X.parse(src, names)
-    canon = _rename(canonical(src, names))
+    raw = X.parse(src, names, internal)
+    canon = _rename(canonical(src, names, internal))
     tree = to_tree(canon, written)
     numeric = canon.xreplace({x: sp.Rational(_is_decimal(x.name).numerator, _is_decimal(x.name).denominator)
                               for x in canon.free_symbols if _is_decimal(x.name) is not None})
@@ -548,6 +561,13 @@ def _test_and_check(pure, raws, points, env, names):
     round_trip = all(_tree_of(src, names)[0] == t for src, t in
                      ((pure["text"][k], parts[k]) for k in parts))
     checks.append({"check": "text form parses back to the same tree", "passed": round_trip})
+    for label, reader, forms in (("LaTeX", latex_read, pure["latex"]), ("MathML", mathml_read, pure["mathml"])):
+        try:
+            ok = all(_tree_of(reader(forms[k], names), names, internal=True)[0] == parts[k] for k in parts)
+            note = ""
+        except Exception as exc:  # noqa: BLE001 - a form that cannot be read back fails its check
+            ok, note = False, f"{type(exc).__name__}: {str(exc)[:160]}"
+        checks.append({"check": f"{label} form reads back to the same tree", "passed": ok, **({"note": note} if note else {})})
     values = []
     ns = {"mp": mp, "__builtins__": {}}
     funcs = {}
@@ -669,3 +689,427 @@ def for_library(specs_dir, ledger_dir, out_dir, log=print) -> dict:
             failed.append(f"{sid}: {type(exc).__name__}: {str(exc)[:200]}")
             log(f"  {sid}: FAILED: {failed[-1]}")
     return {"written": done, "failed": failed}
+
+
+# ---------------------------------------------------------------------------------------------- read-back
+# LaTeX and MathML are read back into the exact language and must give the identical master tree, so every
+# generated form is checked, not just printed. The readers know exactly the notation this module prints.
+
+def _latex_tokens(s: str) -> list[str]:
+    out, i = [], 0
+    while i < len(s):
+        c = s[i]
+        if c.isspace():
+            out.append(" ")
+            while i < len(s) and s[i].isspace():
+                i += 1
+            continue
+        if c == "\\":
+            j = i + 1
+            while j < len(s) and s[j].isalpha():
+                j += 1
+            if j == i + 1:                                 # \, \; and the like
+                j += 1
+            out.append(s[i:j])
+            i = j
+            continue
+        if c.isdigit() or (c == "." and i + 1 < len(s) and s[i + 1].isdigit()):
+            j = i
+            while j < len(s) and (s[j].isdigit() or s[j] == "."):
+                j += 1
+            if j < len(s) and s[j] in "eE" and j + 1 < len(s) and (s[j + 1].isdigit() or s[j + 1] in "+-"):
+                j += 2
+                while j < len(s) and s[j].isdigit():
+                    j += 1
+            out.append(s[i:j])
+            i = j
+            continue
+        out.append(c)
+        i += 1
+    return out
+
+
+class _LatexReader:
+    FUN = {"\\ln": "log", "\\sin": "sin", "\\cos": "cos", "\\tan": "tan", "\\sinh": "sinh", "\\cosh": "cosh",
+           "\\tanh": "tanh", "\\zeta": "zeta", "\\Gamma": "gamma"}
+
+    def __init__(self, s, names):
+        self.t = [x for x in _latex_tokens(s)]
+        self.i = 0
+        self.syms = sorted(((_latex_tokens(_latex_sym(n)), n) for n in names), key=lambda x: -len(x[0]))
+
+    def peek(self, k=0):
+        j, n = self.i, 0
+        while j < len(self.t):
+            if self.t[j] != " ":
+                if n == k:
+                    return self.t[j]
+                n += 1
+            j += 1
+        return None
+
+    def skip(self):
+        while self.i < len(self.t) and self.t[self.i] == " ":
+            self.i += 1
+
+    def take(self, want=None):
+        self.skip()
+        if self.i >= len(self.t):
+            raise PureError("LaTeX ended early")
+        tok = self.t[self.i]
+        if want is not None and tok != want:
+            raise PureError(f"LaTeX: expected {want!r}, found {tok!r}")
+        self.i += 1
+        return tok
+
+    def raw(self) -> str:
+        """The text inside {...}, unparsed: a name."""
+        self.take("{")
+        out = ""
+        while self.peek() != "}":
+            out += self.take()
+        self.take("}")
+        return out
+
+    def group(self):
+        self.take("{")
+        e = self.expr()
+        self.take("}")
+        return e
+
+    def expr(self):
+        out = ""
+        self.skip()
+        if self.peek() == "-":
+            self.take()
+            out = f"-({self.term()})"
+        else:
+            out = f"({self.term()})"
+        while self.peek() in ("+", "-"):
+            op = self.take()
+            out += f" {op} ({self.term()})"
+        return out
+
+    def term(self):
+        parts = [self.factor()]
+        while True:
+            p = self.peek()
+            if p is None or p in ("+", "-", "}", "\\right", "=", ",", "\\,", "\\approx"):
+                break
+            parts.append(self.factor())
+        return "*".join(f"({x})" for x in parts)
+
+    def factor(self):
+        base = self.atom()
+        if self.peek() == "^":
+            self.take()
+            base = f"({base})^({self.group()})"
+        return base
+
+    def match_symbol(self):
+        self.skip()
+        for toks, name in self.syms:
+            k, j = 0, self.i
+            ok = True
+            for tk in toks:
+                while j < len(self.t) and self.t[j] == " " and tk != " ":
+                    j += 1
+                if j >= len(self.t) or self.t[j] != tk:
+                    ok = False
+                    break
+                j += 1
+            if ok and toks:
+                self.i = j
+                return name
+        return None
+
+    def bound(self):
+        self.take("u")
+        self.take("_")
+        return "_b" + self.group().strip("()")
+
+    def atom(self):
+        p = self.peek()
+        if p == "\\frac":
+            self.take()
+            a = self.group()
+            b = self.group()
+            return f"({a})/({b})"
+        if p == "\\sqrt":
+            self.take()
+            return f"sqrt({self.group()})"
+        if p == "\\left":
+            self.take()
+            d = self.take()
+            e = self.expr()
+            self.take("\\right")
+            self.take({"(": ")", "|": "|", "[": "]"}[d])
+            return f"abs({e})" if d == "|" else f"({e})"
+        if p == "{":
+            return f"({self.group()})"
+        if p == "\\mathrm" and self.peek(1) == "{" and self.peek(2) == "e" and self.peek(3) == "}":
+            for _ in range(4):
+                self.take()
+            if self.peek() == "^":
+                self.take()
+                return f"exp({self.group()})"
+            return "E"
+        if p == "\\mathcal":
+            self.take()
+            self.raw()                                      # F
+            self.take("_")
+            j = self.group()
+            self.take("\\left")
+            self.take("(")
+            x = self.expr()
+            self.take("\\right")
+            self.take(")")
+            return f"fermi({j}, {x})"
+        if p == "\\operatorname":
+            self.take()
+            name = self.raw()
+            if name == "root":
+                self.take("_")
+                self.take("{")
+                v = self.bound()
+                self.take("\\approx")
+                x0 = self.expr()
+                self.take("}")
+                self.take("\\left")
+                self.take("[")
+                body = self.expr()
+                self.take("=")
+                self.take("0")
+                self.take("\\right")
+                self.take("]")
+                return f"root({body}, {v}, {x0})"
+            sub = None
+            if self.peek() == "_":
+                self.take()
+                sub = self.group()
+            self.take("\\left")
+            self.take("(")
+            args = [self.expr()]
+            while self.peek() == ",":
+                self.take()
+                args.append(self.expr())
+            self.take("\\right")
+            self.take(")")
+            fn = {"K": "besselk", "I": "besseli", "J": "besselj", "Y": "bessely", "Li": "polylog"}.get(name, name)
+            return f"{fn}({', '.join(([sub] if sub else []) + args)})"
+        if p in self.FUN and self.peek(1) == "\\left":
+            self.take()
+            self.take("\\left")
+            self.take("(")
+            x = self.expr()
+            self.take("\\right")
+            self.take(")")
+            return f"{self.FUN[p]}({x})"
+        if p == "\\int":
+            self.take()
+            self.take("_")
+            lo = self.group()
+            self.take("^")
+            hi = self.group()
+            body = self.expr()
+            self.take("\\,")
+            self.take("d")
+            v = self.bound()
+            return f"integral({body}, {v}, {lo}, {hi})"
+        if p == "\\sum":
+            self.take()
+            self.take("_")
+            self.take("{")
+            v = self.bound()
+            self.take("=")
+            lo = self.expr()
+            self.take("}")
+            self.take("^")
+            hi = self.group()
+            self.take("\\left")
+            self.take("[")
+            body = self.expr()
+            self.take("\\right")
+            self.take("]")
+            return f"nsum({body}, {v}, {lo}, {hi})"
+        if p == "\\pi":
+            self.take()
+            return "pi"
+        if p == "\\gamma":
+            self.take()
+            return "euler_gamma"
+        if p == "\\infty":
+            self.take()
+            return "oo"
+        if p == "u" and self.peek(1) == "_":
+            return self.bound()
+        name = self.match_symbol()
+        if name:
+            return name
+        tok = self.take()
+        if tok[0].isdigit() or tok[0] == ".":
+            return tok
+        raise PureError(f"LaTeX: cannot read {tok!r}")
+
+
+def latex_read(s: str, names) -> str:
+    r = _LatexReader(s, names)
+    out = r.expr()
+    r.skip()
+    if r.i != len(r.t):
+        raise PureError(f"LaTeX: unread text {''.join(r.t[r.i:])[:40]!r}")
+    return out
+
+
+def mathml_read(s: str, names) -> str:
+    """Presentation MathML as printed by mathml(), read back into the exact language."""
+    import html as _html
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(_html.unescape(s))
+    symbol_of = {}
+    for n in names:
+        base, _, sub = n.partition("_")
+        shown = _html.unescape(f"&{base};") if base in GREEK else base
+        symbol_of[(shown, sub)] = n
+
+    def mi_text(e):
+        t = (e.text or "").replace("\u0000", "")
+        return t
+
+    def sym(e):
+        if e.tag == "mi":
+            t = mi_text(e)
+            return symbol_of.get((t, ""), {"π": "pi", "γ": "euler_gamma", "∞": "oo"}.get(t, t))
+        if e.tag == "msub":
+            b, sb = e[0], e[1]
+            if b.tag == "mi" and mi_text(b) == "u" and sb.tag == "mn":
+                return "_b" + sb.text
+            return symbol_of.get((mi_text(b), mi_text(sb)), f"{mi_text(b)}_{mi_text(sb)}")
+        raise PureError(f"MathML: not a symbol: {e.tag}")
+
+    def is_mo(e, ch):
+        return e.tag == "mo" and (e.text or "") == ch
+
+    def seq(items):
+        """A row's children: terms separated by + and -, factors by invisible times or juxtaposition."""
+        items = [x for x in items if not is_mo(x, "⁢")]
+        out, i, sign = [], 0, "+"
+        cur = []
+        while i < len(items):
+            x = items[i]
+            if x.tag == "mo" and x.text in ("+", "−") and cur:
+                out.append((sign, cur))
+                sign, cur = ("+" if x.text == "+" else "-"), []
+            elif x.tag == "mo" and x.text == "−" and not cur and not out:
+                sign = "-"
+            elif is_mo(x, "("):
+                depth, j = 1, i + 1
+                while depth:
+                    depth += 1 if is_mo(items[j], "(") else -1 if is_mo(items[j], ")") else 0
+                    j += 1
+                inner = items[i + 1:j - 1]
+                if cur and cur[-1][0] == "fn":
+                    args, part = [], []
+                    for y in inner[0] if len(inner) == 1 and inner[0].tag == "mrow" else inner:
+                        if is_mo(y, ","):
+                            args.append(seq(part))
+                            part = []
+                        else:
+                            part.append(y)
+                    args.append(seq(part))
+                    cur[-1] = ("v", f"{cur[-1][1]}({', '.join(args)})")
+                else:
+                    cur.append(("v", f"({seq(inner)})"))
+                i = j
+                continue
+            elif cur and cur[-1][0] == "fn" and x.tag == "mrow" and len(x) and is_mo(x[0], "(") and is_mo(x[-1], ")"):
+                inner = list(x)[1:-1]
+                if len(inner) == 1 and inner[0].tag == "mrow":
+                    inner = list(inner[0])
+                args, part = [], []
+                for y in inner:
+                    if is_mo(y, ","):
+                        args.append(seq(part))
+                        part = []
+                    else:
+                        part.append(y)
+                args.append(seq(part))
+                head = cur[-1][1]
+                cur[-1] = ("v", f"{head}{', '.join(args)})" if head.endswith(", ") else f"{head}({', '.join(args)})")
+                i += 1
+                continue
+            elif is_mo(x, "|"):
+                j = i + 1
+                while not is_mo(items[j], "|"):
+                    j += 1
+                cur.append(("v", f"abs({seq(items[i + 1:j])})"))
+                i = j + 1
+                continue
+            elif x.tag == "msubsup" and is_mo(x[0], "∫"):
+                j = i + 1
+                while not is_mo(items[j], "d"):
+                    j += 1
+                v = sym(items[j + 1])
+                cur.append(("v", f"integral({seq(items[i + 1:j])}, {v}, {node(x[1])}, {node(x[2])})"))
+                i = j + 2
+                continue
+            elif x.tag == "munderover" and is_mo(x[0], "∑"):
+                under = list(x[1])
+                v, lo = sym(under[0]), seq(under[2:])
+                cur.append(("v", f"nsum({node(items[i + 1])}, {v}, {lo}, {node(x[2])})"))
+                i += 2
+                continue
+            else:
+                cur.append(classify(x))
+            i += 1
+        if cur:
+            out.append((sign, cur))
+        text = ""
+        for sg, fac in out:
+            prod = "*".join(f"({v})" for kind, v in fac)
+            text += (" - " if sg == "-" else (" + " if text else "")) + f"({prod})" if text or sg == "+" else f"-({prod})"
+        return text or "0"
+
+    def classify(e):
+        if e.tag == "mi" and e.get("mathvariant") == "normal":
+            t = mi_text(e)
+            if t == "e":
+                return ("v", "E")
+            return ("fn", {"ln": "log", "ζ": "zeta", "Γ": "gamma", "Li": "polylog"}.get(t, t))
+        if e.tag == "msub" and e[0].tag == "mi" and e[0].get("mathvariant") in ("script", "normal") and \
+                not (mi_text(e[0]) == "u" and e[1].tag == "mn"):
+            fn = {"F": "fermi", "K": "besselk", "I": "besseli", "J": "besselj", "Y": "bessely"}[mi_text(e[0])]
+            return ("fn", f"{fn}({node(e[1])}, ")                 # the argument follows in parentheses
+        if e.tag in ("mi", "msub"):
+            return ("v", sym(e))
+        return ("v", node(e))
+
+    def node(e):
+        tag = e.tag
+        if tag in ("mrow", "math"):
+            kids = list(e)
+            if len(kids) >= 2 and is_mo(kids[1], "=") and tag == "math":
+                kids = kids[2:]
+            if tag == "math" and len(kids) == 1 and kids[0].tag == "mrow":
+                inner = list(kids[0])
+                if len(inner) >= 2 and is_mo(inner[1], "="):
+                    return seq(inner[2:])
+            return seq(kids)
+        if tag == "mn":
+            return e.text
+        if tag in ("mi", "msub"):
+            k = classify(e)
+            if k[0] == "fn":
+                raise PureError("MathML: a function without its argument")
+            return k[1]
+        if tag == "mfrac":
+            return f"({node(e[0])})/({node(e[1])})"
+        if tag == "msqrt":
+            return f"sqrt({seq(list(e))})"
+        if tag == "msup":
+            if e[0].tag == "mi" and e[0].get("mathvariant") == "normal" and mi_text(e[0]) == "e":
+                return f"exp({node(e[1])})"
+            return f"({node(e[0])})^({node(e[1])})"
+        raise PureError(f"MathML: cannot read <{tag}>")
+
+    return node(root)
