@@ -40,7 +40,7 @@ def zt_ledger(tmp_path):
 def test_standing_and_goal_come_from_the_ledger(zt_ledger):
     st = hunt.standing(zt_ledger, Z)
     assert 0.03 < st["in_use"] < 0.05 and st["best"] is None
-    assert "Heo et al. 2026" in hunt.goal_text(st) and "more accurate than both" in hunt.goal_text(st)
+    assert "Heo et al. 2026" in hunt.goal_text(st) and "NEW FORMULA" in hunt.goal_text(st)
 
 
 def test_a_tired_problem_rests_and_every_problem_wakes_when_all_are_tired(tmp_path):
@@ -51,12 +51,24 @@ def test_a_tired_problem_rests_and_every_problem_wakes_when_all_are_tired(tmp_pa
     assert h.pick() == "kepler" and h.state["packs"]["zt-seebeck"]["since_better"] == 0
 
 
-def test_more_tuned_constants_is_not_a_finding():
-    st = {"in_use_params": 0, "survivors": [(1e-4, 0)]}
-    assert hunt.bar_for(st, 3) == 0.0 and hunt.bar_for(st, 0) == 1e-4      # a refit of a 0-constant law: never
-    st = {"in_use_params": 4, "survivors": [(1e-4, 0), (1e-6, 4)]}
-    assert hunt.bar_for(st, 2) == 1e-4 and hunt.bar_for(st, 4) == 1e-6
-    assert hunt.bar_for({"in_use_params": None, "survivors": []}, 5) is None
+def test_tuned_numbers_are_counted_including_decimals_hidden_in_the_formula():
+    from nullius.tuning import count, exact_constant, hidden
+    assert hidden("1.5 + exp(-S/116)") == []                                  # short decimals and integers: not caught
+    assert hidden("a*x + 0.752114255*y + 0.752114255*z") == ["0.752114255"]  # counted once
+    assert exact_constant("1.763876989") and hidden("1.763876989*k_B*T_c") == []   # pi*exp(-gamma), recognised
+    assert count("c*x + 0.752114255", {"c": {"unit": "1"}}) == 2
+
+
+def test_a_refit_is_a_better_fit_at_most_and_never_a_new_formula():
+    from nullius.tuning import classify
+    ok = [{"kind": "declared fitted constant", "name": "c", "moved_across_splits": 1e-4, "relative_uncertainty": 1e-3}]
+    assert classify(1e-5, 0, 1e-3, 0, [(1e-4, 0)], [])["label"] == "new formula"           # 10x, no tuned numbers
+    assert classify(6e-5, 0, 1e-3, 0, [(1e-4, 0)], [])["label"] == "no improvement"        # under 2x
+    assert classify(1e-6, 1, 1e-3, 0, [(1e-4, 0)], ok)["label"] == "better fit"            # 100x for 1 constant
+    assert classify(5e-5, 1, 1e-3, 0, [(1e-4, 0)], ok)["label"] == "no improvement"        # 2x for 1: not earned
+    loose = [dict(ok[0], moved_across_splits=0.05)]
+    assert classify(1e-6, 1, 1e-3, 0, [(1e-4, 0)], loose)["label"] == "no improvement"     # not pinned down
+    assert classify(1e-5, 1, 1e-3, 1, [(1e-4, 0)], loose)["label"] == "no improvement"     # for a new formula too
 
 
 def test_limit_errors_are_waited_out():
@@ -107,10 +119,11 @@ def test_hunt_waits_out_a_limit_then_checks_a_finding_before_reporting_it(zt_led
     st = h.run(max_rounds=1)
     assert waits == [hunt.WAIT_FIRST] and st["rounds"] == 1 and st["findings"] == 1
     rec = json.loads(next((out / "findings").glob("*/finding.json")).read_text())
-    assert rec["status"].startswith("candidate finding") and rec["scrutiny"]["passed"]
+    assert rec["label"] == "new formula" and rec["status"].startswith("NEW FORMULA") and rec["scrutiny"]["passed"]
+    assert rec["tuned_count"] == 1 and rec["tuned_numbers"][0]["name"] == "0.635"         # the tuned number is named
     assert rec["prior_art"]["status"] == "not found in the sources checked"
     assert rec["largest_error"] < 0.001 < rec["formula_in_use_error"]
-    assert flag.read_text().startswith("candidate finding")
+    assert flag.read_text().startswith("NEW FORMULA")
     again = hunt.Hunt([Z], out, backend, ledger_dir=zt_ledger, log=lambda *_: None)    # resumes from saved state
     assert again.state["packs"]["zt-seebeck"]["rounds"] == 1 and again.state["findings"] == 1
 
@@ -151,4 +164,5 @@ def test_ledger_ci_repeats_the_extra_checks_on_a_claimed_finding(zt_ledger, tmp_
     claimed = [x for x in res["records"] if x.get("finding")]
     assert len(claimed) == 1 and claimed[0]["expression"] == ZC["Z7"].expression
     assert res["passed"] is extra_passes and res["counts"]["findings"] == 1
-    assert "beat the formula in use" in ledger.summary(res)
+    assert "improve on the formula in use" in ledger.summary(res)
+    assert ("new formula, 1 tuned number" in ledger.summary(res)) is extra_passes

@@ -70,7 +70,10 @@ def func_name(expr) -> str | None:
     if name == "besselk" and len(expr.args) == 2 and expr.args[0] in (sp.Integer(0), sp.Integer(1)):
         return f"besselk{expr.args[0]}"
     return name if name in FUNCS and len(expr.args) == 1 else None
-NUMBERS = {"pi": sp.pi}
+import mpmath as _mp
+with _mp.workdps(70):     # exact theory constants, by name, so a formula never has to write them as tuned-looking decimals
+    NUMBERS = {"pi": sp.pi, "euler_gamma": sp.Float(_mp.nstr(_mp.euler, 65), 65),
+               "zeta3": sp.Float(_mp.nstr(_mp.zeta(3), 65), 65), "zeta5": sp.Float(_mp.nstr(_mp.zeta(5), 65), 65)}
 ONE = (sp.Integer(0),) * 7
 MAX_LEN, MAX_TOKENS, MAX_DEPTH, MAX_EXP, MAX_BITS = 600, 400, 60, 1000, 20000
 

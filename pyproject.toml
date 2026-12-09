@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nullius"
-version = "0.5.1"
+version = "0.6.0"
 description = "Take nobody's word for it: AI-proposed laws of nature judged by the Lean kernel, real data and first-principles simulation."
 readme = "README.md"
 license = "Apache-2.0"

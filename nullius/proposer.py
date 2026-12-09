@@ -117,7 +117,10 @@ def pack_brief(pack: Pack, D: dict) -> list[str]:
               f"2. Data: {pack.data_note} Reject if chi-squared p < {pack.alpha}.",
               f"3. Simulation: {pack.sim_note}", "",
               "Syntax: Python/SymPy using only the names above, numbers, + - * / ** ( ), pi, and "
-              "exp log sqrt sin cos tan sinh cosh tanh besselk0 besselk1 (modified Bessel functions K_0, K_1). Arguments of these functions must be dimensionless. "
+              "exp log sqrt sin cos tan sinh cosh tanh besselk0 besselk1 (modified Bessel functions K_0, K_1), and the exact constants "
+              "euler_gamma, zeta3 (zeta(3)) and zeta5 (zeta(5)). Arguments of these functions must be dimensionless. "
+              "Write constants from theory exactly (e.g. pi*exp(-euler_gamma), 7*zeta3/(8*pi**2)): a decimal with 3 or more "
+              "significant digits counts as a tuned number. "
               "You may introduce fitted constants: declare each with its SI unit (in kg m s A K mol cd) and an "
               "initial guess. Fewer fitted constants rank higher among survivors."]
     return lines

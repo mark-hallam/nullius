@@ -313,6 +313,8 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
     counts["verdict conflicts"] = sum(r["conflict"] for r in rows)
     counts["findings"] = sum(bool(r.get("finding")) for r in rows)
+    counts["new formulas"] = sum(r.get("finding") == "new formula" for r in rows)
+    counts["better fits"] = sum(r.get("finding") == "better fit" for r in rows)
     counts["findings that fail the extra checks"] = sum(r.get("finding") == "failed" for r in rows)
     return {"passed": not problems and all(r["result"] != "does not reproduce" for r in rows)
                       and not counts["findings that fail the extra checks"],
@@ -320,39 +322,52 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
 
 
 def _scrutinize_findings(ledger_dir: Path, recs: list[dict], rows: list[dict], old: list[dict], workdir: Path):
-    """A submitted law that reproduces, survives, and beats both the formula in use and the best law already in
-    the ledger claims to be a finding. Reproducing its verdict is not enough for that: it must also pass the extra
-    checks (nullius.scrutiny), or the submission is not accepted. Prior art is left to a person (see the summary)."""
+    """A submitted law that reproduces, survives, and improves on the formula in use and the laws on record claims to
+    be a result. Reproducing its verdict is not enough for that: it must also pass the extra checks
+    (nullius.scrutiny), or the submission is not accepted. It is then labelled, by its tuned numbers
+    (nullius.tuning): a 'new formula', or a 'better fit' (more tuned numbers, each earning its place), never more.
+    Prior art is left to a person (see the summary)."""
     from .hunt import largest_error
     from .packs import PACKS
-    from . import scrutiny
+    from . import scrutiny, tuning
     meta = ledger_dir / "site" / "problems.json"
     problems = json.loads(meta.read_text()).get("problems", {}) if meta.exists() else {}
-    best: dict[str, float] = {}
-    in_use: dict[str, float] = {}
+    in_use: dict[str, tuple[float, int]] = {}
+    survivors: dict[str, list[tuple[float, int]]] = {}
     for r in old + recs:
         e = largest_error(r.get("gates") or [])
-        if e is None:
-            continue
-        if r.get("id") in problems.get(r.get("pack"), {}).get("in_use", []):
-            in_use[r["pack"]] = min(e, in_use.get(r["pack"], math.inf))
+        if e is not None and r.get("id") in problems.get(r.get("pack"), {}).get("in_use", []):
+            k = tuning.count(r["expression"], r.get("params"))
+            if r["pack"] not in in_use or e < in_use[r["pack"]][0]:
+                in_use[r["pack"]] = (e, k)
     for r in old:
         e = largest_error(r.get("gates") or [])
         if r.get("survived") and e is not None:
-            best[r["pack"]] = min(e, best.get(r["pack"], math.inf))
+            survivors.setdefault(r["pack"], []).append((e, tuning.count(r["expression"], r.get("params"))))
     for i, (rec, row) in enumerate(zip(recs, rows)):
-        if row["result"] != "new law" or not rec.get("survived"):
+        if row["result"] != "new law" or not rec.get("survived") or rec["pack"] not in in_use:
             continue
         e = largest_error(rec.get("gates") or [])
-        pack = rec["pack"]
-        if e is None or pack not in in_use or e >= in_use[pack] or e >= best.get(pack, math.inf):
+        if e is None:
+            continue
+        pack, k = rec["pack"], tuning.count(rec["expression"], rec.get("params"))
+        iu_e, iu_k = in_use[pack]
+        pre = tuning.classify(e, k, iu_e, iu_k, survivors.get(pack, []),
+                              tuning.describe(rec["expression"], rec.get("params"), rec.get("fitted"), None, ""))
+        if pre["label"] == "no improvement":
             continue
         cand = Candidate(str(rec.get("id")), str(rec.get("name")), rec["expression"], rec["params"])
         result = scrutiny.run(PACKS[pack], cand, rec["fingerprint"], workdir / f"f{i}")
-        row["finding"] = "passed" if result["passed"] else "failed"
         row["scrutiny"] = result["checks"]
+        row["tuned_count"] = k
         if not result["passed"]:
+            row["finding"] = "failed"
             row["differences"] = [f"{c['name']}: {c['detail']}" for c in result["checks"] if not c["passed"]]
+            continue
+        tuned = tuning.describe(rec["expression"], rec.get("params"), rec.get("fitted"), result.get("fitted_spread"),
+                                "the problem's data range")
+        cls = tuning.classify(e, k, iu_e, iu_k, survivors.get(pack, []), tuned)
+        row["finding"], row["label_why"] = cls["label"], cls["why"]
 
 
 def _old_lines(ledger_dir: Path, base: str) -> list[str]:
@@ -372,11 +387,12 @@ def summary(result: dict) -> str:
         lines += [f"**{c['verdict conflicts']} verdict conflict(s):** the same law, written differently, got a "
                   "different verdict. The records reproduce, so this is a fault in the referee to investigate.", ""]
     if c.get("findings"):
-        lines += [f"**{c['findings']} law(s) beat the formula in use and the best law in the ledger.** Each was judged "
-                  "again on swapped and resampled data and re-evaluated in 50-digit arithmetic: "
-                  f"{c['findings'] - c['findings that fail the extra checks']} passed, "
-                  f"{c['findings that fail the extra checks']} failed. Before such a law is shown as literature-checked, "
-                  "a person must search the published literature (`nullius check-finding` starts that search).", ""]
+        lines += [f"**{c['findings']} law(s) improve on the formula in use.** Each was judged again on swapped and "
+                  "resampled data and re-evaluated in 50-digit arithmetic, then labelled by its tuned numbers: "
+                  f"{c.get('new formulas', 0)} new formula(s), {c.get('better fits', 0)} better fit(s) (more tuned "
+                  f"numbers, each earning its place; a fit, never a discovery), "
+                  f"{c['findings that fail the extra checks']} failed the extra checks. Before a new formula is shown "
+                  "as literature-checked, a person must search the published literature (`nullius check-finding`).", ""]
     lines += [f"- **Not accepted:** {p}" for p in result["problems"]]
     if result["records"]:
         lines += ["| pack | law | verdict | result |", "|---|---|---|---|"]
@@ -384,7 +400,8 @@ def summary(result: dict) -> str:
             why = f": {'; '.join(r['differences'][:3])}" if r["differences"] else ""
             flag = " (verdict conflict)" if r.get("conflict") else ""
             if r.get("finding"):
-                flag += f" (claims a finding: extra checks {r['finding']})"
+                flag += (" (failed the extra checks)" if r["finding"] == "failed" else
+                         f" ({r['finding']}, {r.get('tuned_count', 0)} tuned number(s))")
             lines.append(f"| {r['pack']} | `{r['expression'][:80]}` | {r['verdict']} | {r['result']}{flag}{why} |")
     return "\n".join(lines)
 

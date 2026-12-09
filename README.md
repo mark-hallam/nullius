@@ -174,6 +174,14 @@ nullius hunt zt-seebeck bcs-gap --ledger nullius-ledger --max-hours 8  # chosen 
   A usage limit or a dropped connection is waited out (5 minutes, doubling to an hour), not treated as the end.
   State is saved after every round, so a stopped hunt resumes where it was. It stops at `--max-hours`,
   `--max-rounds`, Ctrl-C, or `touch runs/hunt/STOP`.
+- **Tuned numbers are counted and named.** A tuned number is one fitted to the data rather than derived from
+  theory: every declared fitted constant, and every precise decimal written into the formula (constants from theory
+  must be written exactly: `pi`, `euler_gamma`, `zeta3`, `zeta5`, fractions). Each finding lists every tuned number
+  with its value, how much it moved across data splits, and its limitation (trusted only over the range it was
+  tuned on). Tuning is never a breakthrough on its own. A result is a **new formula** only if it uses no more tuned
+  numbers than the formula in use, is at least twice as accurate as it and as every law on record with as few tuned
+  numbers, and its tuned numbers stay put across the splits. More tuned numbers can at most make a **better fit**,
+  and only if each extra one buys at least 3x accuracy: useful, labelled as a fit, never called a finding.
 - **A survivor is not yet a finding.** A law that survives the gates and beats both the formula in use and the
   best on record must also pass the **extra checks**: judged again with the fitting and scoring rows swapped, on
   three more random splits (seeded by the law's fingerprint, so nobody picks them), and re-evaluated in 50-digit

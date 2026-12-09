@@ -54,9 +54,10 @@ def largest_error(gates: list[dict]) -> float | None:
 
 
 def standing(ledger_dir: Path | None, pack: Pack) -> dict:
-    """The formula in use and the best law on record for a problem, from the shared ledger."""
-    out = {"in_use": None, "in_use_name": None, "best": None, "best_expression": None, "survivors": [],
-           "in_use_params": None}
+    """The formula in use and every law on record for a problem, from the shared ledger, with tuned-number counts."""
+    from .tuning import count
+    out = {"in_use": None, "in_use_name": None, "in_use_tuned": None, "best": None, "best_expression": None,
+           "survivors": []}
     if ledger_dir is None:
         return out
     from . import ledger
@@ -68,42 +69,44 @@ def standing(ledger_dir: Path | None, pack: Pack) -> dict:
         e = largest_error(r.get("gates", []))
         if e is None:
             continue
+        k = count(r["expression"], r.get("params"))
         if r["id"] in in_use and (out["in_use"] is None or e < out["in_use"]):
-            out["in_use"], out["in_use_params"] = e, len(r.get("params") or {})
+            out["in_use"], out["in_use_tuned"] = e, k
         if r["survived"]:
-            out["survivors"].append((e, len(r.get("params") or {})))
+            out["survivors"].append((e, k))
             if out["best"] is None or e < out["best"]:
                 out["best"], out["best_expression"] = e, r["expression"]
     return out
 
 
-MARGIN = 2.0      # a finding must be at least this many times more accurate than the law it replaces
-
-
-def bar_for(st: dict, n_params: int) -> float | None:
-    """The error a law with n_params fitted constants must beat, or 0.0 when it cannot be a finding at all.
-
-    A finding may use no more fitted constants than the formula in use (adding tuned constants to a known formula is
-    curve fitting, not a discovery), and must beat every law on record that uses no more fitted constants than it
-    does. None when nothing on record is as simple."""
-    k_ref = st.get("in_use_params")
-    if k_ref is not None and n_params > k_ref:
-        return 0.0
-    errs = [e for e, k in st.get("survivors", []) if k <= n_params]
-    return min(errs) if errs else None
+def data_range(pack: Pack) -> str:
+    try:
+        D = pack.load()
+        import numpy as np
+        return ", ".join(f"{s.name} {np.min(D['X'][s.name]):.3g} to {np.max(D['X'][s.name]):.3g} {s.unit}"
+                         for s in pack.inputs if s.name in D["X"])
+    except Exception:
+        return "the problem's data range"
 
 
 def goal_text(st: dict) -> str | None:
+    from .tuning import MARGIN, PER_CONSTANT
     parts = []
     if st["in_use"] is not None and math.isfinite(st["in_use"]):
-        parts.append(f"the formula in use ({st['in_use_name'] or 'on record'}) is off by up to {st['in_use']:.3%}")
+        parts.append(f"the formula in use ({st['in_use_name'] or 'on record'}) is off by up to {st['in_use']:.3%} with "
+                     f"{st['in_use_tuned'] or 0} tuned number(s)")
     if st["best"] is not None:
         parts.append(f"the best law on record is off by up to {st['best']:.4%}: {st['best_expression']}")
     if not parts:
         return None
-    return "; ".join(parts) + (f". A finding must survive every gate and be at least {MARGIN:g} times more accurate than both, "
-                               "using no more fitted constants than the formula in use. Adding tuned constants to a known "
-                               "formula does not count; better structure (exact limits, exact series terms) does.")
+    return "; ".join(parts) + (
+        f". What counts is a NEW FORMULA: at least {MARGIN:g} times more accurate than the formula in use and than "
+        f"every law on record with as few tuned numbers, while using no more tuned numbers than the formula in use. "
+        "Tuned numbers are declared fitted constants AND any decimal with 3 or more significant digits written into "
+        "the formula; write constants from theory exactly (pi, exp, sqrt, fractions). Adding tuned numbers to a known "
+        f"formula is not a breakthrough: it is only recorded as a 'better fit' if each extra one buys {PER_CONSTANT:g}x "
+        "accuracy and is pinned down by the data. Look for better structure: exact limits, exact series terms, "
+        "exact special functions.")
 
 
 def is_fatal(exc: BaseException) -> bool:
@@ -171,60 +174,71 @@ class Hunt:
         mine = [v for v in history if v["id"].startswith(f"R{r}.")]
         better = False
         found = []
+        from .tuning import classify, count, describe
         for v in mine:
             e = largest_error(v["gates"]) if v["survived"] else None
             if e is None:
                 continue
             if ps["best"] is None or e < ps["best"]:
                 ps["best"], ps["best_expression"] = e, v["expression"]
-            k = len(v.get("params") or {})
-            bar = bar_for(st, k)
-            ps.setdefault("survivors", []).append([e, k])
-            beats_record = bar is None or e * MARGIN <= bar
-            beats_in_use = st["in_use"] is not None and e * MARGIN <= st["in_use"]
-            if st["best"] is None or e < st["best"]:
                 better = True
-            if beats_record and beats_in_use:
-                st["survivors"].append((e, k))
-                found.append(self.finding(pack, v, e, dict(st, best=bar)))
-                st["best"], st["best_expression"] = e, v["expression"]
+            k = count(v["expression"], v.get("params"))
+            pre = classify(e, k, st["in_use"], st["in_use_tuned"], st["survivors"],
+                           describe(v["expression"], v.get("params"), v.get("fitted"), None, ""))
+            ps.setdefault("survivors", []).append([e, k])
+            if pre["label"] != "no improvement":
+                found.append(self.finding(pack, v, e, k, st))
+            st["survivors"].append((e, k))
         ps["since_better"] = 0 if better else ps["since_better"] + 1
         self.note({"event": "round", "pack": name, "round": r, "judged": len(mine),
-                   "survived": sum(v["survived"] for v in mine), "findings": len(found)})
+                   "survived": sum(v["survived"] for v in mine),
+                   "new_formulas": sum(f["label"] == "new formula" for f in found),
+                   "better_fits": sum(f["label"] == "better fit" for f in found)})
         return found
 
     # ----------------------------------------------------------------- a finding
-    def finding(self, pack: Pack, v: dict, err: float, st: dict) -> dict:
+    def finding(self, pack: Pack, v: dict, err: float, k: int, st: dict) -> dict:
         from . import ledger, priorart, scrutiny
+        from .tuning import classify, describe
         cand = Candidate(v["id"], v["name"], v["expression"], v["params"], v.get("rationale", ""))
         fp = ledger.fingerprint(pack, cand)
         folder = self.out / "findings" / f"{pack.name}-{v['id']}"
         folder.mkdir(parents=True, exist_ok=True)
-        self.log(f"{pack.name}: {v['expression']} beats the formula in use ({st['in_use']:.3%}) and the best on "
-                 f"record ({'none' if st['best'] is None else format(st['best'], '.4%')}) at {err:.4%}; "
-                 "running the extra checks and the prior-art check")
+        self.log(f"{pack.name}: {v['expression'][:120]} at {err:.4%} with {k} tuned number(s) (formula in use "
+                 f"{st['in_use']:.3%}); running the extra checks")
         extra = scrutiny.run(pack, cand, fp, folder / "scrutiny")
-        prior = priorart.check(pack, cand, fp, self.ledger_dir, err, self.reviewer if extra["passed"] else None,
-                               self.do_search and extra["passed"])
-        known = prior["status"] in ("the formula in use", "already in the shared ledger", "found in the literature")
+        tuned = describe(v["expression"], v["params"], v["fitted"], extra.get("fitted_spread"), data_range(pack))
+        cls = classify(err, k, st["in_use"], st["in_use_tuned"], st["survivors"], tuned)
+        label = cls["label"] if extra["passed"] else "no improvement"
+        prior = None
+        if label == "new formula":           # prior art is searched for new formulas only: a fit claims no idea
+            prior = priorart.check(pack, cand, fp, self.ledger_dir, err, self.reviewer, self.do_search)
+        known = bool(prior) and prior["status"] in ("the formula in use", "already in the shared ledger",
+                                                    "found in the literature")
         if not extra["passed"]:
-            status = "failed the extra checks: not a finding"
-        elif known:
-            status = f"not new: {prior['status']}"
+            status = "failed the extra checks"
+        elif label == "new formula" and known:
+            label, status = "no improvement", f"not new: {prior['status']}"
+        elif label == "new formula":
+            status = f"NEW FORMULA (candidate): {cls['why']}; prior art {prior['status']}"
+        elif label == "better fit":
+            status = f"better fit, not a new formula: {cls['why']}"
         else:
-            status = f"candidate finding: passed the gates and the extra checks; prior art {prior['status']}"
-        rec = {"pack": pack.name, "id": v["id"], "expression": v["expression"], "params": v["params"],
-               "fitted": v["fitted"], "fingerprint": fp, "largest_error": err, "formula_in_use_error": st["in_use"],
-               "formula_in_use": st["in_use_name"], "previous_best": st["best"], "status": status,
-               "scrutiny": extra, "prior_art": prior, "run": str(self.out / pack.name),
+            status = f"no improvement: {cls['why']}"
+        rec = {"pack": pack.name, "id": v["id"], "label": label, "status": status, "expression": v["expression"],
+               "params": v["params"], "fitted": v["fitted"], "tuned_numbers": tuned, "tuned_count": k,
+               "fingerprint": fp, "largest_error": err, "formula_in_use_error": st["in_use"],
+               "formula_in_use": st["in_use_name"], "formula_in_use_tuned": st["in_use_tuned"],
+               "previous_best": st["best"], "scrutiny": extra, "prior_art": prior, "run": str(self.out / pack.name),
                "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         (folder / "finding.json").write_text(json.dumps(rec, indent=1, default=float))
         (folder / "finding.md").write_text(render(rec) + "\n")
         with open(self.out / "findings.jsonl", "a") as f:
-            f.write(json.dumps({k: rec[k] for k in ("time", "pack", "id", "expression", "largest_error",
-                                                     "formula_in_use_error", "status")}, default=float) + "\n")
+            f.write(json.dumps({k_: rec[k_] for k_ in ("time", "pack", "id", "label", "tuned_count", "expression",
+                                                       "largest_error", "formula_in_use_error", "status")},
+                               default=float) + "\n")
         self.log(f"  -> {status}  ({folder / 'finding.md'})")
-        if extra["passed"] and not known:
+        if label == "new formula":
             self.state["findings"] += 1
             if self.contributor and self.ledger_dir:
                 try:
@@ -238,6 +252,8 @@ class Hunt:
                 env = dict(os.environ, NULLIUS_FINDING=str(folder / "finding.md"), NULLIUS_PACK=pack.name,
                            NULLIUS_ERROR=f"{err:.6g}", NULLIUS_STATUS=status)
                 subprocess.run(shlex.split(self.on_finding), env=env, timeout=300, check=False)
+        elif label == "better fit":
+            self.state["better_fits"] = self.state.get("better_fits", 0) + 1
         return rec
 
     # ---------------------------------------------------------------- the hunt
@@ -289,18 +305,32 @@ class Hunt:
 
 def render(rec: dict) -> str:
     from .scrutiny import summary
-    pa = rec["prior_art"]
+    pa = rec.get("prior_art")
+    best = rec["previous_best"]
     lines = [f"# {rec['status']}", "", f"Problem: {rec['pack']}", "", f"Law: `{rec['expression']}`", "",
-             f"Largest error: {rec['largest_error']:.4%} (formula in use, {rec['formula_in_use'] or 'on record'}: "
-             f"{rec['formula_in_use_error']:.3%}; best before: "
-             f"{'none' if rec['previous_best'] is None else format(rec['previous_best'], '.4%')})", "",
-             summary(rec["scrutiny"]), "", f"Prior art: {pa['status']}"]
-    if pa.get("review"):
-        lines.append(f"- reviewer: {pa['review']['status']}: {pa['review']['summary']}")
-        lines += [f"- {s.get('relation', '')}: {s.get('citation', '')} {s.get('url', '')}" for s in pa["review"]["sources"]]
-        if pa["review"]["not_checked"]:
-            lines.append("- could not read: " + "; ".join(pa["review"]["not_checked"]))
-    if pa["reading_list"]["hits"]:
-        lines.append(f"- reading list from the open indexes: {len(pa['reading_list']['hits'])} papers (finding.json)")
-    lines += ["", pa["note"]]
+             f"Largest error: {rec['largest_error']:.4%} (formula in use, {rec['formula_in_use'] or 'on record'}, with "
+             f"{rec['formula_in_use_tuned'] or 0} tuned number(s): {rec['formula_in_use_error']:.3%}; best before: "
+             f"{'none' if best is None else format(best, '.4%')})", "",
+             f"## Tuned numbers: {rec['tuned_count']}", ""]
+    if not rec["tuned_numbers"]:
+        lines.append("None: every number in the formula is exact.")
+    for t in rec["tuned_numbers"]:
+        bits = [f"value {t['value']:.6g}" if isinstance(t["value"], (int, float)) else "value not reported"]
+        if t["relative_uncertainty"] is not None:
+            bits.append(f"pinned by the data to +/-{t['relative_uncertainty']:.1%}")
+        if t["moved_across_splits"] is not None:
+            bits.append(f"moved {t['moved_across_splits']:.2%} across the data splits")
+        lines.append(f"- **{t['name']}** ({t['kind']}): {'; '.join(bits)}. Limitation: {t['limitation']}.")
+    lines += ["", "Tuning numbers is never a breakthrough on its own: a 'better fit' is useful, a 'new formula' is "
+              "the finding.", "", summary(rec["scrutiny"])]
+    if pa:
+        lines += ["", f"Prior art: {pa['status']}"]
+        if pa.get("review"):
+            lines.append(f"- reviewer: {pa['review']['status']}: {pa['review']['summary']}")
+            lines += [f"- {s.get('relation', '')}: {s.get('citation', '')} {s.get('url', '')}" for s in pa["review"]["sources"]]
+            if pa["review"]["not_checked"]:
+                lines.append("- could not read: " + "; ".join(pa["review"]["not_checked"]))
+        if pa["reading_list"]["hits"]:
+            lines.append(f"- reading list from the open indexes: {len(pa['reading_list']['hits'])} papers (finding.json)")
+        lines += ["", pa["note"]]
     return "\n".join(lines)
