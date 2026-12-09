@@ -29,6 +29,12 @@ Rigorous pieces beyond plain ball arithmetic, each one a theorem and not an esti
 What still cannot be evaluated rigorously (the root of an equation, an integral to infinity, an integrand that
 contains the swept variable, a sum whose terms do not fall off like a power of 1/n) is reported as not provable,
 never estimated.
+
+prove_ratio (at the end of this module) proves the same kind of bound over a box of one, two or more inputs, for
+definitions given as exactlang text, pure forms or Python callables with Arb enclosures, by the mean-value form and
+bisection; with it come rigorous helpers for callables: E1 (e1), the Wright omega function (wright_omega, which gives
+the Colebrook friction factor in closed form), the Faddeeva function (faddeeva) and the root of an equation by the
+interval Newton method (root). certify_ratio adds a search for the worst point, so every result is two-sided.
 """
 from __future__ import annotations
 
@@ -539,6 +545,8 @@ def _negligible(rem, out) -> bool:
 def _nsum(t: dict, env: dict, an: bool):
     if an:
         return _nan()
+    if any(isinstance(v, D1) for v in env.values()):
+        raise NotProvable("a sum of a jet (prove_ratio then uses interval arithmetic)")
     if any(isinstance(v, Jet) for v in env.values()):
         raise NotProvable("a sum inside an integral or another sum")
     var = t["var"]
@@ -611,6 +619,8 @@ def _integrand(body: dict, env: dict, var: str, x: acb, an: bool) -> acb:
 def _integral(t: dict, env: dict, an: bool):
     if an:
         return _nan()
+    if any(isinstance(v, D1) for v in env.values()):
+        raise NotProvable("an integral of a jet (prove_ratio then uses interval arithmetic)")
     if any(isinstance(v, Jet) for v in env.values()):
         raise NotProvable("an integral inside an integral or a sum")
     var = t["var"]
@@ -1005,3 +1015,501 @@ def for_library(ledger_dir, log=print, seconds: float = 900, only=None) -> dict:
         log(f"  {sid}: " + (f"PROVEN: error <= {rec['bound']:.2g} ({rec.get('pieces', 0)} pieces)" if rec.get("proven")
                              else rec.get("reason", "not proven")))
     return results
+
+
+# ----------------------------------------------------------------------------- boxes of one or more inputs
+# prove_ratio: sup |approx/exact - 1| <= bound over a box of one, two or more inputs, for definitions given as
+# exactlang text, pure forms or Python callables with Arb enclosures. On a box B with centre c and half-widths r_i
+# the error h is enclosed by the mean-value form
+#     h(B) inside h(c) + sum_i dh/dx_i(B) * [-r_i, r_i],
+# each partial derivative enclosed over the WHOLE box by evaluating with that input as the first-order jet B_i + t
+# (a D1: a ball and its derivative, both balls) and the other inputs as balls covering B. (Mean-value theorem: for x
+# in B, h(x) - h(c) = sum_i dh/dx_i(xi) (x_i - c_i) for some xi on the segment from c to x, inside B.) Where a jet
+# cannot be formed, plain interval arithmetic over the box is used instead. A box is accepted when the enclosure
+# lies inside the bound and split in two across the input that contributes most otherwise; the error at the centre
+# of every box is a proven value, so a false bound is refuted with a witness point. Inputs on a log scale are swept
+# in s = log x (the box and the series are in s; the callables receive x = exp(s)).
+
+
+def _parts(z):
+    """(value, derivative) of a ball (derivative None) or of a first-order jet."""
+    if isinstance(z, D1):
+        return z.v, z.d
+    return z, None
+
+
+class D1:
+    """A first-order jet: a value v and a derivative d, both balls; v + d t to first order in t. Every operation
+    applies the chain rule with the function's derivative enclosed on the whole ball v, so that d encloses the
+    derivative at every point of the ball (what the mean-value form needs). Arb's own power series are not used
+    here: on wide balls they come out much looser."""
+    __slots__ = ("v", "d")
+
+    def __init__(self, v, d):
+        self.v, self.d = acb(v), acb(d)
+
+    def __getitem__(self, i):
+        return self.v if i == 0 else self.d
+
+    def _o(self, o):
+        return o if isinstance(o, D1) else D1(o, 0)
+
+    def __add__(self, o):
+        if isinstance(o, (TM, Jet)):
+            return NotImplemented
+        o = self._o(o)
+        return D1(self.v + o.v, self.d + o.d)
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return D1(-self.v, -self.d)
+
+    def __sub__(self, o):
+        return self + (-self._o(o))
+
+    def __rsub__(self, o):
+        return self._o(o) + (-self)
+
+    def __mul__(self, o):
+        if isinstance(o, (TM, Jet)):
+            return NotImplemented
+        o = self._o(o)
+        return D1(self.v * o.v, self.d * o.v + self.v * o.d)
+
+    __rmul__ = __mul__
+
+    def inv(self):
+        if self.v.contains(0):
+            raise ZeroDivisionError("a division by a ball that contains 0")
+        i = 1 / self.v
+        return D1(i, -self.d * i * i)
+
+    def __truediv__(self, o):
+        return self * self._o(o).inv()
+
+    def __rtruediv__(self, o):
+        return self._o(o) * self.inv()
+
+    def __pow__(self, n):
+        if isinstance(n, D1):
+            return (n * self.log()).exp()
+        if isinstance(n, int):
+            if n == 0:
+                return D1(1, 0)
+            if n < 0:
+                return (self ** (-n)).inv()
+            return D1(self.v ** n, n * self.v ** (n - 1) * self.d)
+        n = acb(n)
+        if not _cut_free(self.v):
+            raise ValueError("a fractional power across 0")
+        return D1(self.v ** n, n * self.v ** (n - 1) * self.d)
+
+    def __rpow__(self, o):
+        return (self * acb(o).log()).exp()
+
+    def _f(self, f, df):
+        return D1(f(self.v), df(self.v) * self.d)
+
+    def exp(self):
+        e = self.v.exp()
+        return D1(e, e * self.d)
+
+    def log(self):
+        if not _cut_free(self.v):
+            raise ValueError("log() across its branch cut")
+        return self._f(lambda v: v.log(), lambda v: 1 / v)
+
+    def sqrt(self):
+        if not _cut_free(self.v):
+            raise ValueError("sqrt() across its branch cut")
+        s = self.v.sqrt()
+        return D1(s, self.d / (2 * s))
+
+    def sin(self):
+        return self._f(lambda v: v.sin(), lambda v: v.cos())
+
+    def cos(self):
+        return self._f(lambda v: v.cos(), lambda v: -v.sin())
+
+    def tan(self):
+        return self._f(lambda v: v.tan(), lambda v: 1 + v.tan() ** 2)
+
+    def sinh(self):
+        return self._f(lambda v: v.sinh(), lambda v: v.cosh())
+
+    def cosh(self):
+        return self._f(lambda v: v.cosh(), lambda v: v.sinh())
+
+    def tanh(self):
+        return self._f(lambda v: v.tanh(), lambda v: 1 - v.tanh() ** 2)
+
+    def atan(self):
+        return self._f(lambda v: v.atan(), lambda v: 1 / (1 + v * v))
+
+    def erf(self):
+        return self._f(lambda v: v.erf(), lambda v: 2 * (-(v * v)).exp() / arb.pi().sqrt())
+
+    def erfc(self):
+        return self._f(lambda v: v.erfc(), lambda v: -2 * (-(v * v)).exp() / arb.pi().sqrt())
+
+    def lambertw(self):
+        if not bool(self.v.real > -0.36):
+            raise ValueError("lambertw() near its branch point")
+        w = self.v.lambertw()
+        return D1(w, self.d * w / (self.v * (1 + w)))
+
+
+
+def smooth(f, df):
+    """A function for prove_ratio callables, from an enclosure f of its values on a (possibly wide) ball and an
+    enclosure df of its derivative on a ball. On a jet D1(z0, z1) it returns D1(f(z0), df(z0) z1): the chain rule,
+    with df(z0) enclosing the derivative everywhere in the ball z0, which is what the mean-value form needs."""
+    def g(z):
+        if isinstance(z, D1):
+            return D1(f(z.v), df(z.v) * z.d)
+        if isinstance(z, (acb_series, TM, Jet)):
+            raise NotProvable("a power series through a function given by smooth()")
+        return f(acb(z))
+    return g
+
+
+def _e1_ball(z: acb) -> acb:
+    """E1(x) = integral_x^oo exp(-t)/t dt on a real ball right of 0; E1 decreases there, so its two end values
+    enclose it (Arb's own enclosure of a wide ball is loose)."""
+    if not (z.imag.is_zero() and z.real > 0):
+        raise ValueError("E1 here needs a real ball right of 0")
+    return _mono(lambda w: w.expint(1), z)
+
+
+e1 = smooth(_e1_ball, lambda z: -(-z).exp() / z)          # E1'(x) = -exp(-x)/x
+
+
+def _omega_ball(z: acb) -> acb:
+    """Wright omega(z) = W(exp(z)) on a real ball: real and increasing, so enclosed by its end values; each end by
+    Arb's Lambert W of exp(z) (exponents of any size are exact in Arb)."""
+    if not z.imag.is_zero():
+        raise ValueError("Wright omega here needs a real ball")
+    return _mono(lambda w: acb(w.exp().lambertw().real), z)
+
+
+wright_omega = smooth(_omega_ball, lambda z: _omega_ball(z) / (1 + _omega_ball(z)))     # omega' = omega/(1 + omega)
+
+
+def _faddeeva_point(z: acb) -> acb:
+    if z.imag > 2:            # U(1/2, 1/2, -z^2)/sqrt(pi): DLMF 7.11.4 with 13.6.7, erfc(v) = exp(-v^2) U(1/2, 1/2,
+        return (-(z * z)).hypgeom_u(acb(1) / 2, acb(1) / 2) / arb.pi().sqrt()      # v^2)/sqrt(pi), Re v > 0, v = -iz
+    return (-(z * z)).exp() * (acb(0, -1) * z).erfc()
+
+
+def _wide(z: acb) -> bool:
+    return not (z.real.rad() < arb(2) ** -100 and z.imag.rad() < arb(2) ** -100)
+
+
+def _disk(R: arb) -> acb:
+    R = arb(R.upper())
+    return acb(arb(0, 1) * R, arb(0, 1) * R)
+
+
+def faddeeva(z: acb) -> acb:
+    """The Faddeeva function w(z) = exp(-z^2) erfc(-i z), enclosed on any ball z with Im z > -1/2 or so.
+    At a point (a narrow ball): where Im z > 2 as U(1/2, 1/2, -z^2)/sqrt(pi), which avoids a huge exp(-z^2) times a
+    tiny erfc; elsewhere as written. On a wide ball with Im z >= 1: Taylor's theorem about the midpoint m,
+    w(m) + w'(m)(z - m) + R, |R| <= sup|w''| |z - m|^2/2, with |w^(k)(z)| <= k!/(sqrt(pi) y^(k+1)) for y = Im z > 0
+    (from w(z) = (i/pi) integral exp(-t^2)/(z - t) dt and |z - t| >= y). On a wide ball nearer the real axis: as
+    written (exp(-z^2) is then of moderate size)."""
+    z = acb(z)
+    if not _wide(z):
+        return _faddeeva_point(z)
+    y = arb(z.imag.lower())
+    if not y >= 1:
+        return (-(z * z)).exp() * (acb(0, -1) * z).erfc()
+    m = acb(z.real.mid(), z.imag.mid())
+    wm = _faddeeva_point(m)
+    w1 = -2 * m * wm + 2 * acb(0, 1) / arb.pi().sqrt()
+    r = (z - m).abs_upper()
+    return wm + w1 * (z - m) + _disk(r * r / (arb.pi().sqrt() * y ** 3))
+
+
+def faddeeva_prime(z: acb) -> acb:
+    """w'(z) = -2 z w(z) + 2i/sqrt(pi), enclosed like faddeeva: on a wide ball with Im z >= 1 by Taylor's theorem
+    about the midpoint, w'(m) + w''(m)(z - m) + R, |R| <= 3 |z - m|^2/(sqrt(pi) y^4)."""
+    z = acb(z)
+    c = 2 * acb(0, 1) / arb.pi().sqrt()
+    if not _wide(z) or not arb(z.imag.lower()) >= 1:
+        return -2 * z * faddeeva(z) + c
+    y = arb(z.imag.lower())
+    m = acb(z.real.mid(), z.imag.mid())
+    wm = _faddeeva_point(m)
+    w1 = -2 * m * wm + c
+    w2 = -2 * wm - 2 * m * w1
+    r = (z - m).abs_upper()
+    return w1 + w2 * (z - m) + _disk(3 * r * r / (arb.pi().sqrt() * y ** 4))
+
+
+def root(F, Fz, Fp, p, start, refine: int = 3):
+    """The root z of F(z, p) = 0, for every p in the ball p, by the interval Newton method. p: a ball, or a jet D1
+    (then the result is a jet). start(P) gives a real starting interval (lo, hi) for
+    the ball P; F, Fz = dF/dz and Fp = dF/dp take balls (z, p). With m the midpoint of Z, N = m - F(m, P)/Fz(Z, P)
+    contains every root in Z of every member of P; if N lies strictly inside Z, each p in P has exactly one root in
+    Z (Fz does not vanish on Z) - the theorem the enclosure rests on. Then Z is narrowed to N and Z a few times. On
+    a jet p = D1(P, p1) the result is the jet D1(Z, (-Fp/Fz)(Z, P) p1): the implicit-function derivative, enclosed
+    over the whole ball. A failure is a ValueError (the prover splits the box), never a guess."""
+    P, p1 = _parts(p)
+    lo, hi = start(P)
+    Z = arb(lo).union(arb(hi))
+    for i in range(refine + 1):
+        d = Fz(acb(Z), P)
+        if not d.is_finite() or not d.imag.contains(0) or d.real.contains(0):
+            raise ValueError("the derivative of the equation may vanish on the interval")
+        m = acb(Z.mid())
+        N = (m - F(m, P) / acb(d.real)).real
+        if not N.is_finite():
+            raise ValueError("the Newton step is not enclosed")
+        if i == 0 and not (N.lower() > Z.lower() and N.upper() < Z.upper()):
+            raise ValueError("no root proven inside the starting interval")
+        Z = N.intersection(Z)
+    if p1 is None:
+        return acb(Z)
+    dz = -Fp(acb(Z), P) / Fz(acb(Z), P)
+    return D1(Z, dz * p1)
+
+
+def _as_pure(d, names):
+    if isinstance(d, str):
+        from . import pure
+        d = pure.build(d, {n: {"unit": "1"} for n in names}, [])
+    return d
+
+
+def _as_callable(d, names):
+    """A callable env -> value for a definition given as a callable, exactlang text or a pure form."""
+    if d is None or callable(d):
+        return d
+    d = _as_pure(d, names)
+    tree = d["definition"]
+    consts = _const_balls(set(d.get("constants") or []))
+    fitted = {k: acb(arb(str(v))) for k, v in (d.get("fitted") or {}).items()}
+    return lambda env: ball(tree, {**consts, **fitted, **env})
+
+
+class _Box:
+    """Evaluates the error h on points, boxes and first-order series of a box of inputs."""
+
+    def __init__(self, exact, approx, error, names, log):
+        self.names, self.log = names, set(log)
+        if error is not None:
+            self.h = _as_callable(error, names)
+        else:
+            if exact is not None and approx is not None:
+                exact = exact if callable(exact) else _as_pure(exact, names)
+                approx = approx if callable(approx) else _as_pure(approx, names)
+            ex, ap = _as_callable(exact, names), _as_callable(approx, names)
+            self.h = lambda env: ap(env) / ex(env) - 1
+        # one input and both sides pure forms: the order-6 Taylor models of prove() are used on every box
+        self.tm = len(names) == 1 and error is None and not callable(exact) and not callable(approx)
+
+    def _tm(self, c: dict, r: dict):
+        k = self.names[0]
+        x = _variable(c[k], r[k], ORDER)
+        v = self.h({k: x.exp() if k in self.log else x})
+        if isinstance(v, TM):
+            v = v.range()
+        return v
+
+    def env(self, coords: dict) -> dict:
+        return {k: (v.exp() if k in self.log else v) for k, v in coords.items()}
+
+    def at(self, s: dict) -> arb:
+        """|h| at a point (coordinates as balls), a proven ball."""
+        v = self.h(self.env({k: acb(x) for k, x in s.items()}))
+        v = acb(v.v if isinstance(v, D1) else v)
+        if not v.is_finite():
+            raise ValueError("not enclosed at this point")
+        return abs(_real(v))
+
+    def over(self, c: dict, r: dict):
+        """An enclosure of |h| over the box with centres c and half-widths r, and each input's share of its width."""
+        wide = {k: acb(c[k] + arb(0, 1) * r[k]) for k in self.names}
+        v0 = acb(self.h(self.env({k: acb(c[k]) for k in self.names})))
+        if self.tm:
+            try:
+                enc = acb(self._tm(c, r))
+                if enc.is_finite():
+                    return abs(_real(enc)), abs(_real(v0)), {self.names[0]: float(r[self.names[0]])}
+            except (NotProvable, TypeError, AttributeError):
+                pass
+        enc, share = v0, {}
+        try:
+            for k in self.names:
+                s = dict(wide)
+                s[k] = D1(wide[k], 1)
+                hs = self.h(self.env(s))
+                d = hs.d if isinstance(hs, D1) else acb(0)
+                if not d.is_finite():
+                    raise ValueError("a derivative is not enclosed on this box")
+                part = d * acb(arb(0, 1) * r[k])
+                share[k] = float(arb(part.real.rad()) + arb(abs(d.real).upper()) * r[k])
+                enc = enc + part
+        except (NotProvable, TypeError, AttributeError):     # no jet: plain interval arithmetic over the box
+            enc = acb(self.h(self.env(wide)))
+            share = {k: float(r[k]) for k in self.names}
+        if isinstance(enc, D1):
+            enc = enc.v
+        if not enc.is_finite():
+            raise ValueError("not enclosed on this box")
+        return abs(_real(enc)), abs(_real(v0)), share
+
+
+def prove_ratio(exact, approx, bound: float, box: dict, *, log=(), error=None, seconds: float = 900,
+                max_boxes: int = 400000, prec: int = 128, min_width: float = 1e-14) -> dict:
+    """Prove sup |approx/exact - 1| <= bound over the box {name: (lo, hi)} of inputs (one, two or more).
+
+    exact, approx: callables env -> ball (env maps each input to an acb ball, or to a jet D1 when the prover
+    differentiates; the methods exp, log, sqrt, sin, cos, tan, sinh, cosh, tanh, atan, erf, erfc, lambertw and
+    arithmetic, and the helpers e1, wright_omega, faddeeva and root of this module, work on both), exactlang text,
+    or pure forms. error: instead of the pair, a callable for h = approx/exact - 1 itself (for an algebraically
+    identical form that avoids cancellation). log: inputs swept on a log scale. Two-sided result: when proven, the
+    bound holds everywhere in the box, and "error_at_least" with its "witness" is a point where the error is proven
+    to be at least that large. When the bound is false at a point, the result is refuted with that point."""
+    names = list(box)
+    for k in log:
+        if not box[k][0] > 0:
+            raise ValueError(f"a log-scale input must be positive: {k}")
+    old = ctx.prec
+    ctx.prec = prec
+    try:
+        ev = _Box(exact, approx, error, names, log)
+        coord = lambda k, x: arb(str(x)).log() if k in ev.log else arb(str(x))
+        root_box = {k: (coord(k, box[k][0]), coord(k, box[k][1])) for k in names}
+        start, boxes, accepted = time.time(), [root_box], 0
+        worst, least, witness = arb(0), arb(0), None
+        while boxes:
+            if time.time() - start > seconds or accepted + len(boxes) > max_boxes:
+                return {"proven": False, "reason": f"not settled within {seconds:g} s / {max_boxes} boxes",
+                        "boxes_accepted": accepted, "boxes_left": len(boxes), "error_at_least": float(least.lower()),
+                        "witness": witness}
+            b = boxes.pop()
+            c = {k: (b[k][0] + b[k][1]) / 2 for k in names}
+            r = {k: arb(((b[k][1] - b[k][0]) / 2).upper()) for k in names}
+            try:
+                enc, here, share = ev.over(c, r)
+            except (ValueError, ZeroDivisionError, OverflowError):
+                enc, here, share = arb("inf"), None, {k: float(r[k]) for k in names}
+            if here is not None and here.lower() > least.lower():
+                least = here
+                witness = {k: float((c[k].exp() if k in ev.log else c[k]).mid()) for k in names}
+            if here is not None and here.lower() > bound:
+                return {"proven": False, "refuted": True, "boxes_accepted": accepted,
+                        "error_at_least": float(here.lower()), "witness": witness,
+                        "reason": f"the bound is false: at {witness} the error is at least {float(here.lower()):.6g}"}
+            if enc.is_finite() and enc.upper() <= bound:
+                accepted += 1
+                if enc.upper() > worst.upper():
+                    worst = arb(enc.upper())
+                continue
+            k = max(names, key=lambda n: share.get(n, 0.0))
+            if not float(r[k]) > min_width * max(1.0, abs(float(c[k].mid()))):
+                k = max(names, key=lambda n: float(r[n]) / max(1.0, abs(float(c[n].mid()))))
+                if not float(r[k]) > min_width * max(1.0, abs(float(c[k].mid()))):
+                    return {"proven": False, "reason": f"a box near {witness} cannot be settled: the bound is not met "
+                            "there, or the arithmetic cannot separate it", "boxes_accepted": accepted,
+                            "error_at_least": float(least.lower()), "witness": witness}
+            m = c[k]
+            lo_b, hi_b = dict(b), dict(b)
+            lo_b[k], hi_b[k] = (b[k][0], m), (m, b[k][1])
+            boxes += [lo_b, hi_b]
+        return {"proven": True, "bound": bound, "largest_enclosed_error": _up(worst), "boxes": accepted,
+                "error_at_least": float(least.lower()), "witness": witness, "box": {k: list(box[k]) for k in names},
+                "log_scale": sorted(ev.log), "seconds": round(time.time() - start, 1)}
+    finally:
+        ctx.prec = old
+
+
+def worst_point(exact, approx, box: dict, *, log=(), error=None, grid: int = 0, prec: int = 128, starts: int = 3):
+    """Search (a measurement, not a proof) for the point of the box where |approx/exact - 1| is largest: a grid, then
+    a pattern search from the best few grid points. Returns (point, proven lower bound of the error there): the value
+    at the returned point is evaluated rigorously, so the lower bound is a theorem even though the search is not."""
+    names = list(box)
+    old = ctx.prec
+    ctx.prec = prec
+    try:
+        ev = _Box(exact, approx, error, names, log)
+        lo = {k: (math.log(box[k][0]) if k in ev.log else float(box[k][0])) for k in names}
+        hi = {k: (math.log(box[k][1]) if k in ev.log else float(box[k][1])) for k in names}
+        n = grid or (400 if len(names) == 1 else 40 if len(names) == 2 else 12)
+
+        def val(p):
+            try:
+                return float(ev.at({k: arb(repr(min(max(p[k], lo[k]), hi[k]))) for k in names}).mid())
+            except (ValueError, ZeroDivisionError, OverflowError, NotProvable):
+                return -1.0
+        import itertools
+        pts = []
+        for idx in itertools.product(range(n + 1), repeat=len(names)):
+            p = {k: lo[k] + (hi[k] - lo[k]) * i / n for k, i in zip(names, idx)}
+            pts.append((val(p), p))
+        pts.sort(key=lambda t: -t[0])
+        best_v, best_p = pts[0]
+        for v, p in pts[:starts]:
+            step = {k: (hi[k] - lo[k]) / n for k in names}
+            while max(step[k] / max(hi[k] - lo[k], 1e-300) for k in names) > 1e-12:
+                moved = False
+                for k in names:
+                    for sgn in (1, -1):
+                        q = dict(p)
+                        q[k] = min(max(p[k] + sgn * step[k], lo[k]), hi[k])
+                        w = val(q)
+                        if w > v:
+                            v, p, moved = w, q, True
+                if not moved:
+                    step = {k: s / 2 for k, s in step.items()}
+            if v > best_v:
+                best_v, best_p = v, p
+        point = {}
+        for k in names:
+            x = min(max(math.exp(best_p[k]) if k in ev.log else best_p[k], float(box[k][0])), float(box[k][1]))
+            for end in (float(box[k][0]), float(box[k][1])):         # an end reached through exp(log(end))
+                if abs(x - end) <= 1e-12 * abs(end):
+                    x = end
+            point[k] = x
+        return point, error_at(exact, approx, point, log=log, error=error, prec=prec)
+    finally:
+        ctx.prec = old
+
+
+def error_at(exact, approx, point: dict, *, log=(), error=None, prec: int = 128) -> float:
+    """A proven lower bound of |approx/exact - 1| at the point {name: value} (the value exactly as written)."""
+    names = list(point)
+    old = ctx.prec
+    ctx.prec = prec
+    try:
+        ev = _Box(exact, approx, error, names, log)
+        at = {k: (arb(repr(float(v))).log() if k in ev.log else arb(repr(float(v)))) for k, v in point.items()}
+        return float(ev.at(at).lower())
+    finally:
+        ctx.prec = old
+
+
+def certify_ratio(exact, approx, box: dict, *, log=(), error=None, margins=(1.0005, 1.002, 1.01, 1.05, 1.25),
+                  seconds: float = 1800, prec: int = 128, digits: int = 4, **kw) -> dict:
+    """The tightest two-sided statement Nullius can prove: a point where the error is proven to be at least L (from
+    worst_point), and a bound B >= L proven over the whole box, B tried just above L first. Returns prove_ratio's
+    result with the witness kept (and any larger value a refutation found)."""
+    point, lower = worst_point(exact, approx, box, log=log, error=error, prec=prec)
+    tried = []
+    for m in margins:
+        bound = _round_up(max(lower * m, 1e-300), digits)
+        if any(t["bound"] == bound for t in tried):
+            continue
+        r = prove_ratio(exact, approx, bound, box, log=log, error=error, seconds=seconds, prec=prec, **kw)
+        tried.append({"bound": bound, "proven": r["proven"], **({} if r["proven"] else {"why_not": r["reason"]})})
+        if r.get("witness") and r["error_at_least"] > lower:    # a box centre with a larger error: re-checked at the
+            w = {k: min(max(v, float(box[k][0])), float(box[k][1])) for k, v in r["witness"].items()}
+            at = error_at(exact, approx, w, log=log, error=error, prec=prec)     # point exactly as reported
+            if at > lower:
+                point, lower = w, at
+        if r["proven"]:
+            return {**r, "witness": point, "error_at_least": lower, "attempts": tried}
+    return {"proven": False, "reason": tried[-1].get("why_not") if tried else "no attempt", "witness": point,
+            "error_at_least": lower, "attempts": tried}

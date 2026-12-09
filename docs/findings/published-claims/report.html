@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four published formulas, proven</title>
+<style>
+:root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0071e3;
+  --ok:#248a3d; --okbg:#e8f5ec; --bad:#c9341a; --badbg:#fdecea; --warn:#a05a00; --warnbg:#fff4e0; --info:#0060c0; --infobg:#e8f1fc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --muted:#98989d; --line:#38383a;
+  --okbg:#16301e; --badbg:#3a1712; --warnbg:#33260d; --infobg:#0f2238; --ok:#30d158; --bad:#ff6b5a; --warn:#ffb340; --info:#64a8ff; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text",
+  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:880px; margin:0 auto; padding:40px 20px 80px; }
+h1 { font-size:34px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 6px; }
+h2 { font-size:22px; letter-spacing:-0.01em; margin:44px 0 10px; }
+h3 { font-size:17px; margin:22px 0 6px; }
+p { margin:8px 0; } .muted { color:var(--muted); font-weight:400; } .lede { font-size:19px; color:var(--muted); }
+.card { background:var(--card); border-radius:14px; padding:18px 20px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.list { background:var(--card); border-radius:14px; overflow:hidden; margin:14px 0; }
+.row { display:flex; gap:14px; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--line); }
+.row:first-child { border-top:0; } .rowmain { flex:1; min-width:0; } .rowtitle { font-weight:600; }
+.rowsub { color:var(--muted); font-size:14px; } .rowright { text-align:right; max-width:260px; }
+.rowsub2 { color:var(--muted); font-size:13px; margin-top:4px; }
+.pill { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; padding:3px 10px; border-radius:999px; }
+.ok { color:var(--ok); background:var(--okbg); } .bad { color:var(--bad); background:var(--badbg); }
+.warn { color:var(--warn); background:var(--warnbg); } .info { color:var(--info); background:var(--infobg); }
+blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--line); background:var(--bg); border-radius:0 10px 10px 0; }
+cite { display:block; font-style:normal; color:var(--muted); font-size:13px; margin-top:4px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:500; border-top:0; }
+.ruler { position:relative; height:58px; margin:18px 4px 4px; }
+.track { position:absolute; top:22px; left:0; right:0; height:6px; background:var(--line); border-radius:3px; }
+.proven { position:absolute; top:18px; height:14px; background:var(--accent); border-radius:4px; }
+.claim { position:absolute; top:6px; width:2px; height:38px; background:var(--bad); }
+.claim span { position:absolute; top:-18px; left:-40px; width:120px; font-size:12px; color:var(--bad); }
+.scale { position:absolute; top:40px; left:0; right:0; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.legend { font-size:13px; color:var(--muted); }
+.key { display:inline-block; width:12px; height:8px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+.stat { background:var(--card); border-radius:14px; padding:14px 16px; } .stat b { display:block; font-size:24px; letter-spacing:-0.01em; }
+code { font:13px ui-monospace, "SF Mono", Menlo, monospace; background:var(--bg); padding:1px 5px; border-radius:5px; }
+dl { margin:0; } dt { font-weight:600; margin-top:10px; } dd { margin:2px 0 0; color:var(--muted); }
+@media (max-width:600px) { .row { flex-direction:column; align-items:flex-start; } .rowright { text-align:left; max-width:none; } }
+</style></head><body><main>
+
+<p class="muted">Nullius &middot; breakthrough path &middot; 10 December 2026</p>
+<h1>Four published formulas, now proven</h1>
+<p class="lede">We took formulas that engineers and scientists use every day, read what accuracy their authors and
+textbooks promise, and <b>proved</b> the true worst error over the stated range. Every result is two-sided: a
+guaranteed ceiling, and a real input where the error is at least as large as stated.</p>
+
+<div class="grid">
+<div class="stat"><b>13</b>quoted accuracy statements settled by proof</div>
+<div class="stat"><b>4</b>hold as stated</div>
+<div class="stat"><b>2</b>hold only when rounded</div>
+<div class="stat"><b>7</b>are too optimistic</div>
+</div>
+<p class="legend">Counted over every quoted statement listed below (some formulas carry several; two heat statements are
+counted under both readings of &ldquo;error&rdquo;).</p>
+
+<h2>The answer</h2>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">Voigt line width <span class="muted">&middot; Olivero &amp; Longbothum 1977</span></div><div class="rowsub">Claimed: 0.02% (as quoted) / under 0.01% (two later papers). Proven worst error: between <b>0.023666%</b> and <b>0.02368%</b>.</div></div><div class="rowright"><span class="pill warn">Holds only to rounding</span><div class="rowsub2">0.02% holds only to rounding; &ldquo;under 0.01%&rdquo; is wrong</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Well-test straight line <span class="muted">&middot; Cooper &amp; Jacob 1946</span></div><div class="rowsub">Claimed: under 2% for u &lt; 0.05; under 5% for u &lt; 0.1. Proven worst error: between <b>2.0003%</b> and <b>2.002%</b>.</div></div><div class="rowright"><span class="pill warn">Holds only to rounding</span><div class="rowsub2">2% holds only to rounding; 5% is too optimistic (5.35%)</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">One-term heat rule, centre <span class="muted">&middot; Cengel textbook</span></div><div class="rowsub">Claimed: under 2% for Fo &gt; 0.2. Proven worst error: between <b>1.8156%</b> and <b>1.817%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span><div class="rowsub2">Holds</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">One-term heat rule, surface <span class="muted">&middot; Cengel textbook</span></div><div class="rowsub">Claimed: under 2% for Fo &gt; 0.2. Proven worst error: between <b>3.6522%</b> and <b>3.655%</b>.</div></div><div class="rowright"><span class="pill bad">Claim too optimistic</span><div class="rowsub2">Too optimistic as a percentage of the temperature (up to 3.65%); holds if read as a share of the starting temperature difference (1.5%)</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Pipe friction, Swamee-Jain <span class="muted">&middot; Swamee &amp; Jain 1976</span></div><div class="rowsub">Claimed: 1% (often quoted) / 2% (lecture notes). Proven worst error: between <b>2.8279%</b> and <b>2.83%</b>.</div></div><div class="rowright"><span class="pill bad">Claim too optimistic</span><div class="rowsub2">Both too optimistic</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Pipe friction, Haaland <span class="muted">&middot; Haaland 1983</span></div><div class="rowsub">Claimed: up to 1.5% (as attributed). Proven worst error: between <b>1.4237%</b> and <b>1.425%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span><div class="rowsub2">Holds</div></div></div></div>
+<div class="card"><b>What &ldquo;proven&rdquo; means here.</b> Most published accuracy figures are measured: someone
+checks the formula at a few hundred inputs and reports the worst error seen. A formula can be worse between those
+inputs. Here the computer uses <i>interval arithmetic</i> (it carries every number as a tiny range that is guaranteed
+to contain the true value, rounding included) and splits the whole input range into pieces until every piece is shown
+to stay under the ceiling. Nothing is skipped. The &ldquo;at least&rdquo; number is the error at one named input,
+also computed with guaranteed ranges, so the true worst error is pinned between the two numbers.</div>
+<div class="card"><b>A caution on the literature.</b> For none of the four original papers could we read the authors'
+own accuracy sentence: the papers are behind publisher paywalls. The claims tested are the ones textbooks and later
+papers quote, each named with its source below. So these results correct <i>how the formulas are quoted</i>; whether
+they correct the original authors is open until someone reads the originals.</div>
+
+<h2>1. Voigt line width (spectroscopy)</h2>
+<p>A spectral line seen by an instrument has a shape called a Voigt profile: a blend of a Gaussian (bell-curve)
+shape and a Lorentzian (sharper peak, wider skirts) shape. Its width, the FWHM (full width at half maximum, how wide
+the line is halfway up), has no simple exact formula. The standard shortcut is Olivero and Longbothum's:
+<code>f<sub>V</sub> &asymp; 0.5346 f<sub>L</sub> + &radic;(0.2166 f<sub>L</sub>&sup2; + f<sub>G</sub>&sup2;)</code>.</p>
+<blockquote>&ldquo;A better approximation with an accuracy of 0.02% is given by Olivero and Longbothum (originally found by Kielkopf)&rdquo;<cite>Wikipedia, &#x27;Voigt profile&#x27; (secondary, attributing the claim to the 1977 paper)</cite></blockquote><blockquote>&ldquo;its estimation error is less than 0.01%&rdquo;<cite>Wang, Zhou, Zhao and Wang, &#x27;Super-Accuracy Calculation for the Half Width of a Voigt Profile&#x27;, Mathematics 10(2), 210 (2022), doi:10.3390/math10020210 (their own Table measures 2.37e-4)</cite></blockquote><blockquote>&ldquo;It has an accuracy of about 0.01 per cent.&rdquo;<cite>Pereira, Loureiro and Lino da Silva, shock-tube paper, arXiv:2308.05164 (2023)</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND: the 1977 paper is paywalled and no abstract is indexed. An unverified lead (a code comment, not a publication) says the paper calls this formula &#x27;accurate to about 0.02 %&#x27;.</p>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:78.89%;width:max(3px,calc(78.93% - 78.89%))"></div><div class="claim" style="left:66.67%"><span>claimed 0.02%</span></div><div class="scale"><span>0%</span><span>0.03%</span></div></div>
+<p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (between the two ends of the blue bar)
+&nbsp; <span class="key" style="background:var(--bad)"></span>the 0.02% quoted</p>
+<p><b>Result.</b> Over every possible mix of the two shapes, from pure Gaussian to pure Lorentzian, the error is proven
+never to exceed <b>0.02368%</b>, and it reaches at least <b>0.02367%</b>
+when the Lorentzian width is 0.2901 times the Gaussian width. The exact width at each
+input is the solution of an equation, pinned down by the computer with a guaranteed method (interval Newton).</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">0.02% (Wikipedia, attributed to the paper)</div><div class="rowsub">the largest error is proven to lie between 0.02367% and 0.02368%: above 0.02%, but it rounds to 0.02% at one significant figure</div></div><span class="pill warn">Holds only to rounding</span></div><div class="row"><div class="rowmain"><div class="rowtitle">less than 0.01% (Wang et al. 2022)</div><div class="rowsub">proven at least 0.02367% at f_L/f_G = 0.2901, 2.4 times the claim</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">about 0.01 per cent (Pereira et al. 2023)</div><div class="rowsub">proven at least 0.02367%</div></div><span class="pill bad">Claim too optimistic</span></div></div>
+
+<h2>2. Cooper-Jacob well-test rule (groundwater)</h2>
+<p>When a well is pumped, the water level around it drops. The exact formula (Theis) uses a special function,
+W(u); Cooper and Jacob replaced it by a straight line, <code>W(u) &asymp; &minus;0.5772 &minus; ln u</code>, which is how
+pumping tests are read on semi-log paper. It is only valid when u (a number that is small late in the test or close to
+the well) is small. Sources disagree on how small.</p>
+<blockquote>&ldquo;So for small values of u (u &lt; 0.01), the drawdown can be approximated by...&rdquo;<cite>Kruseman and de Ridder, Analysis and Evaluation of Pumping Test Data, 2nd ed., ILRI Publication 47 (1994), section 3.2.2, p. 67</cite></blockquote><blockquote>&ldquo;For a five or even ten times higher value (u &lt; 0.05 and u &lt; 0.10), the error introduced in the result is less than 2 and 5%, respectively.&rdquo;<cite>Kruseman and de Ridder (1994), section 3.2.2, p. 67</cite></blockquote><blockquote>&ldquo;only the first two terms need be used for values of u less than about .01&rdquo;<cite>Lohman, USGS Ground Water Note 33 (1957), attributing to Jacob and to Cooper and Jacob</cite></blockquote><blockquote>&ldquo;When t becomes sufficiently large that u is equal to or less than 0.02, the value of W(u) can be approximated by the first and second terms&rdquo;<cite>Lang, USGS Water-Supply Paper 1545-B</cite></blockquote><blockquote>&ldquo;u must be small (u &lt; 0.05) for the approximation to be accurate.&rdquo;<cite>USGS Water-Resources Investigations Report 95-4012</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND: the 1946 paper&#x27;s threshold and any error figure could not be read (paywalled; the USGS record has the abstract only, which states no threshold).</p>
+<div class="card"><table><tr><th>Range</th><th>Error at least</th><th>Error at most (proven)</th><th>Worst at</th><th>What the source says</th></tr><tr><td>u &le; 0.01</td><td>0.2466%</td><td>0.2468%</td><td>u = 0.01</td><td>u &lt; 0.01 (Kruseman &amp; de Ridder; Lohman, USGS): no error stated</td></tr><tr><td>u &le; 0.02</td><td>0.5927%</td><td>0.5931%</td><td>u = 0.02</td><td>u &le; 0.02 (Lang, USGS): no error stated</td></tr><tr><td>u &le; 0.05</td><td>2%</td><td>2.002%</td><td>u = 0.05</td><td>&ldquo;less than 2%&rdquo; (Kruseman &amp; de Ridder)</td></tr><tr><td>u &le; 0.1</td><td>5.351%</td><td>5.354%</td><td>u = 0.1</td><td>&ldquo;less than 5%&rdquo; (Kruseman &amp; de Ridder)</td></tr></table>
+<p class="legend">Error here is the relative error in W(u), which is the relative error in the predicted water-level drop.
+Kruseman and de Ridder's &ldquo;error introduced in the result&rdquo; is read this way.</p></div>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:80.01%;width:max(3px,calc(80.08% - 80.01%))"></div><div class="claim" style="left:80.00%"><span>claimed 2%</span></div><div class="scale"><span>0%</span><span>2.5%</span></div></div>
+<p class="legend">For u &lt; 0.05: <span class="key" style="background:var(--accent)"></span>proven worst error &nbsp;
+<span class="key" style="background:var(--bad)"></span>the 2% quoted. The two almost touch: the error passes 2% just before u = 0.05.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">u &lt; 0.05: error less than 2% (Kruseman and de Ridder)</div><div class="rowsub">the error approaches 2% as u nears 0.05 (proven between 2% and 2.002%): above 2% by a few thousandths of a percentage point</div></div><span class="pill warn">Holds only to rounding</span></div><div class="row"><div class="rowmain"><div class="rowtitle">u &lt; 0.10: error less than 5% (Kruseman and de Ridder)</div><div class="rowsub">proven at least 5.351% at u = 0.1 (the error exceeds 5% from about u = 0.095; measured, not proven)</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">thresholds u &lt; 0.01 / 0.02 / 0.05 with no error stated (Lohman, Lang, USGS 95-4012, Kruseman and de Ridder)</div><div class="rowsub">u &lt;= 0.01: 0.2466% to 0.2468%, u &lt;= 0.02: 0.5927% to 0.5931%, u &lt;= 0.05: 2% to 2.002%, u &lt;= 0.1: 5.351% to 5.354%</div></div><span class="pill info">No error claimed: now supplied</span></div></div>
+
+<h2>3. The one-term rule for cooling and heating (heat transfer)</h2>
+<p>How fast does the middle of a slab (a steak, a steel plate, a concrete wall) heat up or cool down? The exact answer
+is an infinite sum. Textbooks teach that after a short time, a Fourier number Fo &gt; 0.2 (Fo measures elapsed time
+relative to how long heat takes to cross the slab), the first term alone is enough. The Biot number Bi (how easily heat
+leaves the surface compared with how easily it moves inside) ranges from 0.01 to 100 in the textbook tables.</p>
+<blockquote>&ldquo;for tau &gt; 0.2, keeping the first term and neglecting all the remaining terms in the series results in an error under 2 percent.&rdquo;<cite>Cengel, Heat and Mass Transfer, ch. 4: seen only in course slides and scans based on the book, not in the book itself</cite></blockquote><blockquote>&ldquo;It can be shown (Problem 5.34) that for values of Fo &gt; 0.2, the infinite series solution, Equation 5.39a, can be approximated by the first term of the series.&rdquo;<cite>Incropera et al., 6th ed., section 5.5.2 (seen); no percentage is stated, and the text applies it at any location</cite></blockquote><blockquote>&ldquo;The one-term solution&#x27;s error in Theta is less than 0.1% for a sphere with Fo &gt;= 0.28 and for a slab with Fo &gt;= 0.43.&rdquo;<cite>Lienhard, A Heat Transfer Textbook v6.00, section 5.5, p. 216 (seen)</cite></blockquote>
+<p class="muted">Original wording: Cengel&#x27;s &#x27;2 percent&#x27; wording seen only second-hand; Heisler 1947 (Trans. ASME 69, 227-236) not found to state a 0.2 cut-off or a 2% figure.</p>
+<div class="card"><table><tr><th>Position</th><th>Error at least</th><th>Error at most (proven)</th><th>Worst at</th></tr>
+<tr><td>Centre of the slab</td><td>1.816%</td><td>1.817%</td><td>Bi = 2.197, Fo = 0.2</td></tr>
+<tr><td>Surface of the slab</td><td>3.652%</td><td>3.655%</td><td>Bi = 4.0118, Fo = 0.2</td></tr></table>
+<p class="legend">Error here is relative: how far the one-term temperature is from the true temperature, as a
+percentage of the true temperature (above its final value). Proven over every Bi from 0.01 to 100 and every Fo from
+0.2 upward (Fo above 10 by a short separate proof). Bi = infinity, also in the tables, is not covered.</p></div>
+<div class="card"><b>A second way to read &ldquo;2 percent&rdquo;.</b> If the textbook meant the error as a share of the
+starting temperature difference (the scale the charts are drawn on, from 1 at the start to 0 at the end), the
+proven worst errors are 1.66% at the centre and
+1.5% at the surface: the rule then holds everywhere. The book's own
+sentence (which we could only see second-hand) does not say which is meant; &ldquo;percent error&rdquo; usually means
+the first.</div>
+<p><b>Result.</b> At the centre the 2% rule is <b>proven true</b> (worst 1.82%). At the
+surface, as a relative error, it is <b>proven false</b>: at Bi = 4.01 and Fo = 0.2 the one-term answer is off by at
+least 3.65%. The rule becomes true at the surface only from Fo = 0.246
+(proven within 2% from there on; proven above 2% at Fo = 0.245). Incropera applies the rule
+&ldquo;at any location&rdquo;, so the surface matters.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">under 2 percent for Fo &gt; 0.2 (Cengel), at the centre</div><div class="rowsub">proven at most 1.817% over Bi 0.01-100 and all Fo &gt;= 0.2 (largest 1.816% at Bi = 2.197, Fo = 0.2)</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">under 2 percent for Fo &gt; 0.2 (Cengel), at the surface, as a relative error</div><div class="rowsub">proven at least 3.652% at Bi = 4.012, Fo = 0.2; within 2% only from Fo = 0.246</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">under 2 percent for Fo &gt; 0.2 (Cengel), read as an absolute error of the dimensionless temperature</div><div class="rowsub">centre at most 1.664%, surface at most 1.5%</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">less than 0.1% for a slab with Fo &gt;= 0.43 (Lienhard), as a relative error</div><div class="rowsub">centre between 0.122% and 0.1221%, surface between 0.2032% and 0.2034% (Bi 0.01-100)</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">less than 0.1% for a slab with Fo &gt;= 0.43 (Lienhard), as an absolute error of Theta</div><div class="rowsub">centre at most 0.09767% (worst near Bi = 1, as Lienhard notes), surface at most 0.09406%</div></div><span class="pill ok">Claim holds</span></div></div>
+<p class="legend">Lienhard's sharper sentence (under 0.1% for a slab once Fo &ge; 0.43) is proven true as a share of the
+starting temperature difference (worst 0.0977% at the centre, near Bi = 1, exactly where
+Lienhard says the errors peak), but not as a relative error (centre up to 0.122%, surface up
+to 0.203%). That strongly suggests Lienhard means the first reading.</p>
+
+<h2>4. Pipe friction: Swamee-Jain and Haaland (fluids)</h2>
+<p>Pressure loss in a pipe depends on a friction factor f, defined by the Colebrook-White equation, which has f on
+both sides. Engineers use explicit shortcuts instead. We solved Colebrook-White exactly with the Lambert W function
+(a standard special function; here in its &ldquo;Wright omega&rdquo; form) so no trial-and-error was needed. Inputs: the
+Reynolds number Re (how turbulent the flow is) and the relative roughness &epsilon;/D (pipe-wall roughness divided by
+pipe diameter).</p>
+<h3>Swamee-Jain (1976)</h3>
+<blockquote>&ldquo;within 1% (commonly quoted; no checkable source found)&rdquo;<cite>unverified</cite></blockquote><blockquote>&ldquo;accurate to 2% compared to iterative solutions using the Colebrook equation&rdquo;<cite>Cimbala, Penn State lecture notes (secondary)</cite></blockquote><blockquote>&ldquo;range 5000 &lt;= Re &lt;= 10^8, 0.000001 &lt;= e/D &lt;= 0.05&rdquo;<cite>Wikipedia &#x27;Darcy friction factor formulae&#x27;; Genic et al., FME Transactions 39(2), 67-71 (2011), Table 1 (secondary)</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND: the 1976 paper (ASCE) could not be read; neither its printed form (1.325 with ln, or 0.25 with log10), its range, nor its accuracy statement was seen. Both printed forms and both quoted roughness ranges are proven here.</p>
+<div class="card"><table><tr><th>Printed form</th><th>Roughness range</th><th>Error at least</th><th>Error at most (proven)</th><th>Worst at</th></tr><tr><td>0.25/log10^2</td><td>&epsilon;/D &lt;= 1e-2</td><td>2.828%</td><td>2.83%</td><td>Re = 5000, &epsilon;/D = 0.01</td></tr><tr><td>0.25/log10^2</td><td>&epsilon;/D &lt;= 0.05</td><td>2.994%</td><td>2.996%</td><td>Re = 5000, &epsilon;/D = 0.019576</td></tr><tr><td>1.325/ln^2</td><td>&epsilon;/D &lt;= 1e-2</td><td>2.791%</td><td>2.793%</td><td>Re = 5000, &epsilon;/D = 0.01</td></tr><tr><td>1.325/ln^2</td><td>&epsilon;/D &lt;= 0.05</td><td>2.958%</td><td>2.96%</td><td>Re = 5000, &epsilon;/D = 0.019576</td></tr></table>
+<p class="legend">Re from 5,000 to 100,000,000 in every row. The worst case is always the roughest pipe at the lowest Re.</p></div>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:80.80%;width:max(3px,calc(80.86% - 80.80%))"></div><div class="claim" style="left:28.57%"><span>claimed 1%</span></div><div class="scale"><span>0%</span><span>3.5%</span></div></div>
+<p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (&epsilon;/D up to 0.01)
+&nbsp; <span class="key" style="background:var(--bad)"></span>the 1% often quoted</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">within 1% (unverified attribution)</div><div class="rowsub">proven at least 2.828% at Re = 5000, e/D = 0.01 on the narrower range</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">accurate to 2% (Cimbala)</div><div class="rowsub">proven at least 2.828% (e/D &lt;= 1e-2) and 2.994% (e/D &lt;= 0.05)</div></div><span class="pill bad">Claim too optimistic</span></div></div>
+<h3>Haaland (1983)</h3>
+<blockquote>&ldquo;Explicit, but accurate formulas for the friction factor are given as a substitute for the more inconvenient implicit formulas...&rdquo;<cite>Haaland 1983, abstract (seen; no number in it)</cite></blockquote><blockquote>&ldquo;introduces relative error up to 1.5% (Haaland 1983, Wood and Haaland 1983)&rdquo;<cite>Praks and Brkic, arXiv:1807.04655 (secondary)</cite></blockquote><blockquote>&ldquo;range Re 4000 to 10^8, e/D 0.000001 to 0.05&rdquo;<cite>Genic et al. 2011, Table 1 (secondary)</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND in the body of the paper (the abstract, seen, gives no figure).</p>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:71.18%;width:max(3px,calc(71.25% - 71.18%))"></div><div class="claim" style="left:75.00%"><span>claimed 1.5%</span></div><div class="scale"><span>0%</span><span>2%</span></div></div>
+<p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error
+&nbsp; <span class="key" style="background:var(--bad)"></span>the 1.5% attributed</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">up to 1.5% (Praks and Brkic, citing Haaland and Wood-Haaland 1983)</div><div class="rowsub">proven at most 1.425%, and at least 1.424% at Re = 87424, e/D = 0.000246</div></div><span class="pill ok">Claim holds</span></div></div>
+
+<h2>What is new, and what is not</h2>
+<div class="card">
+<p><b>New (as far as our search went):</b> proofs. We found no earlier interval-arithmetic proof of the worst error for
+any of these formulas. The proven numbers also fix three quoted claims exactly: the Voigt &ldquo;under 0.01%&rdquo;
+statements, the Swamee-Jain &ldquo;1%&rdquo; and &ldquo;2%&rdquo; figures, and the one-term rule at the surface.</p>
+<p><b>Not new:</b> the size of the errors. Wang et al. 2022 already measured the Voigt formula at 0.0237% (in the same
+paper that says &ldquo;less than 0.01%&rdquo;); reviews already report about 2-3% for Swamee-Jain; Lienhard's
+textbook already says the one-term errors are largest for Biot numbers near one. These results turn those
+measurements into theorems and say exactly which quoted sentences are wrong.</p>
+<p><b>Not yet said:</b> that any original author was wrong. The original papers could not be read (see each section),
+and for the heat rule the meaning of &ldquo;error&rdquo; decides the answer at the surface.</p>
+</div>
+
+<h2>What changed in the software</h2>
+<div class="card">
+<p>In the Nullius prover (<code>~/code/nullius/nullius/certify.py</code>):</p>
+<ul>
+<li><b>prove_ratio</b>: proves the largest error of a formula against an exact definition over a range of one, two or
+more inputs (before, only one input at a time, with the others fixed). The definitions can be formula text or
+Python functions.</li>
+<li><b>certify_ratio</b>: finds the worst input first, then proves a ceiling just above it, so every answer is
+two-sided. <b>error_at</b>: the guaranteed error at a named input.</li>
+<li>Guaranteed versions of four mathematical tools the old prover refused: the exponential integral E1, the Wright
+omega (Lambert W) function, the Faddeeva function (behind the Voigt profile), and the solution of an equation (interval
+Newton method, which proves a solution exists, is unique and lies in a stated range).</li>
+</ul>
+<p>New module <code>~/code/nullius/nullius/published.py</code>: the exact definitions behind the four formulas.
+New tests <code>~/code/nullius/tests/test_prove_ratio.py</code>: each new piece is checked against an independent
+calculation, and a deliberately spoiled copy of each must be refused. The existing prover and its interface are
+unchanged.</p>
+</div>
+
+<h2>Glossary</h2>
+<div class="card"><dl>
+<dt>Interval (ball) arithmetic</dt><dd>Computing with guaranteed ranges instead of single numbers, so the true answer is
+always inside. Here through Arb, a well-established library for exactly this.</dd>
+<dt>Proven upper bound</dt><dd>A ceiling the error never exceeds anywhere in the range: a theorem, not a sample.</dd>
+<dt>Witness</dt><dd>A specific input where the error is guaranteed to be at least a stated size.</dd>
+<dt>Interval Newton method</dt><dd>A guaranteed way to pin down the solution of an equation inside a small range.</dd>
+<dt>FWHM</dt><dd>Full width at half maximum: the width of a peak measured halfway up.</dd>
+<dt>Fo (Fourier number), Bi (Biot number)</dt><dd>Fo: elapsed time compared with the time heat takes to cross the
+object. Bi: how easily heat leaves the surface compared with how easily it moves inside.</dd>
+<dt>Re (Reynolds number), &epsilon;/D</dt><dd>Re: how turbulent a flow is. &epsilon;/D: wall roughness over pipe diameter.</dd>
+<dt>E1, Lambert W, Faddeeva</dt><dd>Standard special functions of mathematics, each with a textbook definition.</dd>
+</dl></div>
+<p class="legend">Data: results.json beside this page. Script: prove_published.py. Rounding: every ceiling is rounded up and
+every &ldquo;at least&rdquo; rounded down.</p>
+</main></body></html>
