@@ -25,6 +25,7 @@ import sympy as sp
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations
 
 MAX_LEN, MAX_TOKENS, MAX_DEPTH = 2000, 800, 60
+GUARD = 20     # extra working digits: some methods (polylog of half-integer order, sums, quadrature) lose digits
 
 ONE_ARG = {"exp": mp.exp, "log": mp.log, "sqrt": mp.sqrt, "sin": mp.sin, "cos": mp.cos, "tan": mp.tan,
            "asin": mp.asin, "acos": mp.acos, "atan": mp.atan, "sinh": mp.sinh, "cosh": mp.cosh, "tanh": mp.tanh,
@@ -36,7 +37,7 @@ BINDING = {"integral": 4, "nsum": 4, "root": 3}          # functions that bind a
 FUNCTIONS = set(ONE_ARG) | set(TWO_ARG) | set(BINDING)
 CONSTANTS = {"pi": sp.pi, "E": sp.E, "oo": sp.oo, "inf": sp.oo, "euler_gamma": sp.EulerGamma}
 
-_BOUND = re.compile(r"^[A-Za-z][A-Za-z0-9]{0,11}$")
+_BOUND = re.compile(r"^(?:[A-Za-z][A-Za-z0-9]{0,11}|_b\d{1,3})$")   # _b1, _b2 ...: the pure form's bound variables
 _TOKEN = re.compile(r"(?P<num>(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|(?P<name>[A-Za-z_]\w*)"
                     r"|(?P<op>\*\*|[-+*/(),^])|(?P<ws>\s+)")
 
@@ -123,13 +124,56 @@ def functions_used(expr: sp.Expr) -> set[str]:
 
 def evaluate(expr: sp.Expr, env: dict, digits: int = 30):
     """The value of expr with every free name given in env, at `digits` significant digits."""
-    with mp.workdps(digits):
+    with mp.workdps(digits + GUARD):                     # guard digits: polylog of half-integer order, quadrature
         v = _ev(expr, {k: v if isinstance(v, (mp.mpf, mp.mpc)) else mp.mpf(v) for k, v in env.items()})
         if isinstance(v, mp.mpc):                 # polylog and friends leave a rounding-level imaginary part
             if abs(v.imag) > mp.mpf(10) ** (-digits // 2) * max(1, abs(v.real)):
                 raise ExactError(f"the value is complex: {mp.nstr(v, 8)}")
             v = v.real
-        return v
+    with mp.workdps(digits):
+        return +v                                        # rounded to the digits asked for
+
+
+def _nsum(f, lo, hi):
+    """An infinite sum, computed by three independent methods of which two must agree, or it is refused.
+    Each method can be silently wrong on its own: Richardson-Shanks acceleration was 26% wrong on the BCS
+    critical-field sum at y = 1e6, and Euler-Maclaurin 2e-19 wrong on the same sum at y = 1e-8. The methods: Euler-
+    Maclaurin, Richardson-Shanks, and the first 2000 terms summed directly with the rest by Euler-Maclaurin."""
+    if hi != mp.inf and hi - lo <= 100000:
+        return mp.fsum(f(lo + k) for k in range(int(hi - lo) + 1))
+    tol = mp.mpf(10) ** (-(mp.mp.dps - 8))
+    close = lambda x, y: x is not None and y is not None and \
+        abs(x - y) <= tol * max(abs(x), abs(y), mp.mpf(10) ** (-mp.mp.dps))
+
+    def attempt(fn):
+        try:
+            return fn()
+        except Exception:  # noqa: BLE001 - a method that fails is simply not a vote
+            return None
+    euler = attempt(lambda: mp.nsum(f, [lo, hi], method="e"))
+    accel = attempt(lambda: mp.nsum(f, [lo, hi], method="r+s"))
+    if close(euler, accel):
+        return euler
+    head = 2000
+    direct = attempt(lambda: mp.fsum(f(lo + k) for k in range(head)) + mp.nsum(f, [lo + head, hi], method="e"))
+    for x, y in ((euler, direct), (accel, direct)):     # any two of three independent methods must agree
+        if close(x, y):
+            return direct
+    raise ExactError("an infinite sum does not converge reliably: three methods give "
+                     + ", ".join(mp.nstr(v, 12) if v is not None else "no value" for v in (euler, accel, direct)))
+
+
+def _careful(body, env, v):
+    """The integrand at a quadrature node. Nodes crowd towards the ends of the range (to 1e-60 and closer), where an
+    integrand like t^5 exp(t)/(exp(t) - 1)^2 cancels catastrophically (exp(t) - 1 rounds to 0): there it is
+    evaluated again with enough extra digits for the cancellation to be exact."""
+    try:
+        return _ev(body, env)
+    except ZeroDivisionError:
+        extra = int(-mp.log10(abs(v))) + 20 if v not in (0, mp.inf, -mp.inf) and abs(v) < 1 else 60
+        with mp.workdps(mp.mp.dps + extra):
+            env2 = {k: +x for k, x in env.items()}
+            return +_ev(body, env2)
 
 
 def _ev(e, env):
@@ -171,11 +215,11 @@ def _ev(e, env):
         if name == "integral":
             var = a[1].name
             lo, hi = _ev(a[2], env), _ev(a[3], env)
-            return mp.quad(lambda v: _ev(a[0], {**env, var: v}), [lo, hi])
+            return mp.quad(lambda v: _careful(a[0], {**env, var: v}, v), [lo, hi])
         if name == "nsum":
             var = a[1].name
             lo, hi = _ev(a[2], env), _ev(a[3], env)
-            return mp.nsum(lambda v: _ev(a[0], {**env, var: v}), [lo, hi])
+            return _nsum(lambda v: _ev(a[0], {**env, var: v}), lo, hi)
         if name == "root":
             var = a[1].name
             return mp.findroot(lambda v: _ev(a[0], {**env, var: v}), _ev(a[2], env))

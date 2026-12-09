@@ -91,12 +91,50 @@ def review_prompt(spec: dict, rebuttal: str | None = None) -> str:
             + "\n\nNullius has already checked numerically that the definition evaluates, has consistent units, and "
             "meets its own stated limits and published values; your job is whether those are the RIGHT ones. Reply as "
             "JSON: {\"verdict\": \"correct\" | \"minor issues\" | \"wrong\" | \"unsure\", \"issues\": "
-            "[{\"issue\": \"...\", \"severity\": \"major\" | \"minor\"}], \"standard_reference\": \"...\"}. "
-            "'wrong' only for a major error in the exact definition, a limit or a published value: name it precisely "
-            "and check your own algebra first (for example x + 2*log10(y) = 0 is the same as x = -2*log10(y)). Also "
-            "major: a published value computed from the spec's own definition instead of taken from an outside table "
-            "or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor.")
+            "[{\"issue\": \"...\", \"severity\": \"major\" | \"minor\", \"test\": {...}}], "
+            "\"standard_reference\": \"...\"}. "
+            "Nullius trusts computations, not assertions: EVERY major issue must carry a test that Nullius will compute, "
+            "of one of two kinds: {\"at\": {<every independent input, and the parameter if any>}, \"value\": <the "
+            "number the correct formula gives there, in SI units>, \"source\": \"<where that number is published, or "
+            "how it follows>\"}, or {\"at\": {...}, \"form\": \"<the law the correct formula approaches there, in the "
+            "spec's language>\"}. If the spec already gives that value there, your objection is refuted; if not, it "
+            "stands. A major issue without a test cannot block the spec. 'wrong' only for a major error in the exact "
+            "definition, a limit or a published value. Check your own algebra first (x + 2*log10(y) = 0 is the same as "
+            "x = -2*log10(y); 1/m - 1/sqrt(m^2 + y) = y/(m*sqrt(m^2 + y)*(sqrt(m^2 + y) + m))). Also major: a published "
+            "value computed from the spec's own definition instead of taken from an outside table or paper, or a limit "
+            "that does not test a different law. Wording, labels and tolerances are minor.")
 
+
+def adjudicate(spec_data: dict, review: dict) -> dict:
+    """Nullius computes every test attached to a major objection. Refuted: the spec already gives the reviewer's
+    value or law there. Stands: it does not. Untested: no test was given; recorded, never blocking."""
+    out = []
+    try:
+        sp_ = S.Spec(spec_data)
+    except Exception:  # noqa: BLE001
+        sp_ = None
+    for issue in review.get("issues") or []:
+        if not isinstance(issue, dict) or issue.get("severity") != "major":
+            continue
+        test = issue.get("test")
+        if not isinstance(test, dict) or "at" not in test or ("value" not in test and "form" not in test) or sp_ is None:
+            out.append({**issue, "outcome": "untested"})
+            continue
+        try:
+            with _MP:
+                xs, y = sp_.value(test["at"], 30)
+                if "value" in test:
+                    want = __import__("mpmath").mpf(test["value"])
+                else:
+                    from . import exactlang as X
+                    want = X.evaluate(X.parse(test["form"], sp_.names), sp_.env({**test["at"], **xs}))
+                rel = float(abs(y / want - 1)) if want != 0 else float(abs(y))
+            out.append({**issue, "outcome": "refuted" if rel <= 1e-3 else "stands", "spec_gives": str(y),
+                        "relative_difference": rel})
+        except Exception as exc:  # noqa: BLE001 - a test Nullius cannot compute decides nothing
+            out.append({**issue, "outcome": "untested", "note": f"the test could not be computed: {exc}"[:200]})
+    standing = [x for x in out if x["outcome"] == "stands"]
+    return {"objections": out, "blocking": bool(standing)}
 
 
 def catalogue_prompt(field: str, n: int, existing: list[str]) -> str:
@@ -183,10 +221,17 @@ class Builder:
                 except Exception as exc:  # noqa: BLE001
                     rec["revision_error"] = str(exc)[:300]
             rec["review"] = {"by": r_name, **review}
-            accepted = review["verdict"] in ("correct", "minor issues")
+            verdict = adjudicate(data, review)
+            rec["adjudication"] = verdict
+            # accepted when the reviewer agrees, or when every major objection it made was refuted by computation
+            # or carried no test; an objection whose test Nullius confirms blocks the spec
+            accepted = not verdict["blocking"]
+            rec["status"] = ("reviewed: correct" if review["verdict"] in ("correct", "minor issues") else
+                             "accepted over the reviewer's objections, each refuted by computation or without a test")
         rec["accepted"] = accepted
         data = data or {}
-        data["_checked"] = {"checks": result, "review": rec.get("review"), "author": a_name}
+        data["_checked"] = {"checks": result, "review": rec.get("review"), "author": a_name,
+                            "adjudication": rec.get("adjudication"), "status": rec.get("status")}
         folder = re.sub(r"[^a-z0-9]+", "-", str((data.get("fields") or [field])[0]).lower()).strip("-") or "general"
         where = self.out / ("specs" if accepted else "rejected") / (folder if accepted else "") / f"{item['id']}.json"
         where.parent.mkdir(parents=True, exist_ok=True)

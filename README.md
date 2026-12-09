@@ -183,6 +183,17 @@ every published value; anchored to an outside source, never to its own arithmeti
 an AI from a different maker. Accepted specs go to the shared ledger's `library/specs/`, where every pull request
 checks them again, and each spec without a closed form becomes a problem the hunt works on (`nullius hunt --specs`).
 
+**The pure form.** Every formula in the library has one exact master (`nullius/pure.py`): an expression tree
+in JSON whose numbers are exact fractions and named constants (pi, euler_gamma, zeta values; a decimal is a tuned
+number, kept as written and flagged, never merged into an exact one), whose symbols carry units, meanings and ranges,
+and whose functions carry their definitions. Its fingerprint (sha256 of the tree) is the same however the formula is
+written. The text, LaTeX, MathML and Python forms are generated from it, never copied; each is checked to read back to
+the identical tree and to agree with it to 40 digits at every test point, and 20 test values to 30 digits let any copy,
+in any program, be checked against the original. Exact definitions are computed with guard digits; infinite sums by
+three independent methods, two of which must agree; integrands are re-evaluated with extra digits where they cancel.
+`nullius pure --ledger <ledger>` writes them to the ledger's `library/pure/`. A reviewer's objection to a spec counts
+only if it comes with a test Nullius can compute (a value or a law at a stated point) and the computation confirms it.
+
 **Connections.** `nullius connect --specs <folder>` has an AI propose relationships between formulas as identities;
 Nullius evaluates both sides at random points to 50 digits; a relationship that holds goes to a literature reviewer.
 One that is not found in print is a **new connection (candidate)**, a finding of its own.

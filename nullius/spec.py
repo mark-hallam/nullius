@@ -115,6 +115,8 @@ def _dims(e, d: dict):
     if e.is_Pow:
         base, ex = e.args
         db = _dims(base, d)
+        if ex.is_number:                                 # (3/2) parsed unevaluated is 3*2**(-1): evaluate it
+            ex = _rebuild(ex)
         if ex.is_Rational:
             return tuple(p * Fraction(int(ex.p), int(ex.q)) for p in db)
         if db != ZERO or _dims(ex, d) != ZERO:
@@ -138,6 +140,10 @@ def _dims(e, d: dict):
                 raise SpecError(f"{name}() of a quantity with units")
         return ZERO
     raise SpecError(f"cannot find the units of {str(e)[:50]}")
+
+
+def _rebuild(e):
+    return e.func(*[_rebuild(a) for a in e.args]) if e.args else e
 
 
 # ------------------------------------------------------------------------------------------------- the spec
@@ -244,7 +250,7 @@ class Spec:
             except Exception as exc:  # noqa: BLE001 - a definition that does not evaluate fails the check
                 bad = f"{type(exc).__name__} at {p}: {str(exc)[:200]}"
                 break
-        add(f"same value at {digits[0]} and {digits[1]} digits", bad is None and worst < 1e-20,
+        add(f"same value at {digits[0]} and {digits[1]} digits", bad is None and worst < 10.0 ** (2 - digits[0]),
             bad or f"largest difference {worst:.1e} over {samples} points")
         lims = self.data.get("limits", [])
         for lim in lims:
@@ -268,7 +274,8 @@ class Spec:
             except Exception as exc:  # noqa: BLE001
                 add(f"published value ({kv.get('source', '')})", False, str(exc)[:200])
         external = [v for v in vals if v.get("source") and not SELF_MADE.search(str(v["source"]))]
-        add("anchored: at least one limit and one published value from an outside source", bool(lims) and bool(external),
+        add("anchored: at least one limit (none needed for an exact closed form) and one published value from an "
+            "outside source", (bool(lims) or self.closed) and bool(external),
             f"{len(lims)} limit(s), {len(external)} of {len(vals)} published value(s) from an outside source "
             "(a value computed from the spec's own definition anchors nothing)")
         defn = re.sub(r"\s+", "", str(self.data["exact"].get("expression") or self.data["exact"].get("target")))

@@ -170,6 +170,10 @@ def main(argv=None):
     cn.add_argument("--no-review", action="store_true")
     cn.add_argument("--reviewer-model", default="claude-opus-5-5", help="the literature reviewer (Claude, with web search)")
     cn.add_argument("--out", type=Path, default=Path("runs") / "connections")
+    pu = sub.add_parser("pure", help="write the pure form of every library formula (exact master tree, text, LaTeX, "
+                        "MathML, Python, fingerprint, test values), checked")
+    pu.add_argument("--ledger", type=Path, required=True)
+    pu.add_argument("--out", type=Path, default=None, help="default: <ledger>/library/pure")
     rj = sub.add_parser("rejudge", help="re-judge ledger records from scratch; exit 1 if any does not reproduce")
     rj.add_argument("--ledger", type=Path, required=True)
     rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
@@ -296,6 +300,11 @@ def main(argv=None):
             print(f"round {r + 1}: {len(specs)} formulas")
             connect.find(specs, prop, rev, a.out, a.count)
         return 0
+    if a.cmd == "pure":
+        from .pure import for_library
+        res = for_library(a.ledger / "library" / "specs", a.ledger, a.out or a.ledger / "library" / "pure")
+        print(f"{res['written']} written, {len(res['failed'])} failed")
+        return 1 if res["failed"] else 0
     if a.cmd == "lookup":
         try:
             lib = load_library(a.source)["formulas"]

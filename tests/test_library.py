@@ -114,3 +114,42 @@ def test_the_ledger_checks_library_specs_and_connections(tmp_path):
     assert check_library(tmp_path, None)["problems"] == []
     (tmp_path / "library" / "connections.jsonl").write_text(json.dumps({**rec, "lhs": "124.43"}) + "\n")
     assert "claims to hold but does not" in check_library(tmp_path, None)["problems"][0]
+
+
+def test_the_pure_form_is_one_exact_master_and_every_form_agrees_with_it():
+    from nullius import pure
+    p = pure.from_spec(Spec(LORENZ))
+    assert p["format"] == "nullius-formula/1" and p["fingerprint"].startswith("nff1:")
+    assert all(c["passed"] for c in p["checks"]), p["checks"]              # round trip; canonical; Python
+    assert len(p["test_values"]) == 20 and "S" in p["test_values"][0]["inputs"]
+    assert "\\mathcal{F}" in p["latex"]["target"] and p["mathml"]["target"].startswith("<math")
+    names = {"A": {"unit": "1"}, "T": {"unit": "1"}, "Theta": {"unit": "1"}}
+    a = pure.build("A*(T/Theta)^5*integral(t^5*exp(t)/(exp(t)-1)^2, t, 0, Theta/T)", names, [])
+    b = pure.build("integral(exp(u)*u^5/(exp(u)-1)^2, u, 0, Theta/T)*(T/Theta)^5*A", names, [])
+    assert a["fingerprint"] == b["fingerprint"]          # the same formula, written two ways: one fingerprint
+    c = pure.build("0.6*x + 1.5", {"x": {"unit": "1"}}, [], points=[{"x": 0.3}])
+    assert c["text"]["target"] == "1.5 + 0.6*x" and all(ch["passed"] for ch in c["checks"])   # decimals as written
+    d = pure.build("sqrt(3)^(-1)*x + 2^(3/2)*y", {"x": {"unit": "1"}, "y": {"unit": "1"}}, [],
+                   points=[{"x": 0.3, "y": 2.0}])
+    assert all(ch["passed"] for ch in d["checks"])       # number powers read back as the same tree
+
+
+def test_infinite_sums_need_two_independent_methods_to_agree():
+    # Richardson-Shanks alone is 26% wrong on this sum at y = 1e6; the answer is y/4 - 1/6 to many digits
+    e = X.parse("nsum((y/(sqrt((2*k+1)^2 + y) + 2*k + 1))^2/sqrt((2*k+1)^2 + y), k, 0, oo)", {"y"})
+    with mp.workdps(40):
+        v = X.evaluate(e, {"y": mp.mpf(10) ** 6}, 30)
+        assert abs(v / (mp.mpf(10) ** 6 / 4 - mp.mpf(1) / 6) - 1) < 1e-11
+
+
+def test_a_reviewer_objection_counts_only_if_its_test_is_confirmed_by_computation():
+    from nullius.library_build import adjudicate
+    wrong_claim = {"verdict": "wrong", "issues": [{"issue": "high-T limit off by 4", "severity": "major",
+                   "test": {"at": {"T": 100000, "Theta": 100, "A": 1e-8}, "form": "A*T/(4*Theta)"}}]}
+    assert adjudicate(BG, wrong_claim)["objections"][0]["outcome"] == "refuted"   # the spec already gives that law
+    real = {"verdict": "wrong", "issues": [{"issue": "x", "severity": "major",
+            "test": {"at": {"T": 100000, "Theta": 100, "A": 1e-8}, "form": "A*T/Theta"}}]}
+    assert adjudicate(BG, real)["blocking"]                                         # confirmed: it blocks
+    bare = {"verdict": "wrong", "issues": [{"issue": "I think it is wrong", "severity": "major"}]}
+    out = adjudicate(BG, bare)
+    assert out["objections"][0]["outcome"] == "untested" and not out["blocking"]   # an assertion cannot block
