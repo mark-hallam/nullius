@@ -23,7 +23,7 @@ import numpy as np
 import sympy as sp
 
 from .engine import Candidate, Model, Pack, judge_many
-from .units import MPMATH
+from .units import MPMATH, for_numbers
 
 RESAMPLES = 3
 AGREE = 1e-9              # numpy vs 50-digit evaluation, relative
@@ -58,7 +58,7 @@ def _precision(pack: Pack, cand: Candidate, fitted: dict, D: dict) -> dict:
     n = len(D["y"])
     idx = np.arange(n) if n <= MAX_ROWS else np.linspace(0, n - 1, MAX_ROWS).astype(int)
     fast = model(X, theta)[idx]
-    fn = sp.lambdify(model.args, model.expr, modules=MPMATH)
+    fn = sp.lambdify(model.args, for_numbers(model.expr), modules=MPMATH)
     cols = [np.asarray(X[s.name], float) for s in pack.inputs]
     cols += [np.asarray(X.get(s.name, s.value), float) for s in pack.constants]
     worst = 0.0

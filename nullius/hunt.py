@@ -65,7 +65,10 @@ def standing(ledger_dir: Path | None, pack: Pack) -> dict:
     p = json.loads(meta.read_text()).get("problems", {}).get(pack.name, {}) if meta.exists() else {}
     in_use = set(p.get("in_use", []))
     out["in_use_name"] = p.get("in_use_name")
+    replaced = set(json.loads(meta.read_text()).get("replaced", {})) if meta.exists() else set()
     for r in ledger.read(Path(ledger_dir), pack.name):
+        if r["fingerprint"] in replaced:      # an earlier wording of a law now on record in exact form
+            continue
         e = largest_error(r.get("gates", []))
         if e is None:
             continue
@@ -102,8 +105,10 @@ def goal_text(st: dict) -> str | None:
     return "; ".join(parts) + (
         f". What counts is a NEW FORMULA: at least {MARGIN:g} times more accurate than the formula in use and than "
         f"every law on record with as few tuned numbers, while using no more tuned numbers than the formula in use. "
-        "Tuned numbers are declared fitted constants AND any decimal with 3 or more significant digits written into "
-        "the formula; write constants from theory exactly (pi, exp, sqrt, fractions). Adding tuned numbers to a known "
+        "Tuned numbers are declared fitted constants AND every decimal written into the formula (0.6 counts) AND "
+        "every fractional power with a denominator divisible by 5 (x**(87/10)); a tuned whole number (a steepness of "
+        "5) is tuned too and must be named as such in the rationale. Write constants from theory exactly (fractions, "
+        "pi, exp, sqrt, euler_gamma, zeta3, zeta5, zeta7, zeta9, zeta11). Adding tuned numbers to a known "
         f"formula is not a breakthrough: it is only recorded as a 'better fit' if each extra one buys {PER_CONSTANT:g}x "
         "accuracy and is pinned down by the data. Look for better structure: exact limits, exact series terms, "
         "exact special functions.")

@@ -53,7 +53,9 @@ def test_a_tired_problem_rests_and_every_problem_wakes_when_all_are_tired(tmp_pa
 
 def test_tuned_numbers_are_counted_including_decimals_hidden_in_the_formula():
     from nullius.tuning import count, exact_constant, hidden
-    assert hidden("1.5 + exp(-S/116)") == []                                  # short decimals and integers: not caught
+    assert hidden("1.5 + exp(-S/116) + 2.0*x") == ["1.5"]                     # every decimal; whole numbers not caught
+    assert hidden("(x/0.56)**(87/10) + y**(3/2) + z**(2/3)") == ["0.56", "87/10"]  # switch numbers; theory powers kept
+    assert hidden("1.17 - 0.216*exp(-x/(67.1e-6/8.617333262e-05))") == ["1.17", "0.216", "67.1e-6"]  # k_B/e is exact
     assert hidden("a*x + 0.752114255*y + 0.752114255*z") == ["0.752114255"]  # counted once
     assert exact_constant("1.763876989") and hidden("1.763876989*k_B*T_c") == []   # pi*exp(-gamma), recognised
     assert count("c*x + 0.752114255", {"c": {"unit": "1"}}) == 2
@@ -120,7 +122,7 @@ def test_hunt_waits_out_a_limit_then_checks_a_finding_before_reporting_it(zt_led
     assert waits == [hunt.WAIT_FIRST] and st["rounds"] == 1 and st["findings"] == 1
     rec = json.loads(next((out / "findings").glob("*/finding.json")).read_text())
     assert rec["label"] == "new formula" and rec["status"].startswith("NEW FORMULA") and rec["scrutiny"]["passed"]
-    assert rec["tuned_count"] == 1 and rec["tuned_numbers"][0]["name"] == "0.635"         # the tuned number is named
+    assert rec["tuned_count"] == 2 and {t["name"] for t in rec["tuned_numbers"]} == {"0.72", "0.635"}  # each named
     assert rec["prior_art"]["status"] == "not found in the sources checked"
     assert rec["largest_error"] < 0.001 < rec["formula_in_use_error"]
     assert flag.read_text().startswith("NEW FORMULA")
@@ -165,4 +167,18 @@ def test_ledger_ci_repeats_the_extra_checks_on_a_claimed_finding(zt_ledger, tmp_
     assert len(claimed) == 1 and claimed[0]["expression"] == ZC["Z7"].expression
     assert res["passed"] is extra_passes and res["counts"]["findings"] == 1
     assert "improve on the formula in use" in ledger.summary(res)
-    assert ("new formula, 1 tuned number" in ledger.summary(res)) is extra_passes
+    assert ("new formula, 2 tuned number" in ledger.summary(res)) is extra_passes
+
+
+def test_named_constants_are_exact_in_exponents_and_evaluate():
+    """A named constant in an exponent stays a rational power (the units proof can check it), and the formula still
+    evaluates to the right number."""
+    import mpmath as mp
+    import sympy as sp
+    from nullius import units
+    T, Tc = sp.symbols("T T_c", positive=True)
+    e = units.parse("exp((93*zeta5/(98*zeta3**2))*log(T_c/T)) * sqrt(8/(7*zeta3)) * zeta11", {"T": T, "T_c": Tc})
+    assert units.dim_of(e, {T: units.parse_unit("K"), Tc: units.parse_unit("K")}) == units.ONE
+    f = sp.lambdify([T, Tc], units.for_numbers(e), modules=units.NUMPY)
+    want = 2.0 ** float(93 * mp.zeta(5) / (98 * mp.zeta(3) ** 2)) * float(mp.sqrt(8 / (7 * mp.zeta(3))) * mp.zeta(11))
+    assert abs(f(1.0, 2.0) / want - 1) < 1e-12

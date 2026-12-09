@@ -71,11 +71,25 @@ def func_name(expr) -> str | None:
         return f"besselk{expr.args[0]}"
     return name if name in FUNCS and len(expr.args) == 1 else None
 import mpmath as _mp
-with _mp.workdps(70):     # exact theory constants, by name, so a formula never has to write them as tuned-looking decimals
-    NUMBERS = {"pi": sp.pi, "euler_gamma": sp.Float(_mp.nstr(_mp.euler, 65), 65),
-               "zeta3": sp.Float(_mp.nstr(_mp.zeta(3), 65), 65), "zeta5": sp.Float(_mp.nstr(_mp.zeta(5), 65), 65)}
+with _mp.workdps(70):     # exact theory constants, by name, so a formula never has to write them as tuned-looking decimals.
+    # Held as 65-digit rationals, the same way the parser holds a decimal written in a formula, so that a constant in
+    # an exponent (exp(c*log(T_c/T)) = (T_c/T)**c) stays a rational power the units proof can check.
+    NUMBERS = {"pi": sp.pi, **{name: sp.Rational(_mp.nstr(value, 65)) for name, value in (
+        ("euler_gamma", _mp.euler), ("zeta3", _mp.zeta(3)), ("zeta5", _mp.zeta(5)), ("zeta7", _mp.zeta(7)),
+        ("zeta9", _mp.zeta(9)), ("zeta11", _mp.zeta(11)))}}
+
+
+def for_numbers(expr: sp.Expr) -> sp.Expr:
+    """The expression ready to compile for numbers: a rational or integer too long for machine integers (a named constant held
+    to 65 digits) becomes a 60-digit decimal, so numpy and mpmath can take it. Short rationals are left alone, so
+    every formula without named constants evaluates exactly as before."""
+    big = {r: sp.Float(r, 60) for r in expr.atoms(sp.Rational)
+           if max(abs(r.p), r.q).bit_length() > 62}
+    return expr.xreplace(big) if big else expr
+
+
 ONE = (sp.Integer(0),) * 7
-MAX_LEN, MAX_TOKENS, MAX_DEPTH, MAX_EXP, MAX_BITS = 600, 400, 60, 1000, 20000
+MAX_LEN, MAX_TOKENS, MAX_DEPTH, MAX_EXP, MAX_BITS = 1000, 600, 60, 1000, 20000
 
 _TOKEN = re.compile(r"(?P<num>(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|(?P<name>[A-Za-z_]\w*)"
                     r"|(?P<op>\*\*|[-+*/(),])|(?P<ws>\s+)")

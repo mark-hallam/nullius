@@ -17,9 +17,11 @@ two labels:
                 stable (moves by under STABLE across the extra checks' splits and is pinned to within PINNED by
                 the data). Useful to engineers; reported as a fit, never as a finding or a discovery.
 
-Counted as tuned: every declared fitted constant, and every decimal number written into the formula with three or
-more significant digits (such as 0.752114255): a constant from theory must be written exactly (pi, exp, sqrt,
-fractions), or it is treated as tuned. Not caught: a tuned whole number (Kim's 116); the proposer is told the rule.
+Counted as tuned: every declared fitted constant; every decimal written into the formula that is not a whole number
+(0.6, 0.752114255), unless it is a recognised exact constant written to 7 or more digits; and every power written as
+a fraction with a denominator divisible by 5 (87/10). A constant from theory must be written exactly (fractions, pi,
+sqrt, exp, euler_gamma, zeta3 ... zeta11), or it is treated as tuned. Not caught: a tuned whole number (a switch
+steepness of 5, Kim's 116); the proposer is told the rule.
 """
 from __future__ import annotations
 
@@ -31,7 +33,7 @@ PER_CONSTANT = 3.0    # a better fit: at least this much more accurate per extra
 STABLE = 0.01         # largest relative change of a tuned number across the splits
 PINNED = 0.10         # reported only (see above)
 
-_NUM = re.compile(r"(?<![A-Za-z_\d.])(\d+\.\d*|\.\d+|\d+(?:\.\d*)?[eE][-+]?\d+)")
+_NUM = re.compile(r"(?<![A-Za-z_\d.])((?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)")
 
 
 def _exact_table():
@@ -50,12 +52,17 @@ def _exact_table():
 
 
 _TABLE = None
+# SI-defined physical constants (exact by definition since 2019) and simple ratios of them, in the units formulas
+# quote them in: a formula that writes k_B in eV/K as 8.617333262e-5 has not tuned anything.
+SI_EXACT = [(1.380649e-23, "k_B (J/K)"), (1.602176634e-19, "e (C)"), (6.62607015e-34, "h (J s)"),
+            (1.380649e-23 / 1.602176634e-19, "k_B/e (eV/K)"), (6.02214076e23, "N_A (1/mol)"),
+            (299792458.0, "c (m/s)")]
 EXACT_DIGITS = 7      # a decimal is recognised as an exact constant only when written to at least this many digits
 
 
 def exact_constant(literal: str) -> str | None:
     """The exact constant a long decimal equals (to all the digits written), from a small table of products of
-    rationals, pi, exp(euler_gamma), zeta(3) and zeta(5); None if it matches nothing. Short decimals are never
+    rationals, pi, exp(euler_gamma), zeta(3) and zeta(5), or an SI-defined physical constant; None if it matches nothing. Short decimals are never
     recognised: at 7+ digits a chance match in this table is under 1 in 500."""
     global _TABLE
     mant = literal.lower().split("e")[0].replace(".", "").lstrip("0")
@@ -65,22 +72,42 @@ def exact_constant(literal: str) -> str | None:
         _TABLE = _exact_table()
     x = float(literal)
     tol = 0.6 * 10.0 ** (math.floor(math.log10(abs(x))) - (len(mant) - 1))
+    for v, name in SI_EXACT:
+        if abs(v - x) <= 0.6 * 10.0 ** (math.floor(math.log10(abs(v))) - (len(mant) - 1)):
+            return name
     for v, name in _TABLE:
         if abs(float(v) - x) <= tol:
             return name
     return None
 
 
+_FRAC_POWER = re.compile(r"\*\*\s*\(\s*(\d+)\s*/\s*(\d+)\s*\)")
+
+
 def hidden(expression: str) -> list[str]:
-    """Distinct decimal numbers in the formula precise enough to have been tuned (three or more significant digits)
-    that are not recognised as exact constants."""
+    """Distinct numbers written into the formula that count as tuned:
+      - every decimal that is not a whole number and not a recognised exact constant (0.6, 0.705, 0.752114255);
+      - every power written as a fraction whose denominator is a multiple of 5 (87/10, 191/20, 51/5): a decimal
+        in disguise, the way a tuned steepness is usually written. Theory's own fractional powers (1/2, 2/3, 3/2)
+        are not caught by this.
+    Not caught: a tuned whole number (a switch steepness of 5, Kim's 116); the proposer is told the rule."""
     out = []
     for m in _NUM.finditer(expression):
         lit = m.group(1)
-        mant = lit.lower().split("e")[0].replace(".", "").lstrip("0").rstrip("0")
-        if len(mant) >= 3 and lit not in out and exact_constant(lit) is None:
+        if float(lit).is_integer() or lit in out or exact_constant(lit) is not None:
+            continue
+        out.append(lit)
+    for m in _FRAC_POWER.finditer(expression):
+        p_, q = int(m.group(1)), int(m.group(2))
+        lit = f"{p_}/{q}"
+        if q % 5 == 0 and p_ % q != 0 and lit not in out:
             out.append(lit)
     return out
+
+
+def _value(lit: str) -> float:
+    p_, _, q = lit.partition("/")
+    return float(p_) / float(q) if q else float(lit)
 
 
 def count(expression: str, params: dict) -> int:
@@ -99,10 +126,11 @@ def describe(expression: str, params: dict, fitted: dict | None, spread: dict | 
                     "limitation": f"tuned to the data over {data_range}; not derived from theory, so the formula is "
                                   "not guaranteed outside that range"})
     for lit in hidden(expression):
-        out.append({"name": lit, "kind": "decimal written into the formula", "value": float(lit),
+        out.append({"name": lit, "kind": "number written into the formula", "value": _value(lit),
                     "relative_uncertainty": None, "moved_across_splits": None,
-                    "limitation": "a precise decimal in the formula: counted as tuned unless shown to come from "
-                                  "theory (then it should be written exactly)"})
+                    "limitation": f"a number written into the formula, tuned unless it comes from theory (then it "
+                                  f"is written exactly, as a fraction, pi, sqrt or a named constant); trusted only "
+                                  f"over {data_range}"})
     return out
 
 

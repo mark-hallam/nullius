@@ -175,8 +175,12 @@ nullius hunt zt-seebeck bcs-gap --ledger nullius-ledger --max-hours 8  # chosen 
   State is saved after every round, so a stopped hunt resumes where it was. It stops at `--max-hours`,
   `--max-rounds`, Ctrl-C, or `touch runs/hunt/STOP`.
 - **Tuned numbers are counted and named.** A tuned number is one fitted to the data rather than derived from
-  theory: every declared fitted constant, and every precise decimal written into the formula (constants from theory
-  must be written exactly: `pi`, `euler_gamma`, `zeta3`, `zeta5`, fractions). Each finding lists every tuned number
+  theory: every declared fitted constant, every decimal written into the formula (0.6 counts), and every power
+  written as a fraction with a denominator divisible by 5 (`x**(87/10)`, the usual way a switch steepness is written).
+  Numbers from theory are written exactly: fractions, `pi`, `sqrt`, `euler_gamma`, `zeta3`, `zeta5`, `zeta7`,
+  `zeta9`, `zeta11`; SI-defined constants such as k_B in eV/K are not tuned. So a reader can tell at a glance which
+  numbers are theory and which were tuned. Not caught automatically: a tuned whole number (a switch steepness of 5),
+  which the formula's notes must name. Each finding lists every tuned number
   with its value, how much it moved across data splits, and its limitation (trusted only over the range it was
   tuned on). Tuning is never a breakthrough on its own. A result is a **new formula** only if it uses no more tuned
   numbers than the formula in use, is at least twice as accurate as it and as every law on record with as few tuned
