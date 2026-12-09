@@ -1,0 +1,1966 @@
+{
+ "_about": "Proven two-sided error bounds of published approximations against exact definitions (batch 2b), 10 December 2026. 'proven_upper_bound': |approx/exact - 1| is at most this everywhere in the stated range (a theorem: Arb ball arithmetic with the mean-value form and bisection, nullius.certify.prove_ratio, plus the named lemmas for the parts of a range that run to 0 or infinity). 'witness_lower_bound': at 'witness_point' the error is proven to be at least this. Relative error means approx/exact - 1. MEASURED figures quoted from the literature are labelled as measured and are never used as proofs.",
+ "method": {
+  "prover": "nullius.certify.prove_ratio / certify_ratio (python-flint 0.9.0, Arb), 128-bit balls",
+  "exact_references": "nullius.published2b",
+  "script": "docs/findings/published-claims/batch-2b/prove_published2b.py"
+ },
+ "formulas": [
+  {
+   "id": "water-waves-fenton-mckee",
+   "formula": "L = L0 [tanh((2 pi h/L0)^(3/4))]^(2/3), i.e. kh = k0h [coth((k0h)^(3/4))]^(2/3), k0h = omega^2 h/g",
+   "exact": "kh, the unique positive root of kh tanh(kh) = k0h (linear dispersion omega^2 = g k tanh(k h)), enclosed by interval Newton (which also proves the root unique)",
+   "citation": "J. D. Fenton and W. D. McKee, 'On calculating the lengths of water waves', Coastal Engineering 14, 499-513 (1990), doi:10.1016/0378-3839(90)90032-R",
+   "claims": [
+    {
+     "wording": "which is exact in the limits of short and long waves, and in the intermediate range has an accuracy always better than 1.7%.",
+     "source": "Fenton and McKee 1990, abstract (original, read in the author's PDF at johndfenton.com)",
+     "claimed_error": 0.017,
+     "quantity": "wavelength L"
+    },
+    {
+     "wording": "In either form, this approximation has a maximum error of only 1.7%",
+     "source": "Fenton and McKee 1990, p. 507 (original)",
+     "claimed_error": 0.017
+    },
+    {
+     "wording": "MEASURED by others: error from -1.39% (h/L0 = 0.321) to +1.66% (h/L0 = 0.054), on a grid h/L0 = 1e-4 to 1 in steps of 1e-4",
+     "source": "Yamaguchi and Nonaka, 'Comparative study of explicit solutions to wave dispersion equation', Memoirs of the Faculty of Engineering, Ehime University 6 (2007), Eq. 18 (original)"
+    }
+   ],
+   "original_wording": "FOUND (abstract and body); the error is on the wavelength L, over all depths.",
+   "stated_range": "all depths: 0 < k0h < infinity",
+   "proven_range": "k0h in (0, infinity): [1e-10, 30] by the box prover, the two ends by lemmas",
+   "proven_upper_bound": 0.0166,
+   "proven_upper_bound_pct": "1.66%",
+   "witness_lower_bound": 0.01658481997306527,
+   "witness_lower_bound_pct": "1.658%",
+   "witness_point": {
+    "k0h": 0.34009721454820663,
+    "h/L0": 0.054128152827131945
+   },
+   "box_bound": 0.0166,
+   "lemma_bounds": {
+    "small": {
+     "range": "0 < k0h <= 1e-10",
+     "on_k": 1.6666666666805556e-11,
+     "on_L": 1.6666666667083334e-11
+    },
+    "large": {
+     "range": "k0h >= 30",
+     "on_k": 9.791188069676701e-12,
+     "on_L": 9.791188069580834e-12
+    }
+   },
+   "on_wavenumber_k": {
+    "proven_upper_bound": 0.01633,
+    "proven_upper_bound_pct": "1.633%",
+    "witness_lower_bound": 0.016314251056301125,
+    "witness_lower_bound_pct": "1.631%",
+    "witness_point": {
+     "k0h": 0.34009721454820663,
+     "h/L0": 0.054128152827131945
+    },
+    "box_bound": 0.01633,
+    "lemma_bounds": [
+     1.6666666666805556e-11,
+     9.791188069676701e-12
+    ]
+   },
+   "lemmas": [
+    {
+     "range": "0 < k0h <= 1e-10",
+     "statement": "Exact: kh^2 = k0h (kh coth kh) and 1 <= x coth x <= 1 + x^2/3, so kh/sqrt(k0h) is in [1, (1 - k0h/3)^(-1/2)]. Fenton-McKee: kh/sqrt(k0h) = (t coth t)^(2/3), t = k0h^(3/4), in [1, (1 + t^2/3)^(2/3)]. Hunt: (kh)^2/k0h = k0h + 1/D, D = 1 + sum d_n k0h^n increasing (d_n >= 0). Guo: kh/sqrt(k0h) = (s/(1 - e^-s))^(1/m), s = k0h^(m/2), with 1 <= s/(1 - e^-s) <= 1 + s. The ratio of the two enclosures bounds the error (nullius.published2b.dispersion_end_lemmas)."
+    },
+    {
+     "range": "k0h >= 30",
+     "statement": "Exact: kh = k0h coth(kh) with kh > k0h, so kh/k0h is in [1, coth Y]. Each formula divided by k0h decreases to 1: Fenton-McKee coth(k0h^(3/4))^(2/3), Hunt sqrt(1 + 1/(k0h D)), Guo (1 - exp(-k0h^(m/2)))^(-1/m); so it lies in [1, its value at Y]."
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.0166,
+     "largest_enclosed_error": 0.016599136847669716,
+     "boxes": 668,
+     "error_at_least": 0.01658481997306527,
+     "witness": {
+      "y": 0.34009721454820663
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.0166,
+       "proven": true
+      }
+     ],
+     "label": "fm on L, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    },
+    {
+     "proven": true,
+     "bound": 0.01633,
+     "largest_enclosed_error": 0.016328929435523283,
+     "boxes": 461,
+     "error_at_least": 0.016314251056301125,
+     "witness": {
+      "y": 0.34009721454820663
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.01633,
+       "proven": true
+      }
+     ],
+     "label": "fm on k, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "accuracy always better than 1.7% (Fenton and McKee 1990), on L",
+     "verdict": "claim holds",
+     "why": "proven at most 1.66% on L over all depths; at least 1.658% at h/L0 = 0.0541"
+    },
+    {
+     "claim": "the same 1.7%, read as an error in k (or kh)",
+     "verdict": "claim holds",
+     "why": "on k: between 1.631% and 1.633%"
+    }
+   ],
+   "verdict": "holds (original wording found)"
+  },
+  {
+   "id": "water-waves-hunt",
+   "formula": "(kh)^2 = y^2 + y/(1 + sum_(n=1..6) d_n y^n), y = k0h, d = 0.6666666667, 0.3555555556, 0.1608465608, 0.0632098765, 0.0217540484, 0.0065407983; and the fitted '5th order' form (kh)^2 = y (y + 1/(1 + 0.6522 y + 0.4622 y^2 + 0.0864 y^4 + 0.0675 y^5))",
+   "exact": "kh tanh(kh) = k0h, as above",
+   "citation": "J. N. Hunt, 'Direct solution of wave dispersion equation', J. Waterway Port Coastal Ocean Div. ASCE 105(WW4), 457-459 (1979)",
+   "claims": [
+    {
+     "wording": "This expression is a remarkably accurate approximation to Eq. 14 over all wave lengths.",
+     "source": "Fenton and McKee 1990, p. 508, about the six-coefficient form they reprint as Eq. 23 (original); no figure"
+    },
+    {
+     "wording": "The maximum errors in the Hunt1 and Hunt2 formulae are around 0.1 % and 0.01% respectively.",
+     "source": "Yamaguchi and Nonaka 2007 (a MEASURED statement, about the fitted 5th-order form 'Hunt1' and a 9th-order form 'Hunt2'); measured -0.070% to +0.078% for Hunt1",
+     "claimed_error": 0.001
+    }
+   ],
+   "original_wording": "NOT FOUND: Hunt 1979 (ASCE) could not be read; coefficients taken from the two reprints named. The 9th-order form is not tested: its reprinted 5-decimal coefficients (0.35550 for 16/45 = 0.35556) look mistyped.",
+   "stated_range": "all depths",
+   "proven_range": "as for Fenton-McKee",
+   "results": {
+    "six coefficients (Fenton-McKee reprint)": {
+     "on_wavelength_L": {
+      "proven_upper_bound": 0.001856,
+      "proven_upper_bound_pct": "0.1856%",
+      "witness_lower_bound": 0.0018549084411837206,
+      "witness_lower_bound_pct": "0.1855%",
+      "witness_point": {
+       "k0h": 2.4821807635758435,
+       "h/L0": 0.3950513381707107
+      },
+      "box_bound": 0.001856,
+      "lemma_bounds": [
+       5.000000000386111e-11,
+       3.1136647701961176e-09
+      ]
+     },
+     "on_wavenumber_k": {
+      "proven_upper_bound": 0.00186,
+      "proven_upper_bound_pct": "0.186%",
+      "witness_lower_bound": 0.0018583555205254636,
+      "witness_lower_bound_pct": "0.1858%",
+      "witness_point": {
+       "k0h": 2.4821807635758435,
+       "h/L0": 0.3950513381707107
+      },
+      "box_bound": 0.00186,
+      "lemma_bounds": [
+       5.000000000136111e-11,
+       3.113664779891026e-09
+      ]
+     },
+     "lemma_bounds": {
+      "small": {
+       "range": "0 < k0h <= 1e-10",
+       "on_k": 5.000000000136111e-11,
+       "on_L": 5.000000000386111e-11
+      },
+      "large": {
+       "range": "k0h >= 30",
+       "on_k": 3.113664779891026e-09,
+       "on_L": 3.1136647701961176e-09
+      }
+     }
+    },
+    "fitted 5th order (Yamaguchi-Nonaka reprint)": {
+     "on_wavelength_L": {
+      "proven_upper_bound": 0.0007848,
+      "proven_upper_bound_pct": "0.07848%",
+      "witness_lower_bound": 0.0007843945753221488,
+      "witness_lower_bound_pct": "0.07844%",
+      "witness_point": {
+       "k0h": 1.8098641384750969,
+       "h/L0": 0.28804882396306625
+      },
+      "box_bound": 0.0007848,
+      "lemma_bounds": [
+       4.999999999625e-11,
+       9.742768098783565e-09
+      ]
+     },
+     "on_wavenumber_k": {
+      "proven_upper_bound": 0.0007842,
+      "proven_upper_bound_pct": "0.07842%",
+      "witness_lower_bound": 0.0007837797827123421,
+      "witness_lower_bound_pct": "0.07838%",
+      "witness_point": {
+       "k0h": 1.8098641384750969,
+       "h/L0": 0.28804882396306625
+      },
+      "box_bound": 0.0007842,
+      "lemma_bounds": [
+       4.999999999875e-11,
+       9.742768193705096e-09
+      ]
+     },
+     "lemma_bounds": {
+      "small": {
+       "range": "0 < k0h <= 1e-10",
+       "on_k": 4.999999999875e-11,
+       "on_L": 4.999999999625e-11
+      },
+      "large": {
+       "range": "k0h >= 30",
+       "on_k": 9.742768193705096e-09,
+       "on_L": 9.742768098783565e-09
+      }
+     }
+    }
+   },
+   "proven_upper_bound": 0.001856,
+   "proven_upper_bound_pct": "0.1856%",
+   "witness_lower_bound": 0.0018549084411837206,
+   "witness_lower_bound_pct": "0.1855%",
+   "witness_point": {
+    "k0h": 2.4821807635758435,
+    "h/L0": 0.3950513381707107
+   },
+   "box_bound": 0.001856,
+   "lemma_bounds": [
+    5.000000000386111e-11,
+    3.1136647701961176e-09
+   ],
+   "lemmas": [
+    {
+     "range": "0 < k0h <= 1e-10",
+     "statement": "Exact: kh^2 = k0h (kh coth kh) and 1 <= x coth x <= 1 + x^2/3, so kh/sqrt(k0h) is in [1, (1 - k0h/3)^(-1/2)]. Fenton-McKee: kh/sqrt(k0h) = (t coth t)^(2/3), t = k0h^(3/4), in [1, (1 + t^2/3)^(2/3)]. Hunt: (kh)^2/k0h = k0h + 1/D, D = 1 + sum d_n k0h^n increasing (d_n >= 0). Guo: kh/sqrt(k0h) = (s/(1 - e^-s))^(1/m), s = k0h^(m/2), with 1 <= s/(1 - e^-s) <= 1 + s. The ratio of the two enclosures bounds the error (nullius.published2b.dispersion_end_lemmas)."
+    },
+    {
+     "range": "k0h >= 30",
+     "statement": "Exact: kh = k0h coth(kh) with kh > k0h, so kh/k0h is in [1, coth Y]. Each formula divided by k0h decreases to 1: Fenton-McKee coth(k0h^(3/4))^(2/3), Hunt sqrt(1 + 1/(k0h D)), Guo (1 - exp(-k0h^(m/2)))^(-1/m); so it lies in [1, its value at Y]."
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.001856,
+     "largest_enclosed_error": 0.0018558724576882243,
+     "boxes": 1356,
+     "error_at_least": 0.0018549084411837206,
+     "witness": {
+      "y": 2.4821807635758435
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.2,
+     "attempts": [
+      {
+       "bound": 0.001856,
+       "proven": true
+      }
+     ],
+     "label": "hunt6 on L, k0h 1e-10-30",
+     "wall_seconds": 0.2
+    },
+    {
+     "proven": true,
+     "bound": 0.00186,
+     "largest_enclosed_error": 0.0018598322480468381,
+     "boxes": 824,
+     "error_at_least": 0.0018583555205254636,
+     "witness": {
+      "y": 2.4821807635758435
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.00186,
+       "proven": true
+      }
+     ],
+     "label": "hunt6 on k, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    },
+    {
+     "proven": true,
+     "bound": 0.0007848,
+     "largest_enclosed_error": 0.0007847964295756279,
+     "boxes": 1572,
+     "error_at_least": 0.0007843945753221488,
+     "witness": {
+      "y": 1.8098641384750969
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.2,
+     "attempts": [
+      {
+       "bound": 0.0007848,
+       "proven": true
+      }
+     ],
+     "label": "hunt5 on L, k0h 1e-10-30",
+     "wall_seconds": 0.2
+    },
+    {
+     "proven": true,
+     "bound": 0.0007842,
+     "largest_enclosed_error": 0.0007841665175253729,
+     "boxes": 1401,
+     "error_at_least": 0.0007837797827123421,
+     "witness": {
+      "y": 1.8098641384750969
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.2,
+     "attempts": [
+      {
+       "bound": 0.0007842,
+       "proven": true
+      }
+     ],
+     "label": "hunt5 on k, k0h 1e-10-30",
+     "wall_seconds": 0.2
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "remarkably accurate over all wave lengths (Fenton and McKee), six coefficients",
+     "verdict": "no error claimed: proven errors supplied",
+     "why": "on L between 0.1855% and 0.1856% (at k0h = 2.482); on k between 0.1858% and 0.186%"
+    },
+    {
+     "claim": "around 0.1% (Yamaguchi and Nonaka), fitted 5th-order form",
+     "verdict": "claim holds",
+     "why": "on L between 0.07844% and 0.07848%"
+    }
+   ],
+   "verdict": "original wording not found"
+  },
+  {
+   "id": "water-waves-guo",
+   "formula": "kh = k0h [1 - exp(-(k0h)^(m/2))]^(-1/m), m = 2.4908 (also printed: 2.4901)",
+   "exact": "kh tanh(kh) = k0h, as above",
+   "citation": "J. Guo, 'Simple and explicit solution of wave dispersion equation', Coastal Engineering 45(2), 71-74 (2002), doi:10.1016/S0378-3839(02)00039-X",
+   "claims": [
+    {
+     "wording": "maximum relative error of 0.75% for any water depth",
+     "source": "a summary of Guo 2002 (Scribd); also attributed in a search snippet to You's 2003 discussion. UNVERIFIED in the original",
+     "claimed_error": 0.0075
+    },
+    {
+     "wording": "MEASURED by others: -0.75% (h/L0 = 0.284) to +0.75% (h/L0 = 0.043) with m = 2.4901",
+     "source": "Yamaguchi and Nonaka 2007, Eq. 24, who note 'Guo gives both m = 2.4908 and m = 2.4901'"
+    }
+   ],
+   "original_wording": "NOT FOUND: the 2002 paper is paywalled; the form and both values of m are from the Yamaguchi-Nonaka reprint (the sign of the outer exponent is fixed by the deep-water limit).",
+   "stated_range": "all depths",
+   "proven_range": "as for Fenton-McKee",
+   "results": {
+    "m = 2.4908": {
+     "on_wavelength_L": {
+      "proven_upper_bound": 0.007575,
+      "proven_upper_bound_pct": "0.7575%",
+      "witness_lower_bound": 0.007571151129186396,
+      "witness_lower_bound_pct": "0.7571%",
+      "witness_point": {
+       "k0h": 0.2716905089736694,
+       "h/L0": 0.04324088749431244
+      },
+      "box_bound": 0.007575,
+      "lemma_bounds": [
+       1.6666666667083334e-11,
+       1.7513021525410414e-26
+      ]
+     },
+     "on_wavenumber_k": {
+      "proven_upper_bound": 0.007536,
+      "proven_upper_bound_pct": "0.7536%",
+      "witness_lower_bound": 0.007531612585195429,
+      "witness_lower_bound_pct": "0.7532%",
+      "witness_point": {
+       "k0h": 1.783754167188929,
+       "h/L0": 0.28389329296888516
+      },
+      "box_bound": 0.007536,
+      "lemma_bounds": [
+       1.6666666666805556e-11,
+       1.7513021525404537e-26
+      ]
+     },
+     "lemma_bounds": {
+      "small": {
+       "range": "0 < k0h <= 1e-10",
+       "on_k": 1.6666666666805556e-11,
+       "on_L": 1.6666666667083334e-11
+      },
+      "large": {
+       "range": "k0h >= 30",
+       "on_k": 1.7513021525404537e-26,
+       "on_L": 1.7513021525410414e-26
+      }
+     }
+    },
+    "m = 2.4901": {
+     "on_wavelength_L": {
+      "proven_upper_bound": 0.007547,
+      "proven_upper_bound_pct": "0.7547%",
+      "witness_lower_bound": 0.007542532975526675,
+      "witness_lower_bound_pct": "0.7543%",
+      "witness_point": {
+       "k0h": 0.2709097584863738,
+       "h/L0": 0.04311662719493793
+      },
+      "box_bound": 0.007547,
+      "lemma_bounds": [
+       1.6666666667083334e-11,
+       1.7513021525410414e-26
+      ]
+     },
+     "on_wavenumber_k": {
+      "proven_upper_bound": 0.007576,
+      "proven_upper_bound_pct": "0.7576%",
+      "witness_lower_bound": 0.00757193445665348,
+      "witness_lower_bound_pct": "0.7572%",
+      "witness_point": {
+       "k0h": 1.7820573531647148,
+       "h/L0": 0.28362323662942385
+      },
+      "box_bound": 0.007576,
+      "lemma_bounds": [
+       1.6666666666805556e-11,
+       1.7513021525404537e-26
+      ]
+     },
+     "lemma_bounds": {
+      "small": {
+       "range": "0 < k0h <= 1e-10",
+       "on_k": 1.6666666666805556e-11,
+       "on_L": 1.6666666667083334e-11
+      },
+      "large": {
+       "range": "k0h >= 30",
+       "on_k": 1.7513021525404537e-26,
+       "on_L": 1.7513021525410414e-26
+      }
+     }
+    }
+   },
+   "proven_upper_bound": 0.007575,
+   "proven_upper_bound_pct": "0.7575%",
+   "witness_lower_bound": 0.007571151129186396,
+   "witness_lower_bound_pct": "0.7571%",
+   "witness_point": {
+    "k0h": 0.2716905089736694,
+    "h/L0": 0.04324088749431244
+   },
+   "box_bound": 0.007575,
+   "lemma_bounds": [
+    1.6666666667083334e-11,
+    1.7513021525410414e-26
+   ],
+   "lemmas": [
+    {
+     "range": "0 < k0h <= 1e-10",
+     "statement": "Exact: kh^2 = k0h (kh coth kh) and 1 <= x coth x <= 1 + x^2/3, so kh/sqrt(k0h) is in [1, (1 - k0h/3)^(-1/2)]. Fenton-McKee: kh/sqrt(k0h) = (t coth t)^(2/3), t = k0h^(3/4), in [1, (1 + t^2/3)^(2/3)]. Hunt: (kh)^2/k0h = k0h + 1/D, D = 1 + sum d_n k0h^n increasing (d_n >= 0). Guo: kh/sqrt(k0h) = (s/(1 - e^-s))^(1/m), s = k0h^(m/2), with 1 <= s/(1 - e^-s) <= 1 + s. The ratio of the two enclosures bounds the error (nullius.published2b.dispersion_end_lemmas)."
+    },
+    {
+     "range": "k0h >= 30",
+     "statement": "Exact: kh = k0h coth(kh) with kh > k0h, so kh/k0h is in [1, coth Y]. Each formula divided by k0h decreases to 1: Fenton-McKee coth(k0h^(3/4))^(2/3), Hunt sqrt(1 + 1/(k0h D)), Guo (1 - exp(-k0h^(m/2)))^(-1/m); so it lies in [1, its value at Y]."
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.007575,
+     "largest_enclosed_error": 0.007574975680948313,
+     "boxes": 877,
+     "error_at_least": 0.007571151129186396,
+     "witness": {
+      "y": 0.2716905089736694
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.007575,
+       "proven": true
+      }
+     ],
+     "label": "guo8 on L, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    },
+    {
+     "proven": true,
+     "bound": 0.007536,
+     "largest_enclosed_error": 0.007535926448245337,
+     "boxes": 771,
+     "error_at_least": 0.007531612585195429,
+     "witness": {
+      "y": 1.783754167188929
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.007536,
+       "proven": true
+      }
+     ],
+     "label": "guo8 on k, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    },
+    {
+     "proven": true,
+     "bound": 0.007547,
+     "largest_enclosed_error": 0.007546943951908146,
+     "boxes": 889,
+     "error_at_least": 0.007542532975526675,
+     "witness": {
+      "y": 0.2709097584863738
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.007547,
+       "proven": true
+      }
+     ],
+     "label": "guo1 on L, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    },
+    {
+     "proven": true,
+     "bound": 0.007576,
+     "largest_enclosed_error": 0.007575909069443188,
+     "boxes": 734,
+     "error_at_least": 0.00757193445665348,
+     "witness": {
+      "y": 1.7820573531647148
+     },
+     "box": {
+      "y": [
+       1e-10,
+       30.0
+      ]
+     },
+     "log_scale": [
+      "y"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.007576,
+       "proven": true
+      }
+     ],
+     "label": "guo1 on k, k0h 1e-10-30",
+     "wall_seconds": 0.1
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "0.75% (m = 2.4908), on L",
+     "verdict": "claim too optimistic (slightly)",
+     "why": "proven between 0.7571% and 0.7575%: above 0.75% at the two significant figures it is stated to"
+    },
+    {
+     "claim": "0.75% (m = 2.4901), on L",
+     "verdict": "claim holds only to rounding",
+     "why": "proven between 0.7543% and 0.7547%"
+    },
+    {
+     "claim": "0.75% (m = 2.4908), read as an error in k",
+     "verdict": "claim holds only to rounding",
+     "why": "proven between 0.7532% and 0.7536%"
+    },
+    {
+     "claim": "0.75% (m = 2.4901), read as an error in k",
+     "verdict": "claim too optimistic (slightly)",
+     "why": "proven between 0.7572% and 0.7576%"
+    }
+   ],
+   "verdict": "original wording not found"
+  },
+  {
+   "id": "sersic-ciotti-bertin",
+   "formula": "b ~ 2n - 1/3 + 4/(405 n) + 46/(25515 n^2) [+ 131/(1148175 n^3) - 2194697/(30690717750 n^4)]",
+   "exact": "b_n, the root of P(2n, b) = 1/2 (P the regularized lower incomplete gamma; equivalently Gamma(2n) = 2 gamma(2n, b_n)); b_n is the median of the Gamma(2n) distribution",
+   "citation": "L. Ciotti and G. Bertin, 'Analytical properties of the R^(1/m) law', A&A 352, 447-451 (1999), arXiv:astro-ph/9911078",
+   "claims": [
+    {
+     "wording": "using the first four terms of the expansion the true value of b(m) is recovered with a relative error of 6 x 10^-7 for m = 1, and 4 x 10^-9 for m = 10",
+     "source": "Ciotti and Bertin 1999, section 3 (original; 'first four terms' = 2m, -1/3 and the 1/m and 1/m^2 terms, which reproduces their Table 1 at every integer m)"
+    },
+    {
+     "wording": "performs much better than the formulae given by C89, C91 and PS97, even for m values as low as unity, with relative errors smaller than ~ 10^-6.",
+     "source": "Ciotti and Bertin 1999, conclusions, about b = 2m - 1/3 + 4/(405m) + 46/(25515m^2) (original)",
+     "claimed_error": 1e-06,
+     "range": "m >= 1"
+    },
+    {
+     "wording": "Ciotti & Bertin (1999) also provided an asymptotic expansion which, for values of n > 0.36, is accurate to better than 10^-4 and the approximation of choice.",
+     "source": "Graham and Driver, PASA 22, 118 (2005), arXiv:astro-ph/0503176 (original); which truncation is not said",
+     "claimed_error": 0.0001,
+     "range": "n > 0.36"
+    },
+    {
+     "wording": "For all n > 0.36 we use the asymptotic expansion of Ciotti & Bertin (1999) up to O(n^-5) ... which is good to better than one part in ~ 10^4 in that range.",
+     "source": "MacArthur, Courteau and Holtzman, ApJ 582, 689 (2003), appendix A, arXiv:astro-ph/0208404 (original); the series through the n^-4 term as printed",
+     "claimed_error": 0.0001,
+     "range": "n > 0.36"
+    }
+   ],
+   "original_wording": "FOUND (all three sources read in the original).",
+   "stated_range": "m >= 1 (Ciotti and Bertin); n > 0.36 (Graham and Driver; MacArthur et al.)",
+   "proven_range": "n in [0.36 or 1, 1000] by the box prover; n >= 1000 by a lemma",
+   "results": {
+    "printed series to n^-4, n > 0.36": {
+     "proven_upper_bound": 0.00053,
+     "proven_upper_bound_pct": "0.053%",
+     "witness_lower_bound": 0.000529723335830925,
+     "witness_lower_bound_pct": "0.05297%",
+     "witness_point": {
+      "n": 0.40753723587663493
+     },
+     "box_bound": 0.00053,
+     "lemma_bounds": [
+      4.939996425253927e-09
+     ]
+    },
+    "to n^-2, n > 0.36": {
+     "proven_upper_bound": 0.00458,
+     "proven_upper_bound_pct": "0.458%",
+     "witness_lower_bound": 0.0045775177124768585,
+     "witness_lower_bound_pct": "0.4578%",
+     "witness_point": {
+      "n": 0.36
+     },
+     "box_bound": 0.00458,
+     "lemma_bounds": [
+      4.939996408954814e-09
+     ]
+    },
+    "to n^-2, n >= 1": {
+     "proven_upper_bound": 3.854e-06,
+     "proven_upper_bound_pct": "0.0003854%",
+     "witness_lower_bound": 3.851174052029613e-06,
+     "witness_lower_bound_pct": "0.0003851%",
+     "witness_point": {
+      "n": 1.2327025246018772
+     },
+     "box_bound": 3.854e-06,
+     "lemma_bounds": [
+      4.939996408954814e-09
+     ]
+    },
+    "printed series to n^-4, n >= 1": {
+     "proven_upper_bound": 2.484e-05,
+     "proven_upper_bound_pct": "0.002484%",
+     "witness_lower_bound": 2.482496477513134e-05,
+     "witness_lower_bound_pct": "0.002482%",
+     "witness_point": {
+      "n": 1.0
+     },
+     "box_bound": 2.484e-05,
+     "lemma_bounds": [
+      4.939996425253927e-09
+     ]
+    },
+    "with Choi's n^-3, n^-4 coefficients, n >= 1 (comparison only)": {
+     "proven_upper_bound": 1.937e-06,
+     "proven_upper_bound_pct": "0.0001937%",
+     "witness_lower_bound": 1.935594410287313e-06,
+     "witness_lower_bound_pct": "0.0001936%",
+     "witness_point": {
+      "n": 1.0
+     },
+     "box_bound": 1.937e-06,
+     "lemma_bounds": [
+      4.939996408993532e-09
+     ]
+    }
+   },
+   "proven_upper_bound": 3.854e-06,
+   "proven_upper_bound_pct": "0.0003854%",
+   "witness_lower_bound": 3.851174052029613e-06,
+   "witness_lower_bound_pct": "0.0003851%",
+   "witness_point": {
+    "n": 1.2327025246018772
+   },
+   "box_bound": 3.854e-06,
+   "lemma_bounds": [
+    4.939996408954814e-09
+   ],
+   "table_1_check": [
+    {
+     "m": 1,
+     "b": "[1.678346990 +/- 1.67e-11]",
+     "error_to_n^-2": [
+      -5.476090478245105e-07,
+      -5.476090478245105e-07
+     ],
+     "error_printed_to_n^-4": [
+      2.482496477513134e-05,
+      2.482496477513134e-05
+     ]
+    },
+    {
+     "m": 2,
+     "b": "[3.672060749 +/- 1.50e-10]",
+     "error_to_n^-2": [
+      -1.3875897240207193e-06,
+      -1.3875897240207193e-06
+     ],
+     "error_printed_to_n^-4": [
+      1.2791364599315782e-06,
+      1.2791364599315782e-06
+     ]
+    },
+    {
+     "m": 3,
+     "b": "[5.670161189 +/- 2.88e-10]",
+     "error_to_n^-2": [
+      -3.567940286423192e-07,
+      -3.567940286423192e-07
+     ],
+     "error_printed_to_n^-4": [
+      2.3276004030556156e-07,
+      2.3276004030556156e-07
+     ]
+    },
+    {
+     "m": 4,
+     "b": "[7.669249443 +/- 5.00e-10]",
+     "error_to_n^-2": [
+      -1.2533368392675136e-07,
+      -1.2533368392675136e-07
+     ],
+     "error_printed_to_n^-4": [
+      7.06938410067804e-08,
+      7.06938410067804e-08
+     ]
+    },
+    {
+     "m": 5,
+     "b": "[9.668714615 +/- 2.87e-10]",
+     "error_to_n^-2": [
+      -5.4295014930390256e-08,
+      -5.4295014930390256e-08
+     ],
+     "error_printed_to_n^-4": [
+      2.8274042280174424e-08,
+      2.8274042280174424e-08
+     ]
+    },
+    {
+     "m": 6,
+     "b": "[11.66836315 +/- 3.05e-9]",
+     "error_to_n^-2": [
+      -2.7113414864931785e-08,
+      -2.7113414864931785e-08
+     ],
+     "error_printed_to_n^-4": [
+      1.3426623429772943e-08,
+      1.3426623429772943e-08
+     ]
+    },
+    {
+     "m": 7,
+     "b": "[13.66811460 +/- 6.56e-10]",
+     "error_to_n^-2": [
+      -1.498751437483877e-08,
+      -1.498751437483877e-08
+     ],
+     "error_printed_to_n^-4": [
+      7.170069991842438e-09,
+      7.170069991842438e-09
+     ]
+    },
+    {
+     "m": 8,
+     "b": "[15.66792954 +/- 4.32e-9]",
+     "error_to_n^-2": [
+      -8.938338197106114e-09,
+      -8.938338197106114e-09
+     ],
+     "error_printed_to_n^-4": [
+      4.170064149292098e-09,
+      4.170064149292098e-09
+     ]
+    },
+    {
+     "m": 9,
+     "b": "[17.66778642 +/- 2.22e-9]",
+     "error_to_n^-2": [
+      -5.65366986206504e-09,
+      -5.65366986206504e-09
+     ],
+     "error_printed_to_n^-4": [
+      2.5877936949733448e-09,
+      2.5877936949733448e-09
+     ]
+    },
+    {
+     "m": 10,
+     "b": "[19.66767242 +/- 3.31e-9]",
+     "error_to_n^-2": [
+      -3.74764182665922e-09,
+      -3.74764182665922e-09
+     ],
+     "error_printed_to_n^-4": [
+      1.6898645170521228e-09,
+      1.6898645170521228e-09
+     ]
+    }
+   ],
+   "coefficient_check": {
+    "n": 1000,
+    "n3_times_remainder": [
+     8.15013121282218e-05,
+     8.15013121282218e-05
+    ],
+    "ciotti_bertin_printed_n^-3_coefficient": 0.0001140941058636532,
+    "choi_n^-3_coefficient": 8.157873727146703e-05,
+    "statement": "PROVEN: at n = 1000, n^3 times the remainder after the n^-2 term is the interval given (8.1501e-5). The next two terms as printed by Ciotti and Bertin predict 131/1148175 - (2194697/30690717750)/1000 = 1.1402e-4 there, 40% too large; Choi's coefficients predict 8.1579e-5 - 0.0077e-5 = 8.1501e-5, matching to five digits. That the printed n^-3 coefficient is wrong is a deduction from this (an asymptotic coefficient is a limit, not a proven point value), consistent with Choi 1994 and Lyon (arXiv:2011.04060)."
+   },
+   "lemmas": [
+    {
+     "range": "n >= 1000",
+     "bound_printed_series": 4.939996425253927e-09,
+     "bound_three_term": 4.939996408954814e-09,
+     "statement": "g(a) = m(a) - a + 1/3 (m the median of Gamma(a)) is convex (m is convex: Berg and Pedersen, Ark. Mat. 46 (2008) 1-6) and tends to 0 (Choi, Proc. AMS 121 (1994) 245-251), so it is non-increasing and non-negative: 0 <= b(n) - (2n - 1/3) <= g at n = 1000, proven by interval Newton there. The series' own correction lies between its negative and positive terms at n = 1000 (nullius.published2b.sersic_large_n_lemma)."
+    },
+    {
+     "range": "all boxes",
+     "statement": "b(n) and b'(n) both increase with n (the median of Gamma(a) is positive, convex and 0 at 0: Berg and Pedersen 2008), so on each box they are enclosed by their values at its two ends, each a point root proven by interval Newton; dP/da by its series with a proven tail (nullius.published2b.sersic_b)"
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.00053,
+     "largest_enclosed_error": 0.0005299839188294309,
+     "boxes": 772,
+     "error_at_least": 0.000529723335830925,
+     "witness": {
+      "n": 0.40753723587663493
+     },
+     "box": {
+      "n": [
+       0.36,
+       1000.0
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 2.5,
+     "attempts": [
+      {
+       "bound": 0.00053,
+       "proven": true
+      }
+     ],
+     "label": "Ciotti-Bertin printed to n^-4, n 0.36-1000",
+     "wall_seconds": 2.9
+    },
+    {
+     "proven": true,
+     "bound": 0.00458,
+     "largest_enclosed_error": 0.004578359707376312,
+     "boxes": 271,
+     "error_at_least": 0.0045775177124768585,
+     "witness": {
+      "n": 0.36
+     },
+     "box": {
+      "n": [
+       0.36,
+       1000.0
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 1.0,
+     "attempts": [
+      {
+       "bound": 0.00458,
+       "proven": true
+      }
+     ],
+     "label": "Ciotti-Bertin to n^-2, n 0.36-1000",
+     "wall_seconds": 1.4
+    },
+    {
+     "proven": true,
+     "bound": 3.854e-06,
+     "largest_enclosed_error": 3.853995440685599e-06,
+     "boxes": 10280,
+     "error_at_least": 3.851174052029613e-06,
+     "witness": {
+      "n": 1.2327025246018772
+     },
+     "box": {
+      "n": [
+       1.0,
+       1000.0
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 40.2,
+     "attempts": [
+      {
+       "bound": 3.854e-06,
+       "proven": true
+      }
+     ],
+     "label": "Ciotti-Bertin to n^-2, n 1-1000",
+     "wall_seconds": 40.6
+    },
+    {
+     "proven": true,
+     "bound": 2.484e-05,
+     "largest_enclosed_error": 2.4836176431550888e-05,
+     "boxes": 2238,
+     "error_at_least": 2.482496477513134e-05,
+     "witness": {
+      "n": 1.0
+     },
+     "box": {
+      "n": [
+       1.0,
+       1000.0
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 9.4,
+     "attempts": [
+      {
+       "bound": 2.484e-05,
+       "proven": true
+      }
+     ],
+     "label": "Ciotti-Bertin printed to n^-4, n 1-1000",
+     "wall_seconds": 9.7
+    },
+    {
+     "proven": true,
+     "bound": 1.937e-06,
+     "largest_enclosed_error": 1.9369925165187393e-06,
+     "boxes": 8761,
+     "error_at_least": 1.935594410287313e-06,
+     "witness": {
+      "n": 1.0
+     },
+     "box": {
+      "n": [
+       1.0,
+       1000.0
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 37.2,
+     "attempts": [
+      {
+       "bound": 1.937e-06,
+       "proven": true
+      }
+     ],
+     "label": "series with Choi's n^-3, n^-4 coefficients, n 1-1000",
+     "wall_seconds": 37.5
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "6e-7 at m = 1 and 4e-9 at m = 10 (Ciotti and Bertin)",
+     "verdict": "claim holds",
+     "why": "proven point values -5.48e-07 at m = 1 and -3.75e-09 at m = 10 (relative, series to n^-2); every integer entry of their Table 1 is reproduced to about its one significant figure"
+    },
+    {
+     "claim": "relative errors smaller than ~1e-6 for m as low as unity (Ciotti and Bertin)",
+     "verdict": "claim too optimistic",
+     "why": "proven between 0.000385% and 0.000385% over m >= 1, worst at m = 1.233: 3.9 times the claim, between the integers 1 and 2 that the table samples"
+    },
+    {
+     "claim": "better than 1e-4 for n > 0.36 (Graham and Driver), printed series to n^-4",
+     "verdict": "claim too optimistic",
+     "why": "proven at least 0.053% at n = 0.4075 (at most 0.053%)"
+    },
+    {
+     "claim": "better than 1e-4 for n > 0.36 (Graham and Driver), series to n^-2",
+     "verdict": "claim too optimistic",
+     "why": "proven at least 0.458% at n = 0.36"
+    },
+    {
+     "claim": "better than one part in ~1e4 for n > 0.36 (MacArthur et al.), series to n^-4",
+     "verdict": "claim too optimistic",
+     "why": "proven between 0.053% and 0.053%"
+    },
+    {
+     "claim": "the printed n^-3 and n^-4 coefficients (Eq. 17-18)",
+     "verdict": "printed coefficients inconsistent with the proven values",
+     "why": "PROVEN: at n = 1000, n^3 times the remainder after the n^-2 term is the interval given (8.1501e-5). The next two terms as printed by Ciotti and Bertin predict 131/1148175 - (2194697/30690717750)/1000 = 1.1402e-4 there, 40% too large; Choi's coefficients predict 8.1579e-5 - 0.0077e-5 = 8.1501e-5, matching to five digits. That the printed n^-3 coefficient is wrong is a deduction from this (an asymptotic coefficient is a limit, not a proven point value), consistent with Choi 1994 and Lyon (arXiv:2011.04060). With the printed terms the error at m = 1 is 2.48e-05, 45 times that of the shorter series."
+    }
+   ],
+   "verdict": "original wording found; the 'm as low as unity' and 'n > 0.36' accuracy statements are too optimistic"
+  },
+  {
+   "id": "sersic-capaccioli",
+   "formula": "b ~ 1.9992 n - 0.3271",
+   "exact": "b_n as above",
+   "citation": "M. Capaccioli, in 'The World of Galaxies', ed. Corwin and Bottinelli (Springer, 1989), p. 208",
+   "claims": [
+    {
+     "wording": "bn = 1.9992n - 0.3271, for 0.5 < n < 10",
+     "source": "Graham and Driver 2005 (original); no figure"
+    },
+    {
+     "wording": "These expressions provide an accurate fit in the range 0.5 <= m <= 10",
+     "source": "Ciotti and Bertin 1999, section 2 (original), about C89, C91 and PS97; their Table 1 MEASURES 4e-3 at m = 1"
+    }
+   ],
+   "original_wording": "NOT FOUND: the 1989 conference volume could not be read.",
+   "stated_range": "0.5 < n < 10",
+   "proven_range": "[0.5, 10] by the box prover",
+   "proven_upper_bound": 0.02981,
+   "proven_upper_bound_pct": "2.981%",
+   "witness_lower_bound": 0.029787585002172108,
+   "witness_lower_bound_pct": "2.979%",
+   "witness_point": {
+    "n": 0.5
+   },
+   "box_bound": 0.02981,
+   "lemma_bounds": [],
+   "lemmas": [
+    {
+     "range": "all boxes",
+     "statement": "b(n) and b'(n) both increase with n (the median of Gamma(a) is positive, convex and 0 at 0: Berg and Pedersen 2008), so on each box they are enclosed by their values at its two ends, each a point root proven by interval Newton; dP/da by its series with a proven tail (nullius.published2b.sersic_b)"
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.02981,
+     "largest_enclosed_error": 0.0297932487883176,
+     "boxes": 43,
+     "error_at_least": 0.029787585002172108,
+     "witness": {
+      "n": 0.5
+     },
+     "box": {
+      "n": [
+       0.5,
+       10.0
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.02981,
+       "proven": true
+      }
+     ],
+     "label": "Capaccioli, n 0.5-10",
+     "wall_seconds": 0.3
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "an accurate fit for 0.5 < n < 10 (no figure)",
+     "verdict": "no error claimed: proven errors supplied",
+     "why": "between 2.979% and 2.981%, worst at n = 0.5 (where b = ln 2 exactly); about 0.4% at n = 1"
+    }
+   ],
+   "verdict": "no figure claimed"
+  },
+  {
+   "id": "sersic-macarthur",
+   "formula": "b ~ 0.01945 - 0.8902 n + 10.95 n^2 - 19.67 n^3 + 13.43 n^4 (n <= 0.36)",
+   "exact": "b_n as above",
+   "citation": "L. A. MacArthur, S. Courteau and J. A. Holtzman, 'Structure of disk-dominated galaxies I', ApJ 582, 689-722 (2003), appendix A, Eq. A2",
+   "claims": [
+    {
+     "wording": "This fit is accurate to better than two parts in 10^3.",
+     "source": "MacArthur et al. 2003, appendix A (original); they use it for 'Sersic n's as small as 0.1'",
+     "claimed_error": 0.002
+    },
+    {
+     "wording": "a polynomial expression (4th order) accurate to one part in 10^3",
+     "source": "MacArthur et al. 2003, section 3 (original)",
+     "claimed_error": 0.001
+    },
+    {
+     "wording": "a fourth order polynomial which is accurate to better than two parts in 10^3",
+     "source": "Graham and Driver 2005 (original)",
+     "claimed_error": 0.002
+    }
+   ],
+   "original_wording": "FOUND; range n <= 0.36, used down to n = 0.1. 'Parts in 10^3' can mean a relative error or an absolute error in b; both are proven.",
+   "stated_range": "0.1 <= n <= 0.36",
+   "proven_range": "[0.1, 0.36] by the box prover",
+   "proven_upper_bound": 0.04132,
+   "proven_upper_bound_pct": "4.132%",
+   "witness_lower_bound": 0.04129214312043242,
+   "witness_lower_bound_pct": "4.129%",
+   "witness_point": {
+    "n": 0.1
+   },
+   "box_bound": 0.04132,
+   "lemma_bounds": [],
+   "absolute_reading": {
+    "proven_upper_bound": 0.00156,
+    "witness_lower_bound": 0.001559134179780885,
+    "witness_point": {
+     "n": 0.20744842162766455
+    }
+   },
+   "lemmas": [
+    {
+     "range": "all boxes",
+     "statement": "b(n) and b'(n) both increase with n (the median of Gamma(a) is positive, convex and 0 at 0: Berg and Pedersen 2008), so on each box they are enclosed by their values at its two ends, each a point root proven by interval Newton; dP/da by its series with a proven tail (nullius.published2b.sersic_b)"
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.04132,
+     "largest_enclosed_error": 0.04130080389846845,
+     "boxes": 45,
+     "error_at_least": 0.04129214312043242,
+     "witness": {
+      "n": 0.1
+     },
+     "box": {
+      "n": [
+       0.1,
+       0.36
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.04132,
+       "proven": true
+      }
+     ],
+     "label": "MacArthur, n 0.1-0.36, relative",
+     "wall_seconds": 0.2
+    },
+    {
+     "proven": true,
+     "bound": 0.00156,
+     "largest_enclosed_error": 0.0015599841487550187,
+     "boxes": 103,
+     "error_at_least": 0.001559134179780885,
+     "witness": {
+      "n": 0.20744842162766455
+     },
+     "box": {
+      "n": [
+       0.1,
+       0.36
+      ]
+     },
+     "log_scale": [
+      "n"
+     ],
+     "seconds": 0.2,
+     "attempts": [
+      {
+       "bound": 0.00156,
+       "proven": true
+      }
+     ],
+     "label": "MacArthur, n 0.1-0.36, absolute (b_approx - b)",
+     "wall_seconds": 0.4
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "better than two parts in 10^3, as a relative error",
+     "verdict": "claim too optimistic",
+     "why": "proven at least 4.129% at n = 0.1 (at most 4.132%)"
+    },
+    {
+     "claim": "better than two parts in 10^3, as an absolute error in b",
+     "verdict": "claim holds",
+     "why": "|b_approx - b| proven at most 0.00156, at least 0.001559 at n = 0.207"
+    },
+    {
+     "claim": "one part in 10^3 (main text), as an absolute error",
+     "verdict": "claim too optimistic",
+     "why": "|b_approx - b| proven at least 0.001559"
+    }
+   ],
+   "verdict": "holds as an absolute error of 2e-3; too optimistic as a relative error"
+  },
+  {
+   "id": "henry-ohshima",
+   "formula": "f(ka) ~ 1 + 1/(2 [1 + 2.5/(ka (1 + 2 exp(-ka)))]^3)  (from 1 at ka = 0 to 3/2 at ka = infinity)",
+   "exact": "Henry's function for a sphere, f(ka) = (3/2) F, F = 1 - e^ka [5 E7(ka) - 2 E5(ka)], E_n the exponential integrals (Henry 1931; as written by Vinogradova and Silkina, arXiv:2307.10921, Eq. 13)",
+   "citation": "H. Ohshima, 'A simple expression for Henry's function for the retardation effect in electrophoresis of spherical colloidal particles', J. Colloid Interface Sci. 168, 269-271 (1994), doi:10.1006/jcis.1994.1419",
+   "claims": [
+    {
+     "wording": "simple approximate formula for Henry's function f(ka) with relative errors of less than 1%",
+     "source": "Taylor and Francis encyclopedia chapter 'Henry's formula' (search snippet only; UNVERIFIED)",
+     "claimed_error": 0.01
+    },
+    {
+     "wording": "MEASURED in our earlier survey: about 0.96%",
+     "source": "Nullius breakthrough-path survey (a sampled measurement, not a proof)"
+    }
+   ],
+   "original_wording": "NOT FOUND: the 1994 paper and its abstract could not be read.",
+   "stated_range": "all ka from 0 to infinity",
+   "proven_range": "ka in (0, infinity): [1e-08, 10000] by the box prover, the ends by lemmas",
+   "proven_upper_bound": 0.009662,
+   "proven_upper_bound_pct": "0.9662%",
+   "witness_lower_bound": 0.009656830718369997,
+   "witness_lower_bound_pct": "0.9657%",
+   "witness_point": {
+    "x": 3.877995795634835
+   },
+   "box_bound": 0.009662,
+   "lemma_bounds": [
+    1.5000000350000008e-08,
+    5.01651071092013e-05
+   ],
+   "lemmas": [
+    {
+     "range": "0 < ka <= 1e-08",
+     "bound": 1.5000000350000008e-08,
+     "statement": "E_n' = -E_(n-1) and 0 <= E_(n-1) <= 1/(n-2) give E_n in [1/(n-1) - x/(n-2), 1/(n-1)], so F is in [1 - e^d (1/3 + 2d/3), 2/3 + d]; Ohshima's value is between its limits at 0 and d (nullius.published2b.henry_small_lemma)"
+    },
+    {
+     "range": "ka >= 10000",
+     "bound": 5.01651071092013e-05,
+     "statement": "1/(x + n) < e^x E_n(x) <= 1/(x + n - 1) (DLMF 8.19.21) bounds F; both sides evaluated in ball arithmetic over s = 1/x in [0, 1/R] in 2000 pieces, with exp(-x) in [0, e^-R] (nullius.published2b.henry_large_lemma)"
+    },
+    {
+     "range": "all boxes",
+     "statement": "G_n(x) = e^x E_n(x) is decreasing, enclosed by its end values on a wide ball; G_n' = G_n - G_(n-1)"
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.009662,
+     "largest_enclosed_error": 0.009661477005471009,
+     "boxes": 455,
+     "error_at_least": 0.009656830718369997,
+     "witness": {
+      "x": 3.877995795634835
+     },
+     "box": {
+      "x": [
+       1e-08,
+       10000.0
+      ]
+     },
+     "log_scale": [
+      "x"
+     ],
+     "seconds": 0.5,
+     "attempts": [
+      {
+       "bound": 0.009662,
+       "proven": true
+      }
+     ],
+     "label": "Ohshima, ka 1e-08-10000",
+     "wall_seconds": 0.5
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "relative errors of less than 1% (as quoted)",
+     "verdict": "claim holds",
+     "why": "proven between 0.9657% and 0.9662%, worst at ka = 3.8780"
+    }
+   ],
+   "verdict": "the quoted 1% holds (original wording not found)"
+  },
+  {
+   "id": "lmtd-approximations",
+   "formula": "Paterson 1984: (2/3) sqrt(dT1 dT2) + (1/3)(dT1 + dT2)/2; Underwood 1970: [(dT1^(1/3) + dT2^(1/3))/2]^3; Chen 1987: [dT1 dT2 (dT1 + dT2)/2]^(1/3); Chen's 'Underwood-Chen': [(dT1^0.3275 + dT2^0.3275)/2]^(1/0.3275)",
+   "exact": "LMTD = (dT1 - dT2)/ln(dT1/dT2)",
+   "citation": "A. J. V. Underwood, Chemical Engineering, 15 June 1970, p. 192; W. M. Paterson, Chem. Eng. Sci. 39, 1635-1636 (1984); J. J. J. Chen, Chem. Eng. Sci. 42, 2488-2489 (1987)",
+   "claims": [
+    {
+     "wording": "Underwood (1970) pointed out that this approximation is accurate to about 1% even when the ratio dT1/dT2 is as large as 27.",
+     "source": "Fraser et al., 'A systematic comparison of stagewise/interval-based superstructure approaches ...', Chem. Eng. Trans. 52 (2016), doi:10.3303/CET1652133 (the review read in the original; Underwood not read)",
+     "claimed_error": 0.01,
+     "ratio_max": 27
+    },
+    {
+     "wording": "Paterson indicated that the accuracy of this approximation was within 1% for a ratio of dT1/dT2 equal to 10",
+     "source": "Fraser et al. 2016 (Paterson not read)",
+     "claimed_error": 0.01,
+     "ratio_max": 10
+    },
+    {
+     "wording": "Chen did not calculate accuracies for these two methods",
+     "source": "Fraser et al. 2016"
+    }
+   ],
+   "original_wording": "NOT FOUND: none of the three originals could be read; all claims as reported by Fraser et al. 2016.",
+   "stated_range": "ratio dT1/dT2 from 1 to 10 (Paterson) or to 27 (Underwood); 1.5 to 10 compared by Chen",
+   "proven_range": "ratios 1 to 10, 27 and 100 (and their inverses)",
+   "results": {
+    "Paterson": {
+     "ratio up to 10": {
+      "proven_upper_bound": 0.008414,
+      "proven_upper_bound_pct": "0.8414%",
+      "witness_lower_bound": 0.008409067107068638,
+      "witness_lower_bound_pct": "0.8409%",
+      "witness_point": {
+       "ratio dT1/dT2": 10.000000000000002
+      },
+      "box_bound": 0.008414,
+      "lemma_bounds": [
+       1.6666666666668056e-13
+      ]
+     },
+     "ratio up to 27": {
+      "proven_upper_bound": 0.0307,
+      "proven_upper_bound_pct": "3.07%",
+      "witness_lower_bound": 0.03068022508114182,
+      "witness_lower_bound_pct": "3.068%",
+      "witness_point": {
+       "ratio dT1/dT2": 27.0
+      },
+      "box_bound": 0.0307,
+      "lemma_bounds": [
+       1.6666666666668056e-13
+      ]
+     },
+     "ratio up to 100": {
+      "proven_upper_bound": 0.0932,
+      "proven_upper_bound_pct": "9.32%",
+      "witness_lower_bound": 0.09314645829010254,
+      "witness_lower_bound_pct": "9.315%",
+      "witness_point": {
+       "ratio dT1/dT2": 100.00000000000004
+      },
+      "box_bound": 0.0932,
+      "lemma_bounds": [
+       1.6666666666668056e-13
+      ]
+     }
+    },
+    "Underwood": {
+     "ratio up to 10": {
+      "proven_upper_bound": 0.003804,
+      "proven_upper_bound_pct": "0.3804%",
+      "witness_lower_bound": 0.0038014360344125714,
+      "witness_lower_bound_pct": "0.3801%",
+      "witness_point": {
+       "ratio dT1/dT2": 10.000000000000002
+      },
+      "box_bound": 0.003804,
+      "lemma_bounds": [
+       1.6666666666667748e-13
+      ]
+     },
+     "ratio up to 27": {
+      "proven_upper_bound": 0.01412,
+      "proven_upper_bound_pct": "1.412%",
+      "witness_lower_bound": 0.014103651078255102,
+      "witness_lower_bound_pct": "1.41%",
+      "witness_point": {
+       "ratio dT1/dT2": 27.0
+      },
+      "box_bound": 0.01412,
+      "lemma_bounds": [
+       1.6666666666667748e-13
+      ]
+     },
+     "ratio up to 100": {
+      "proven_upper_bound": 0.04409,
+      "proven_upper_bound_pct": "4.409%",
+      "witness_lower_bound": 0.04405840957967607,
+      "witness_lower_bound_pct": "4.406%",
+      "witness_point": {
+       "ratio dT1/dT2": 100.00000000000004
+      },
+      "box_bound": 0.04409,
+      "lemma_bounds": [
+       1.6666666666667748e-13
+      ]
+     }
+    },
+    "Chen": {
+     "ratio up to 10": {
+      "proven_upper_bound": 0.02706,
+      "proven_upper_bound_pct": "2.706%",
+      "witness_lower_bound": 0.0270420393873107,
+      "witness_lower_bound_pct": "2.704%",
+      "witness_point": {
+       "ratio dT1/dT2": 10.000000000000002
+      },
+      "box_bound": 0.02706,
+      "lemma_bounds": [
+       1.666666666666528e-13
+      ]
+     },
+     "ratio up to 27": {
+      "proven_upper_bound": 0.0835,
+      "proven_upper_bound_pct": "8.35%",
+      "witness_lower_bound": 0.08344972385570758,
+      "witness_lower_bound_pct": "8.345%",
+      "witness_point": {
+       "ratio dT1/dT2": 27.0
+      },
+      "box_bound": 0.0835,
+      "lemma_bounds": [
+       1.666666666666528e-13
+      ]
+     },
+     "ratio up to 100": {
+      "proven_upper_bound": 0.2021,
+      "proven_upper_bound_pct": "20.21%",
+      "witness_lower_bound": 0.20193006716213008,
+      "witness_lower_bound_pct": "20.19%",
+      "witness_point": {
+       "ratio dT1/dT2": 100.00000000000004
+      },
+      "box_bound": 0.2021,
+      "lemma_bounds": [
+       1.666666666666528e-13
+      ]
+     }
+    },
+    "Underwood-Chen (p = 0.3275)": {
+     "ratio up to 10": {
+      "proven_upper_bound": 0.0008592,
+      "proven_upper_bound_pct": "0.08592%",
+      "witness_lower_bound": 0.0008587371636371214,
+      "witness_lower_bound_pct": "0.08587%",
+      "witness_point": {
+       "ratio dT1/dT2": 4.754845575454684
+      },
+      "box_bound": 0.0008592,
+      "lemma_bounds": [
+       1.6666666666664723e-13
+      ]
+     },
+     "ratio up to 27": {
+      "proven_upper_bound": 0.007151,
+      "proven_upper_bound_pct": "0.7151%",
+      "witness_lower_bound": 0.007146728869608865,
+      "witness_lower_bound_pct": "0.7147%",
+      "witness_point": {
+       "ratio dT1/dT2": 27.0
+      },
+      "box_bound": 0.007151,
+      "lemma_bounds": [
+       1.6666666666664723e-13
+      ]
+     },
+     "ratio up to 100": {
+      "proven_upper_bound": 0.03172,
+      "proven_upper_bound_pct": "3.172%",
+      "witness_lower_bound": 0.03169576526585968,
+      "witness_lower_bound_pct": "3.17%",
+      "witness_point": {
+       "ratio dT1/dT2": 100.00000000000004
+      },
+      "box_bound": 0.03172,
+      "lemma_bounds": [
+       1.6666666666664723e-13
+      ]
+     }
+    }
+   },
+   "worst_over_all_ratios": {
+    "Paterson": "unbounded",
+    "Underwood": "unbounded",
+    "Chen": "100% (supremum, approached as the ratio grows, never reached)",
+    "Underwood-Chen": "unbounded (Underwood/exact grows like t; the same holds for any power mean with p > 0)"
+   },
+   "lemmas": [
+    {
+     "range": "1 <= ratio <= exp(2e-6) (t <= 1e-06)",
+     "bound": {
+      "paterson": 1.6666666666668056e-13,
+      "underwood": 1.6666666666667748e-13,
+      "chen": 1.666666666666528e-13,
+      "underwood_chen": 1.6666666666664723e-13
+     },
+     "statement": "with t = ln(ratio)/2 and everything divided by the geometric mean: exact sinh(t)/t, Paterson 2/3 + cosh(t)/3, Underwood cosh(t/3)^3, Chen cosh(t)^(1/3); each is increasing in t and 1 at t = 0, so the ratio lies in [1/E(tau), A(tau)] (nullius.published2b.lmtd_small_lemma). The ratio 1/r gives the same t up to sign, and every expression is even in t."
+    },
+    {
+     "range": "all ratios (worst over all)",
+     "statement": "Paterson/exact >= (t cosh t/3)/sinh t >= t/3 and Underwood/exact >= (e^t/8)/(e^t/(2t)) = t/4: both errors grow without bound. Chen/exact = t cosh(t)^(1/3)/sinh t tends to 0, and is positive: its error is above -100% everywhere and approaches -100%, so its worst error over all ratios is 100% (a supremum, never reached)."
+    }
+   ],
+   "runs": [
+    {
+     "proven": true,
+     "bound": 0.008414,
+     "largest_enclosed_error": 0.008411401266406665,
+     "boxes": 274,
+     "error_at_least": 0.008409067107068638,
+     "witness": {
+      "t": 1.151292546497023
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.151292546497023
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.008414,
+       "proven": true
+      }
+     ],
+     "label": "paterson, ratio 1-10",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.0307,
+     "largest_enclosed_error": 0.030696580430270383,
+     "boxes": 148,
+     "error_at_least": 0.03068022508114182,
+     "witness": {
+      "t": 1.6479184330021646
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.6479184330021646
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.0307,
+       "proven": true
+      }
+     ],
+     "label": "paterson, ratio 1-27",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.0932,
+     "largest_enclosed_error": 0.09319034951747186,
+     "boxes": 140,
+     "error_at_least": 0.09314645829010254,
+     "witness": {
+      "t": 2.302585092994046
+     },
+     "box": {
+      "t": [
+       1e-06,
+       2.302585092994046
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.0932,
+       "proven": true
+      }
+     ],
+     "label": "paterson, ratio 1-100",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.003804,
+     "largest_enclosed_error": 0.00380374302161947,
+     "boxes": 528,
+     "error_at_least": 0.0038014360344125714,
+     "witness": {
+      "t": 1.151292546497023
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.151292546497023
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.003804,
+       "proven": true
+      }
+     ],
+     "label": "underwood, ratio 1-10",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.01412,
+     "largest_enclosed_error": 0.014119463186516714,
+     "boxes": 271,
+     "error_at_least": 0.014103651078255102,
+     "witness": {
+      "t": 1.6479184330021646
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.6479184330021646
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.01412,
+       "proven": true
+      }
+     ],
+     "label": "underwood, ratio 1-27",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.04409,
+     "largest_enclosed_error": 0.044088464415094966,
+     "boxes": 146,
+     "error_at_least": 0.04405840957967607,
+     "witness": {
+      "t": 2.302585092994046
+     },
+     "box": {
+      "t": [
+       1e-06,
+       2.302585092994046
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.04409,
+       "proven": true
+      }
+     ],
+     "label": "underwood, ratio 1-100",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.02706,
+     "largest_enclosed_error": 0.02705068579878435,
+     "boxes": 145,
+     "error_at_least": 0.0270420393873107,
+     "witness": {
+      "t": 1.151292546497023
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.151292546497023
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.02706,
+       "proven": true
+      }
+     ],
+     "label": "chen, ratio 1-10",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.0835,
+     "largest_enclosed_error": 0.08346290799888763,
+     "boxes": 137,
+     "error_at_least": 0.08344972385570758,
+     "witness": {
+      "t": 1.6479184330021646
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.6479184330021646
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.0835,
+       "proven": true
+      }
+     ],
+     "label": "chen, ratio 1-27",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.2021,
+     "largest_enclosed_error": 0.20201020780245788,
+     "boxes": 76,
+     "error_at_least": 0.20193006716213008,
+     "witness": {
+      "t": 2.302585092994046
+     },
+     "box": {
+      "t": [
+       1e-06,
+       2.302585092994046
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.2021,
+       "proven": true
+      }
+     ],
+     "label": "chen, ratio 1-100",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.0008592,
+     "largest_enclosed_error": 0.0008591784151846301,
+     "boxes": 1291,
+     "error_at_least": 0.0008587371636371214,
+     "witness": {
+      "t": 0.7795821096124587
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.151292546497023
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.1,
+     "attempts": [
+      {
+       "bound": 0.0008592,
+       "proven": true
+      }
+     ],
+     "label": "underwood_chen, ratio 1-10",
+     "wall_seconds": 0.1
+    },
+    {
+     "proven": true,
+     "bound": 0.007151,
+     "largest_enclosed_error": 0.007150635303738519,
+     "boxes": 287,
+     "error_at_least": 0.007146728869608865,
+     "witness": {
+      "t": 1.6479184330021646
+     },
+     "box": {
+      "t": [
+       1e-06,
+       1.6479184330021646
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.007151,
+       "proven": true
+      }
+     ],
+     "label": "underwood_chen, ratio 1-27",
+     "wall_seconds": 0.0
+    },
+    {
+     "proven": true,
+     "bound": 0.03172,
+     "largest_enclosed_error": 0.03170314804641529,
+     "boxes": 155,
+     "error_at_least": 0.03169576526585968,
+     "witness": {
+      "t": 2.302585092994046
+     },
+     "box": {
+      "t": [
+       1e-06,
+       2.302585092994046
+      ]
+     },
+     "log_scale": [
+      "t"
+     ],
+     "seconds": 0.0,
+     "attempts": [
+      {
+       "bound": 0.03172,
+       "proven": true
+      }
+     ],
+     "label": "underwood_chen, ratio 1-100",
+     "wall_seconds": 0.0
+    }
+   ],
+   "verdicts": [
+    {
+     "claim": "Underwood: accurate to about 1% for ratios up to 27",
+     "verdict": "claim holds only to rounding",
+     "why": "proven between 1.41% and 1.412%, worst at the ratio 27: 'about 1%' at one significant figure"
+    },
+    {
+     "claim": "Paterson: within 1% for ratios up to 10",
+     "verdict": "claim holds",
+     "why": "proven between 0.8409% and 0.8414%, worst at the ratio 10"
+    },
+    {
+     "claim": "Chen: no accuracy claimed",
+     "verdict": "no error claimed: proven errors supplied",
+     "why": "ratio up to 10: 2.704% to 2.706%; to 27: 8.35%; to 100: 20.21%"
+    }
+   ],
+   "verdict": "Paterson's 1% holds; Underwood's 'about 1%' holds only to rounding (claims as reported second-hand)"
+  }
+ ]
+}

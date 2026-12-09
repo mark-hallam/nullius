@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six more published formulas, proven</title>
+<style>
+:root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0071e3;
+  --ok:#248a3d; --okbg:#e8f5ec; --bad:#c9341a; --badbg:#fdecea; --warn:#a05a00; --warnbg:#fff4e0; --info:#0060c0; --infobg:#e8f1fc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --muted:#98989d; --line:#38383a;
+  --okbg:#16301e; --badbg:#3a1712; --warnbg:#33260d; --infobg:#0f2238; --ok:#30d158; --bad:#ff6b5a; --warn:#ffb340; --info:#64a8ff; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text",
+  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:880px; margin:0 auto; padding:40px 20px 80px; }
+h1 { font-size:34px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 6px; }
+h2 { font-size:22px; letter-spacing:-0.01em; margin:44px 0 10px; }
+p { margin:8px 0; } .muted { color:var(--muted); font-weight:400; } .lede { font-size:19px; color:var(--muted); }
+.card { background:var(--card); border-radius:14px; padding:18px 20px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.list { background:var(--card); border-radius:14px; overflow:hidden; margin:14px 0; }
+.row { display:flex; gap:14px; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--line); }
+.row:first-child { border-top:0; } .rowmain { flex:1; min-width:0; } .rowtitle { font-weight:600; }
+.rowsub { color:var(--muted); font-size:14px; } .rowright { text-align:right; max-width:260px; }
+.rowsub2 { color:var(--muted); font-size:13px; margin-top:4px; }
+.pill { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; padding:3px 10px; border-radius:999px; }
+.ok { color:var(--ok); background:var(--okbg); } .bad { color:var(--bad); background:var(--badbg); }
+.warn { color:var(--warn); background:var(--warnbg); } .info { color:var(--info); background:var(--infobg); }
+blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--line); background:var(--card); border-radius:0 10px 10px 0; }
+cite { display:block; font-style:normal; color:var(--muted); font-size:13px; margin-top:4px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:500; border-top:0; }
+.ruler { position:relative; height:58px; margin:22px 4px 4px; }
+.track { position:absolute; top:22px; left:0; right:0; height:6px; background:var(--line); border-radius:3px; }
+.proven { position:absolute; top:18px; height:14px; background:var(--accent); border-radius:4px; }
+.claim { position:absolute; top:6px; width:2px; height:38px; background:var(--bad); }
+.claim span { position:absolute; top:-18px; left:-40px; width:120px; font-size:12px; color:var(--bad); }
+.scale { position:absolute; top:40px; left:0; right:0; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.legend { font-size:13px; color:var(--muted); }
+.key { display:inline-block; width:12px; height:8px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+.stat { background:var(--card); border-radius:14px; padding:14px 16px; } .stat b { display:block; font-size:24px; letter-spacing:-0.01em; }
+code { font:13px ui-monospace, "SF Mono", Menlo, monospace; background:var(--bg); padding:1px 5px; border-radius:5px; }
+.card code { background:var(--bg); }
+details { margin:10px 0; font-size:14px; color:var(--muted); } summary { cursor:pointer; color:var(--accent); }
+dl { margin:0; } dt { font-weight:600; margin-top:10px; } dd { margin:2px 0 0; color:var(--muted); }
+@media (max-width:600px) { .row { flex-direction:column; align-items:flex-start; } .rowright { text-align:left; max-width:none; }
+  table { font-size:13px; } }
+</style></head><body><main>
+
+<p class="muted">Nullius &middot; breakthrough path, batch 2a &middot; 10 December 2026</p>
+<h1>Six more everyday formulas, now proven</h1>
+<p class="lede">Six shortcut formulas from fluid flow, structures, electron physics, radio, magnetism and ball
+bearings. For each, we read the accuracy that books and papers promise, then <b>proved</b> the true worst error over
+the stated range: a guaranteed ceiling, and a named input where the error is at least as large.</p>
+
+<div class="grid">
+<div class="stat"><b>15</b>quoted accuracy statements settled by proof</div>
+<div class="stat"><b>9</b>hold as stated</div>
+<div class="stat"><b>2</b>hold only when rounded</div>
+<div class="stat"><b>4</b>are too optimistic</div>
+</div>
+<p class="legend">Counted over every quoted statement below. Where a statement can be read two ways, both readings are
+counted. Two cases where a source gives a range but no figure are answered with the proven figure and not counted.</p>
+
+<h2>The answer</h2>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">Pipe friction in rectangular ducts <span class="muted">&middot; Shah &amp; London 1978</span></div><div class="rowsub">Range: laminar flow, aspect ratio 0 to 1. Claimed: 0.05% (usually quoted); 0.1% (second-hand). Proven worst error: between <b>0.063334%</b> and <b>0.06337%</b>.</div></div><div class="rowright"><span class="pill bad">Claim too optimistic</span><div class="rowsub2">0.05% is too optimistic; 0.1% holds</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Twisting stiffness of a rectangular bar <span class="muted">&middot; Roark</span></div><div class="rowsub">Range: every side ratio. Claimed: not more than 4%. Proven worst error: between <b>0.48785%</b> and <b>0.4881%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span><div class="rowsub2">Holds, with a wide margin</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Electron emission barrier v(f) <span class="muted">&middot; Forbes 2006</span></div><div class="rowsub">Range: 0 &le; f &le; 1. Claimed: within 0.33%. Proven worst error: between <b>0.3318%</b> and <b>0.332%</b>.</div></div><div class="rowright"><span class="pill warn">Holds only to rounding</span><div class="rowsub2">Holds only to rounding (0.3318%); 0.35% and the absolute figures hold</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Coil inductance <span class="muted">&middot; Wheeler 1928</span></div><div class="rowsub">Range: length over 0.8 &times; radius. Claimed: within 1%. Proven worst error: between <b>0.58473%</b> and <b>0.5851%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span><div class="rowsub2">Holds (worst 0.585%); one wider quoted range is too optimistic</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Magnet shape factor of a cylinder <span class="muted">&middot; Sato &amp; Ishii 1989</span></div><div class="rowsub">Range: length/diameter under 100. Claimed: less than 4.25%. Proven worst error: between <b>4.2526%</b> and <b>4.255%</b>.</div></div><div class="rowright"><span class="pill warn">Holds only to rounding</span><div class="rowsub2">Holds only to rounding (4.2526% near 100)</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Ball-bearing contact squash <span class="muted">&middot; Brewe &amp; Hamrock 1977</span></div><div class="rowsub">Range: radius ratio 1 to 34.9. Claimed: within 3%. Proven worst error: between <b>5.4064%</b> and <b>5.41%</b>.</div></div><div class="rowright"><span class="pill bad">Claim too optimistic</span><div class="rowsub2">Too optimistic near round contacts (5.4%); holds from ratio 2.82 up</div></div></div></div>
+<div class="card"><b>What &ldquo;proven&rdquo; means.</b> A typical published accuracy figure is measured: the formula
+is checked at many inputs and the worst error seen is reported. Here the computer uses <i>interval arithmetic</i> (every
+number is carried as a tiny range guaranteed to contain the true value, rounding included) and splits the whole input
+range into pieces until every piece is shown to stay under the ceiling. The &ldquo;at least&rdquo; number is the error at
+one named input, also computed with guaranteed ranges. So the true worst error is pinned between the two numbers, which
+here are never more than 0.1% apart (relative to each other).</div>
+<div class="card"><b>Measured and proven are kept apart.</b> Wherever this page says &ldquo;about&rdquo; or
+&ldquo;measured&rdquo;, the number came from a search, not a proof. Every ceiling and every &ldquo;at least&rdquo; is a
+proof. Ends of ranges that run to zero are covered by short written lemmas (mathematical side-arguments), each
+recorded in <code>results.json</code> and shown under each section.</div>
+
+<h2>1. Friction in rectangular ducts (Shah and London)</h2>
+<p>Air and liquid often flow slowly and smoothly (laminar flow) through rectangular channels: heat exchangers,
+microchips, ventilation. The pressure lost to friction is set by a number called fRe (friction factor times Reynolds
+number). Its exact value is an infinite sum; Shah and London fitted a five-term polynomial to it:
+<code>fRe &asymp; 24(1 &minus; 1.3553a + 1.9467a&sup2; &minus; 1.7012a&sup3; + 0.9564a&#8308; &minus; 0.2537a&#8309;)</code>,
+where a is the short side divided by the long side.</p>
+<blockquote>&ldquo;0.05% (the accuracy usually quoted)&rdquo;<cite>commonly quoted; no checkable printed source found</cite></blockquote><blockquote>&ldquo;accurate to ±0.05% and 0.1% (for the Nusselt number and the friction factor respectively)&rdquo;<cite>Davidson and Bullard, Purdue IRACC 2006, &#x27;Semi-empirical 3D rectangular channel air flow heat transfer and friction factor correlations&#x27; (seen only as a search snippet)</cite></blockquote><blockquote>&ldquo;fit to the exact solution over the entire range 0 ≤ ε ≤ 1 (printed with 96 for the Darcy friction factor; its Figure 2(b) plots the polynomial&#x27;s relative error)&rdquo;<cite>Miyoshi, Kirk, Hodes and Crowdy, J. Fluid Mech. 991, A2 (2024), doi:10.1017/jfm.2024.505 (seen)</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND: the 1978 book and the 1971 Stanford report could not be read.</p>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:63.33%;width:max(3px,calc(63.37% - 63.33%))"></div><div class="claim" style="left:50.00%"><span>quoted 0.05%</span></div><div class="scale"><span>0%</span><span>0.1%</span></div></div><p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (it lies inside the blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the figure quoted</p>
+<p><b>Result.</b> For every shape from flat plates (a = 0) to a square (a = 1), the polynomial is proven never to be
+off by more than <b>0.06337%</b>, and it is off by at least <b>0.063334%</b>
+when a = 0.9235. It passes 0.05% from about a = 0.86 upward
+(measured). The exact sum was enclosed with a proven bound on every term left out.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">0.05% (usually quoted)</div><div class="rowsub">proven at least 0.06333% at a = 0.9235, and at most 0.06337% everywhere</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">0.1% for the friction factor (Davidson and Bullard, seen second-hand)</div><div class="rowsub">proven at most 0.06337% over 0 &lt;= a &lt;= 1</div></div><span class="pill ok">Claim holds</span></div></div>
+<details><summary>The written lemmas behind this proof</summary><ul><li><b>a in [0, 1] (all of it):</b> S(a) = (31/32) zeta(5) - sum_(n odd) 2/(n^5 (exp(n pi/a) + 1)); 41 odd terms one by one, the rest at most 2 exp(-43 pi/a)/43^5/(1 - exp(-2 pi/a)). Every term increases with a, so S decreases and tends to (31/32) zeta(5) as a -&gt; 0; S&#x27; is enclosed the same way (each (pi/(2a^2)) sech^2(n pi/(2a)) increases with a on (0, 1]). So the exact value is enclosed on any ball in [0, 1], a = 0 included (nullius.published2a.odd_tanh_sum).</li></ul></details>
+
+<h2>2. Twisting stiffness of a rectangular bar (Roark)</h2>
+<p>How hard is it to twist a beam with a rectangular cross-section? The answer is the torsion constant, whose exact
+value (from Saint-Venant) is again an infinite sum. Roark's handbook gives
+<code>K = ab&sup3;[16/3 &minus; 3.36(b/a)(1 &minus; b&#8308;/12a&#8308;)]</code>, with 2a and 2b the long and short sides.</p>
+<blockquote>&ldquo;the following equation can be used with an error of not greater than 4%&rdquo;<cite>Wikipedia, &#x27;Torsion constant&#x27; (seen), citing Roark 7th ed. without a page; whether the 4% is printed in Roark itself is not verified</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND: Roark&#x27;s table could not be read; the amesweb.info page that reproduces the formula from it states no accuracy.</p>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:9.76%;width:max(3px,calc(9.76% - 9.76%))"></div><div class="claim" style="left:80.00%"><span>quoted 4%</span></div><div class="scale"><span>0%</span><span>5%</span></div></div><p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (it lies inside the blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the figure quoted</p>
+<p><b>Result.</b> Proven within <b>0.4881%</b> for every shape, from a thin strip to a square,
+and at least 0.48785% when the short side is 0.873 of the long
+side. The 4% quoted is safe by a factor of about eight.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">error not greater than 4% (Wikipedia, citing Roark)</div><div class="rowsub">proven at most 0.4881%, about eight times smaller than claimed; largest at b/a = 0.8734 (at least 0.4878%)</div></div><span class="pill ok">Claim holds</span></div></div>
+
+<h2>3. The barrier function for electron emission (Forbes)</h2>
+<p>Strong electric fields pull electrons out of metal tips (field emission, used in electron microscopes and some
+displays). The standard Fowler-Nordheim theory needs a correction v(f) built from elliptic integrals (standard special
+functions). Forbes found a one-line replacement: <code>v(f) &asymp; 1 &minus; f + (f/6) ln f</code>, for f from 0 to 1.</p>
+<blockquote>&ldquo;predicts exact values of v(y) to within 0.33% in 0 ≤ y ≤ 1&rdquo;<cite>Forbes 2006, abstract (seen)</cite></blockquote><blockquote>&ldquo;maximum error magnitude 0.0024 (0.33%) over the range 0 ≤ x ≤ 1&rdquo;<cite>Forbes, arXiv:2107.08801 (2021) (seen)</cite></blockquote><blockquote>&ldquo;precise to better than 0.35% over the whole range 0 ≤ fC ≤ 1&rdquo;<cite>Forbes, arXiv:1111.7298 (seen)</cite></blockquote><blockquote>&ldquo;has absolute error |ε| &lt; 0.0025&rdquo;<cite>Deane, Forbes and Shail, arXiv:0708.0996 (2007) (seen)</cite></blockquote>
+<p class="muted">Original wording: seen (the 2006 abstract): &#x27;to within 0.33% in 0 &lt;= y &lt;= 1&#x27;</p>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:82.95%;width:max(3px,calc(83.00% - 82.95%))"></div><div class="claim" style="left:82.50%"><span>claimed 0.33%</span></div><div class="scale"><span>0%</span><span>0.4%</span></div></div><p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (it lies inside the blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the figure quoted</p>
+<p><b>Result.</b> Relative error proven at most <b>0.332%</b> over the whole range and at least
+<b>0.3318%</b> at f = 0.2956: just over 0.33%, and 0.33% once
+rounded. The absolute error is proven between 0.002377 and
+0.002379, at a different place (f = 0.176),
+so the often-paired &ldquo;0.0024 (0.33%)&rdquo; names two separate worst cases. Both are proven; at f = 1, where both
+sides are zero, the comparison was rewritten so that nothing divides by zero.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">to within 0.33% (Forbes 2006)</div><div class="rowsub">the largest relative error is proven to lie between 0.3318% and 0.332% (at f = 0.2956): above 0.33%, but it rounds to 0.33%</div></div><span class="pill warn">Holds only to rounding</span></div><div class="row"><div class="rowmain"><div class="rowtitle">better than 0.35% (Forbes, arXiv:1111.7298)</div><div class="rowsub">proven at most 0.332%</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">maximum error magnitude 0.0024 (absolute)</div><div class="rowsub">the largest absolute error is proven between 0.002377 and 0.002379 (at f = 0.1757), which is 0.0024 to two figures</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">absolute error below 0.0025 (Deane, Forbes and Shail)</div><div class="rowsub">proven at most 0.002379</div></div><span class="pill ok">Claim holds</span></div></div>
+<details><summary>The written lemmas behind this proof</summary><ul><li><b>0 &lt; f &lt;= 1e-08:</b> dv/dy = -(3/2) y K(m)/sqrt(1 + y) &lt; 0 (from DLMF 19.4.1), so v falls from 1 and lies in [v(delta), 1]; the approximation also falls from 1 on (0, 1/e): both lie in [L, 1] (nullius.published2a.forbes_small_f)</li><li><b>f near 1:</b> v = sqrt(1 + y)(1 - y)[K(m) - pi 2F1(1/2, 3/2; 2; m)/(4 (1 + y))] and 1 - f + (f/6) ln f = (1 - f)(1 - (f/6) 2F1(1, 1; 2; 1 - f)): the common factor 1 - y cancels exactly, so f = 1 is inside the box</li></ul></details>
+
+<h2>4. Coil inductance (Wheeler)</h2>
+<p>Radio builders have used Wheeler's formula for nearly a century to design single-layer coils:
+<code>L = r&sup2;N&sup2;/(9r + 10l)</code> microhenries (r radius, l length in inches, N turns). The exact inductance of
+a thin, evenly wound coil uses Nagaoka's coefficient, built from elliptic integrals.</p>
+<blockquote>&ldquo;The accuracy is claimed to be within ±1% for b &gt; 0.8a (a = radius, b = length)&rdquo;<cite>D. W. Knight, &#x27;An introduction to the art of solenoid inductance calculation&#x27;, v0.19 (2013), section 8c, reporting Wheeler&#x27;s own claim (seen)</cite></blockquote><blockquote>&ldquo;This formula is accurate to within 1% for l &gt; 0.8r&rdquo;<cite>Terman, Radio Engineers&#x27; Handbook, p. 55, as quoted on sci.electronics.design, 30 Aug 1997 (second-hand)</cite></blockquote><blockquote>&ldquo;accuracy ... is also to 1% when the length of the winding is greater than four-fifths times the diameter&rdquo;<cite>Nason, Radio-Craft, May 1932 (rfcafe.com, seen)</cite></blockquote><blockquote>&ldquo;accurate within 1% for all values of 2*a/len less than 3&rdquo;<cite>Radiotron Designer&#x27;s Handbook (1942), as quoted on Usenet, 12 Oct 1997 (second-hand); read here with a = radius</cite></blockquote><blockquote>&ldquo;Requires cylinder length ℓ &gt; 0.4 r (metric form L = r^2 N^2/(23 r + 25 ℓ), cm)&rdquo;<cite>Wikipedia, &#x27;Inductor&#x27; (seen); no accuracy stated</cite></blockquote>
+<p class="muted">Original wording: NOT FOUND: the 1928 paper could not be read; Knight reports its claim as above.</p>
+<div class="card"><table><tr><th>Range</th><th>Source</th><th>Error at least</th><th>Error at most (proven)</th><th>Worst at</th></tr><tr><td>l &gt; 0.8 d (r/l &lt; 0.625)</td><td>Nason 1932</td><td>0.5847%</td><td>0.5851%</td><td>r/l = 0.143</td></tr><tr><td>l &gt; 0.8 r (r/l &lt; 1.25)</td><td>Wheeler via Knight; Terman</td><td>0.5847%</td><td>0.5851%</td><td>r/l = 0.143</td></tr><tr><td>d/l &lt; 3 (r/l &lt; 1.5)</td><td>Radiotron Designer's Handbook (second-hand)</td><td>1.126%</td><td>1.127%</td><td>r/l = 1.5</td></tr><tr><td>metric form, l &gt; 0.4 r (r/l &lt; 2.5)</td><td>Wikipedia (no figure stated)</td><td>4%</td><td>4.002%</td><td>r/l = 2.5</td></tr></table>
+<p class="legend">Error against the ideal current-sheet inductance, which is what the formula approximates. The
+infinitely long coil (r/l = 0) is included: there the inch formula reads 0.27% low.</p></div>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:46.78%;width:max(3px,calc(46.81% - 46.78%))"></div><div class="claim" style="left:80.00%"><span>claimed 1%</span></div><div class="scale"><span>0%</span><span>1.25%</span></div></div><p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (it lies inside the blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the figure quoted</p>
+<p><b>Result.</b> Wheeler's own 1% for coils longer than 0.8 radii is <b>proven true</b>: the worst error is
+0.5851%, for fairly long coils (r/l near 0.14). The formula stays within 1% for
+every r/l up to 1.449 (proven) and is proven over 1% at
+r/l = 1.45, so the wider range in one handbook quote is a
+little too generous.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">within 1% for l &gt; 0.8 r (Wheeler as reported by Knight; Terman)</div><div class="rowsub">proven at most 0.5851% for every r/l up to 1.25 (largest at r/l = 0.143, at least 0.5847%)</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">within 1% for l &gt; 0.8 d (Nason 1932)</div><div class="rowsub">proven at most 0.5851% for r/l up to 0.625</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">within 1% for d/l &lt; 3 (Radiotron Designer&#x27;s Handbook, second-hand, a read as the radius)</div><div class="rowsub">proven at least 1.126% at r/l = 1.5; the formula stays within 1% only up to r/l = 1.449 (proven), and is proven above 1% at r/l = 1.45</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">metric form, l &gt; 0.4 r (Wikipedia, no accuracy stated)</div><div class="rowsub">between 3.9995% and 4.002% (largest at r/l = 2.5); +1.3% even for a very long coil</div></div><span class="pill info">No figure claimed: now supplied</span></div></div>
+<details><summary>The written lemmas behind this proof</summary><ul><li><b>all:</b> k_N = (4 s/(3 pi)) [pi 2F1(1/2, 3/2; 2; m)/(4 s^2) + E(m) - x/s], x = d/l, s = sqrt(1 + x^2): analytic at x = 0, so no separate lemma is needed for long coils; each 2F1 is monotone in m (Euler&#x27;s integral) and enclosed by its end values</li></ul></details>
+
+<h2>5. Demagnetizing factor of a cylinder (Sato and Ishii)</h2>
+<p>A magnet's own field works against it by an amount set by its shape: the demagnetizing factor N, between 0 (long
+needle) and 1 (flat disc). For a cylinder, Sato and Ishii gave <code>N &asymp; 1/[2(2n/&radic;&pi;) + 1]</code>, n the
+length divided by the diameter. The exact value used here is the volume-averaged (magnetometric) factor, which equals
+one minus Nagaoka's coefficient of the coil above.</p>
+<blockquote>&ldquo;the cylinder is also found to be less than 4.25% for n&lt;100&rdquo;<cite>Sato and Ishii 1989, abstract (seen)</cite></blockquote><blockquote>&ldquo;differs from the exact value by less than 4.5%&rdquo;<cite>Roghani et al., arXiv:2501.09353 (seen)</cite></blockquote>
+<p class="muted">the brief for this batch wrote 1/(2 (l/d)/sqrt(pi) + 1); the paper&#x27;s abstract prints 1/[2(2n/sqrt(pi)) + 1], which is what is proven here (the other form is off by tens of percent)</p>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:85.05%;width:max(3px,calc(85.10% - 85.05%))"></div><div class="claim" style="left:85.00%"><span>claimed 4.25%</span></div><div class="scale"><span>0%</span><span>5%</span></div></div><p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (it lies inside the blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the figure quoted</p>
+<p><b>Result.</b> The error grows with n. It is proven within 4.25% for every n up to
+98.3, proven above 4.25% at n = 98.4, and at
+least <b>4.2526%</b> at n = 99.99; over the whole stated range it is proven at most
+<b>4.255%</b>. So &ldquo;less than 4.25%&rdquo; is right to the digits printed. (For very long
+cylinders, beyond the stated range, the error approaches 4.4061%.)</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">less than 4.25% for n &lt; 100 (Sato and Ishii 1989)</div><div class="rowsub">proven at most 4.255%, but at least 4.2526% at n = 99.99: above 4.25% for n above about 98.3 to 98.4 (proven within 4.25% up to n = 98.3, above it at n = 98.4)</div></div><span class="pill warn">Holds only to rounding</span></div><div class="row"><div class="rowmain"><div class="rowtitle">less than 4.5% (Roghani et al.)</div><div class="rowsub">proven at most 4.255%</div></div><span class="pill ok">Claim holds</span></div></div>
+<details><summary>The written lemmas behind this proof</summary><ul><li><b>0 &lt; n &lt;= 1e-06:</b> N_m = 2 integral (J1(s)^2/s) (1 - exp(-2 n s))/(2 n s) ds decreases in n and is at most 1, so N_m is in [N_m(delta), 1] and the ratio in [1/(1 + 4 delta/sqrt(pi)), 1/N_m(delta)] (nullius.published2a.demag_small_p)</li><li><b>all:</b> 1 - N_m equals Nagaoka&#x27;s coefficient: the field of uniform M is that of a current sheet of surface current M, and the field energy (mu0/2) M^2 V (1 - N_m) equals (1/2) L I^2; cross-checked in the tests against the Bessel-integral definition</li></ul></details>
+
+<h2>6. Ball-bearing contact (Brewe and Hamrock)</h2>
+<p>Where a ball presses on a curved track, the contact patch is an ellipse. Its shape (the ellipticity k) and how
+far the parts squash together (the deformation) need elliptic integrals and an equation solved by trial. Brewe and
+Hamrock (1977) replaced these by three curve fits: <code>k &asymp; 1.0339(R<sub>y</sub>/R<sub>x</sub>)<sup>0.636</sup></code>,
+<code>E &asymp; 1.0003 + 0.5968 R<sub>x</sub>/R<sub>y</sub></code>, <code>K &asymp; 1.5277 + 0.6023 ln(R<sub>y</sub>/R<sub>x</sub>)</code>.
+These fits are often credited to the later Hamrock and Brewe (1983) paper, which in fact uses simpler forms such as
+k &asymp; (R<sub>y</sub>/R<sub>x</sub>)<sup>2/&pi;</sup>; both are proven here.</p>
+<blockquote>&ldquo;enable one to calculate easily the point-contact deformation to within 3 percent accuracy&rdquo;<cite>Brewe and Hamrock, NASA TM X-3407 (1976), abstract (seen)</cite></blockquote><blockquote>&ldquo;The largest error (-5 percent) in determining delta_p was for the circular contact case. If one eliminates the circular contact case, the largest error in determining the contact deformation using the curve fit values becomes less than 3 percent.&rdquo;<cite>Brewe and Hamrock, NASA TM X-3407, text after Table I (seen); the table uses the coefficients rounded to two decimal places, at ten values of Ry/Rx from 1 to 34.869</cite></blockquote><blockquote>&ldquo;The agreement between the exact and approximate solutions is indeed quite good&rdquo;<cite>Hamrock and Brewe, NASA TM 82647 (1981 preprint of the 1983 paper), on k = alpha^(2/pi) (seen); its Table 1 lists up to 3.81% for k at alpha = 8</cite></blockquote>
+<div class="card"><table><tr><th>Quantity</th><th>Radius ratio R<sub>y</sub>/R<sub>x</sub></th><th>Error at least</th><th>Error at most (proven)</th><th>Worst at</th></tr><tr><td>Ellipticity k, printed 1977 fit</td><td>1 to 34.869</td><td>3.39%</td><td>3.392%</td><td>ratio = 1</td></tr><tr><td>Elliptic integral E, printed 1977 fit</td><td>1 to 34.869</td><td>1.675%</td><td>1.676%</td><td>ratio = 1</td></tr><tr><td>Elliptic integral K (Hamrock's F), printed 1977 fit</td><td>1 to 34.869</td><td>2.744%</td><td>2.745%</td><td>ratio = 1</td></tr><tr><td>Deformation from the three printed fits</td><td>1 to 34.869</td><td>5.406%</td><td>5.41%</td><td>ratio = 1</td></tr><tr><td>Deformation, printed fits, ratio 2.82 and up</td><td>2.82 to 34.869</td><td>1.223%</td><td>1.224%</td><td>ratio = 34.87</td></tr><tr><td>Deformation, fits rounded to two decimals (as in the paper's table)</td><td>1 to 34.869</td><td>5.082%</td><td>5.085%</td><td>ratio = 1</td></tr><tr><td>Deformation, two-decimal fits, ratio 2.82 and up</td><td>2.82 to 34.869</td><td>2.057%</td><td>2.059%</td><td>ratio = 34.87</td></tr><tr><td>Ellipticity k = ratio<sup>2/&pi;</sup> (1983)</td><td>1 to 100</td><td>3.81%</td><td>3.813%</td><td>ratio = 7.723</td></tr><tr><td>Deformation from the 1983 forms</td><td>1 to 100</td><td>4.104%</td><td>4.106%</td><td>ratio = 100</td></tr></table>
+<p class="legend">The exact ellipticity is the solution of Hertz's equation; the proof sweeps the exact ellipticity
+itself, which rises steadily with the radius ratio, so no equation needs solving inside the proof.</p></div>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:90.11%;width:max(3px,calc(90.17% - 90.11%))"></div><div class="claim" style="left:50.00%"><span>claimed 3%</span></div><div class="scale"><span>0%</span><span>6%</span></div></div><p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (it lies inside the blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the figure quoted</p>
+<p><b>Result.</b> The paper says the deformation comes out within 3%, adds that its round-contact case is off by
+5%, and says that leaving that case out keeps the rest under 3%. Proven: from a radius ratio of 2.82 upward (the
+paper's other table rows) the deformation is within 1.224% with the printed fits and
+2.059% with the two-decimal fits used in its table, so the 3% holds there. Near round contacts
+the error stays near 5% (at least 5.393% at a ratio of 1.0015), because the
+error changes smoothly with the ratio: leaving out the single round case does not remove its neighbours.</p>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">deformation within 3 percent (abstract), printed coefficients, Ry/Rx 1 to 34.869</div><div class="rowsub">proven at least 5.406% near circular contact (Ry/Rx = 1.000); the paper itself reports -5% there</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">less than 3 percent once the circular case is left out, read as every Ry/Rx in (1, 34.869]</div><div class="rowsub">the error is continuous in Ry/Rx, so leaving out the single point Ry/Rx = 1 leaves the near-circular cases at about 5%: at Ry/Rx = 1.0015 the error is at least 5.393% (printed coefficients) and 5.07% (two-decimal coefficients)</div></div><span class="pill bad">Claim too optimistic</span></div><div class="row"><div class="rowmain"><div class="rowtitle">less than 3 percent, read as Ry/Rx from 2.82 to 34.869 (the paper&#x27;s table without the circular row)</div><div class="rowsub">printed coefficients: between 1.223% and 1.224%; two-decimal coefficients: between 2.057% and 2.059%</div></div><span class="pill ok">Claim holds</span></div><div class="row"><div class="rowmain"><div class="rowtitle">k = alpha^(2/pi) &#x27;quite good&#x27; (1983), Ry/Rx 1 to 100</div><div class="rowsub">ellipticity between 3.81% and 3.813% (at Ry/Rx = 7.72; the paper&#x27;s own table: 3.81% at 8)</div></div><span class="pill info">No figure claimed: now supplied</span></div></div>
+
+<h2>What is new, and what is not</h2>
+<div class="card">
+<p><b>New (as far as our search went):</b> the proofs. We found no earlier proven bound for the worst error of any of
+these six formulas. The proofs also settle four quoted figures to the digit: Shah and London's &ldquo;0.05%&rdquo;,
+Forbes's &ldquo;0.33%&rdquo;, Sato and Ishii's &ldquo;4.25%&rdquo; and Brewe and Hamrock's &ldquo;3%&rdquo;.</p>
+<p><b>Already known:</b> the rough size of several errors. Miyoshi and co-authors (2024) plot the Shah-London error;
+Knight (2013) tabulates Wheeler's error against Nagaoka's coefficient; Brewe and Hamrock's own table and Hamrock and
+Brewe's table (3.81% for the ellipticity near a ratio of 8) list errors at chosen points; Forbes reports his own
+figures. These results turn those measurements into theorems over the whole range.</p>
+<p><b>Not claimed:</b> that any author was wrong. Four of the six original texts could not be read (Shah and London's
+book, Roark's table, Wheeler's paper, the journal version of Hamrock and Brewe); those claims are tested as later
+sources quote them, each named. A figure that holds only when rounded is reported as exactly that.</p>
+</div>
+
+<h2>What changed in the software</h2>
+<div class="card">
+<p>A new module, <code>~/code/nullius/nullius/published2a.py</code>, holds the exact definitions: the tanh series behind
+duct friction and torsion (enclosed for every ratio, including the end at zero), the complete elliptic integrals through
+Gauss's hypergeometric function (each guaranteed by its values at the two ends of a range, since all are steadily rising
+or falling), Nagaoka's coefficient, the barrier function v(f), and Hertz's ellipse equation. New tests,
+<code>~/code/nullius/tests/test_published2a.py</code>, check each definition against an independent calculation and
+check that a deliberately spoiled copy of every formula is refused. The prover itself
+(<code>certify.py</code>) is unchanged.</p>
+</div>
+
+<h2>Glossary</h2>
+<div class="card"><dl>
+<dt>Interval (ball) arithmetic</dt><dd>Computing with guaranteed ranges instead of single numbers, so the true answer is
+always inside. Here through Arb, a long-established library for exactly this.</dd>
+<dt>Proven upper bound (ceiling)</dt><dd>A value the error never exceeds anywhere in the range: a theorem, not a sample.</dd>
+<dt>Witness</dt><dd>A specific input where the error is guaranteed to be at least a stated size.</dd>
+<dt>Lemma</dt><dd>A short mathematical side-argument; here used for the very ends of ranges that run to zero.</dd>
+<dt>Elliptic integrals K and E</dt><dd>Standard special functions that appear in ellipse perimeters, coils, contacts and pendulums.</dd>
+<dt>Hypergeometric function 2F1</dt><dd>A standard family of special functions that contains the elliptic integrals.</dd>
+<dt>fRe</dt><dd>Friction factor times Reynolds number (a measure of how fast and viscous the flow is); constant for a given duct shape in smooth slow flow.</dd>
+<dt>Nagaoka's coefficient</dt><dd>The factor that corrects the simple long-coil inductance formula for a coil of finite length.</dd>
+<dt>Magnetometric demagnetizing factor</dt><dd>The demagnetizing factor averaged over the whole volume of the magnet.</dd>
+<dt>Ellipticity</dt><dd>Long axis divided by short axis of the elliptical contact patch.</dd>
+</dl></div>
+<p class="legend">Data: results.json beside this page. Script: prove_published2a.py (about ten seconds). Every ceiling is
+rounded up and every &ldquo;at least&rdquo; rounded down.</p>
+</main></body></html>

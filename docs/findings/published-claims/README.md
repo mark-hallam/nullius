@@ -39,3 +39,35 @@ Files:
 - `prove_published.py`: re-runs every proof (about 5 minutes) and rewrites `results.json`.
 - The exact definitions are in `nullius/published.py`; the prover is in `nullius/certify.py`; the tests are in
   `tests/test_prove_ratio.py`. Each test also checks that a deliberately spoiled formula is refused.
+
+## Batch 2: fourteen more formulas (Nullius 0.12.0, 10 December 2026)
+
+Same method, same two-sided results. Folders `batch-2a/` (duct flow, torsion, field emission, coils, magnets,
+bearing contact) and `batch-2b/` (water waves, galaxy profiles, colloids, heat exchangers) each hold `results.json`,
+`report.html` and a script that re-runs every proof. Exact definitions: `nullius/published2a.py`, `nullius/published2b.py`.
+
+| Formula | Range | Proven worst error | Claim quoted for it | Verdict on that claim |
+|---|---|---|---|---|
+| Shah–London duct fRe | aspect 0–1 | 0.06333% to 0.06337% | 0.05% (usually quoted); 0.1% | 0.05% too optimistic; 0.1% holds |
+| Roark rectangle torsion | b/a 0–1 | 0.4878% to 0.4881% | "not greater than 4%" | holds |
+| Forbes barrier function v(f) | f 0–1 | 0.3318% to 0.332% | "within 0.33%" | holds only to rounding |
+| Wheeler coil | l > 0.8 r | 0.5847% to 0.5851% | "within ±1%" | holds |
+| Wheeler coil | r/l < 1.5 | at least 1.126% | "within 1%" | too optimistic |
+| Sato–Ishii cylinder demagnetizing factor | n < 100 | 4.2526% to 4.255% | "less than 4.25%" | holds only to rounding |
+| Brewe–Hamrock contact deformation | Ry/Rx 1–34.9 | 5.406% to 5.41% (at Ry/Rx = 1) | "within 3 percent" | too optimistic near round contacts; holds from Ry/Rx = 2.82 |
+| Fenton–McKee wavelength | all depths | 1.6585% to 1.66% | "always better than 1.7%" | holds |
+| Hunt (six coefficients) | all depths | 0.1855% to 0.1856% | no figure | proven error supplied |
+| Guo (m = 2.4908) | all depths | 0.7571% to 0.7575% | 0.75% | slightly too optimistic |
+| Ciotti–Bertin b_n, series to n^-2 | n ≥ 1 | 3.851e-6 to 3.854e-6 | "smaller than ≃ 10^-6" | too optimistic |
+| Ciotti–Bertin full printed series | n > 0.36 | 0.05297% to 0.053% | "better than 10^-4" | too optimistic |
+| Capaccioli b_n | 0.5 < n < 10 | 2.9788% to 2.981% | no figure | proven error supplied |
+| MacArthur et al. b_n | 0.1 ≤ n ≤ 0.36 | relative 4.13%; absolute 0.00156 | "better than two parts in 10^3" | too optimistic if relative; holds if absolute |
+| Ohshima, Henry's function | all ka | 0.9657% to 0.9662% | "less than 1%" | holds |
+| Paterson LMTD | ratio 1–10 | 0.8409% to 0.8414% | within 1% | holds |
+| Underwood LMTD | ratio 1–27 | 1.4104% to 1.412% | about 1% | holds only to rounding |
+| Chen LMTD | ratio 1–10 | 2.704% to 2.706% | no figure | proven error supplied |
+
+A side result, a deduction rather than a proof: the n^-3 and n^-4 coefficients printed by Ciotti and Bertin do not fit
+the exact b_n (at n = 1000 the proven remainder matches the coefficients already published by Choi 1994, not the
+printed ones). Where an original paper could be read the claim is quoted from it; otherwise it is tested as later
+sources quote it, and no original author is said to be wrong. `results.json` in each folder records which.

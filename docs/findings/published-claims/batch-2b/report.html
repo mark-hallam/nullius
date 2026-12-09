@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eleven more published formulas, proven</title>
+<style>
+:root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0071e3;
+  --ok:#248a3d; --okbg:#e8f5ec; --bad:#c9341a; --badbg:#fdecea; --warn:#a05a00; --warnbg:#fff4e0; --info:#0060c0; --infobg:#e8f1fc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --muted:#98989d; --line:#38383a;
+  --okbg:#16301e; --badbg:#3a1712; --warnbg:#33260d; --infobg:#0f2238; --ok:#30d158; --bad:#ff6b5a; --warn:#ffb340; --info:#64a8ff; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text",
+  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:880px; margin:0 auto; padding:40px 20px 80px; }
+h1 { font-size:34px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 6px; }
+h2 { font-size:22px; letter-spacing:-0.01em; margin:44px 0 10px; }
+h3 { font-size:17px; margin:22px 0 6px; }
+p { margin:8px 0; } .muted { color:var(--muted); font-weight:400; } .lede { font-size:19px; color:var(--muted); }
+.card { background:var(--card); border-radius:14px; padding:18px 20px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.list { background:var(--card); border-radius:14px; overflow:hidden; margin:14px 0; }
+.row { display:flex; gap:14px; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--line); }
+.row:first-child { border-top:0; } .rowmain { flex:1; min-width:0; } .rowtitle { font-weight:600; }
+.rowsub { color:var(--muted); font-size:14px; } .rowright { text-align:right; max-width:260px; }
+.rowsub2 { color:var(--muted); font-size:13px; margin-top:4px; }
+.pill { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; padding:3px 10px; border-radius:999px; }
+.ok { color:var(--ok); background:var(--okbg); } .bad { color:var(--bad); background:var(--badbg); }
+.warn { color:var(--warn); background:var(--warnbg); } .info { color:var(--info); background:var(--infobg); }
+blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--line); background:var(--bg); border-radius:0 10px 10px 0; }
+cite { display:block; font-style:normal; color:var(--muted); font-size:13px; margin-top:4px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:500; border-top:0; }
+.ruler { position:relative; height:58px; margin:18px 4px 4px; }
+.track { position:absolute; top:22px; left:0; right:0; height:6px; background:var(--line); border-radius:3px; }
+.proven { position:absolute; top:18px; height:14px; background:var(--accent); border-radius:4px; }
+.claim { position:absolute; top:6px; width:2px; height:38px; background:var(--bad); }
+.claim span { position:absolute; top:-18px; left:-40px; width:120px; font-size:12px; color:var(--bad); }
+.scale { position:absolute; top:40px; left:0; right:0; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.legend { font-size:13px; color:var(--muted); }
+.key { display:inline-block; width:12px; height:8px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+.stat { background:var(--card); border-radius:14px; padding:14px 16px; } .stat b { display:block; font-size:24px; letter-spacing:-0.01em; }
+code { font:13px ui-monospace, "SF Mono", Menlo, monospace; background:var(--bg); padding:1px 5px; border-radius:5px; }
+dl { margin:0; } dt { font-weight:600; margin-top:10px; } dd { margin:2px 0 0; color:var(--muted); }
+@media (max-width:600px) { .row { flex-direction:column; align-items:flex-start; } .rowright { text-align:left; max-width:none; } }
+</style></head><body><main>
+
+<p class="muted">Nullius &middot; breakthrough path &middot; batch 2b &middot; 10 December 2026</p>
+<h1>Eleven more published formulas, proven</h1>
+<p class="lede">Shortcut formulas from ocean engineering, astronomy, colloid science and heat exchangers, each checked
+against the exact answer over the whole range its users quote. Every result is two-sided: a guaranteed ceiling on the
+error, and a named input where the error is guaranteed to reach at least a stated size.</p>
+
+<div class="grid">
+<div class="stat"><b>14</b>accuracy statements settled by proof</div>
+<div class="stat"><b>6</b>hold as stated</div>
+<div class="stat"><b>2</b>hold only when rounded</div>
+<div class="stat"><b>6</b>are too optimistic</div>
+</div>
+<p class="legend">Counted over every quoted statement with a number in it (two statements are counted twice:
+Guo's 0.75% once per printed value of m, on the wavelength; MacArthur's &ldquo;two parts in 10<sup>3</sup>&rdquo;
+once as a relative and once as an absolute error). Three formulas carry no figure at all; their proven errors are supplied. A printed coefficient check is
+listed separately.</p>
+
+<h2>The answer</h2>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">Water-wave length <span class=muted>&middot; Fenton &amp; McKee 1990</span></div><div class="rowsub">Claimed: &ldquo;always better than 1.7%&rdquo;. Proven worst error on the wavelength: between <b>1.658%</b> and <b>1.66%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Water-wave length <span class=muted>&middot; Hunt 1979, six coefficients</span></div><div class="rowsub">No figure given (&ldquo;remarkably accurate&rdquo;). Proven: between <b>0.1855%</b> and <b>0.1856%</b>.</div></div><div class="rowright"><span class="pill info">No figure claimed: now supplied</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Water-wave length <span class=muted>&middot; Hunt 1979, fitted form</span></div><div class="rowsub">Quoted: &ldquo;around 0.1%&rdquo;. Proven: between <b>0.07844%</b> and <b>0.07848%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Water-wave length <span class=muted>&middot; Guo 2002</span></div><div class="rowsub">Quoted: 0.75%. Proven: between <b>0.7571%</b> and <b>0.7575%</b> (m = 2.4908); between <b>0.7543%</b> and <b>0.7547%</b> (m = 2.4901).</div></div><div class="rowright"><span class="pill warn">Holds only to rounding</span><div class=rowsub2>0.757% is just over 0.75% with one printed value of m; the other rounds to 0.75%</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Galaxy profile constant b<sub>n</sub> <span class=muted>&middot; Ciotti &amp; Bertin 1999</span></div><div class="rowsub">Claimed: errors &ldquo;smaller than &asymp; 10<sup>&minus;6</sup>&rdquo; for n &ge; 1. Proven worst: between <b>0.000385%</b> and <b>0.000385%</b>, at n = 1.233.</div></div><div class="rowright"><span class="pill bad">Claim too optimistic</span><div class=rowsub2>3.9 times the claim, between the whole numbers their table checked</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Galaxy profile constant b<sub>n</sub> <span class=muted>&middot; as quoted for n &gt; 0.36</span></div><div class="rowsub">Quoted: better than 10<sup>&minus;4</sup> (Graham &amp; Driver; MacArthur et al.). Proven worst: between <b>0.053%</b> and <b>0.053%</b> with the full printed series.</div></div><div class="rowright"><span class="pill bad">Claim too optimistic</span><div class=rowsub2>5.3 times the claim</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Galaxy profile constant b<sub>n</sub>, small n <span class=muted>&middot; MacArthur et al. 2003</span></div><div class="rowsub">Claimed: &ldquo;better than two parts in 10<sup>3</sup>&rdquo;. As an absolute error proven at most <b>0.00156</b>; as a relative error up to <b>4.132%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span><div class=rowsub2>Holds as an absolute error; too optimistic as a relative error</div></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Galaxy profile constant b<sub>n</sub> <span class=muted>&middot; Capaccioli 1989</span></div><div class="rowsub">No figure given. Proven: between <b>2.979%</b> and <b>2.981%</b>, at n = 0.5.</div></div><div class="rowright"><span class="pill info">No figure claimed: now supplied</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Henry's function (colloids) <span class=muted>&middot; Ohshima 1994</span></div><div class="rowsub">Quoted: &ldquo;less than 1%&rdquo;. Proven worst: between <b>0.9657%</b> and <b>0.9662%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Heat-exchanger mean temperature <span class=muted>&middot; Paterson 1984</span></div><div class="rowsub">Quoted: within 1% up to a ratio of 10. Proven: between <b>0.8409%</b> and <b>0.8414%</b>.</div></div><div class="rowright"><span class="pill ok">Claim holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Heat-exchanger mean temperature <span class=muted>&middot; Underwood 1970</span></div><div class="rowsub">Quoted: &ldquo;about 1%&rdquo; up to a ratio of 27. Proven: between <b>1.41%</b> and <b>1.412%</b>.</div></div><div class="rowright"><span class="pill warn">Holds only to rounding</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Heat-exchanger mean temperature <span class=muted>&middot; Chen 1987</span></div><div class="rowsub">No figure given. Proven up to a ratio of 10: between <b>2.704%</b> and <b>2.706%</b>.</div></div><div class="rowright"><span class="pill info">No figure claimed: now supplied</span></div></div></div>
+
+<div class="card"><b>What &ldquo;proven&rdquo; means here.</b> Most accuracy figures in papers are measured: someone
+tries a few hundred inputs and reports the worst error seen. A formula can be worse between those inputs. Here the
+computer uses <i>interval arithmetic</i> (every number is carried as a tiny range guaranteed to contain the true value,
+rounding included) and splits the input range into pieces until each piece is shown to stay under the ceiling. Where a
+range runs to zero or to infinity, a short written argument (a <i>lemma</i>) covers the end. The &ldquo;at least&rdquo;
+figure is the error at one named input, also computed with guaranteed ranges, so the true worst error is pinned
+between the two numbers.</div>
+
+<h2>1. How long is a water wave? (coastal engineering)</h2>
+<p>For a wave of a given period in water of a given depth, the wavelength comes from an equation with no closed-form
+answer, <code>&omega;&sup2; = g k tanh(k h)</code> (&omega;: how fast the wave oscillates; g: gravity; k: the
+wavenumber, 2&pi; over the wavelength; h: depth). Engineers use explicit shortcuts. The input is one number,
+k<sub>0</sub>h = &omega;&sup2;h/g, which runs from very shallow water (near 0) to deep water (large). The exact answer is
+pinned down by the <i>interval Newton method</i>, which also proves there is exactly one solution.</p>
+<h3>Fenton &amp; McKee (1990)</h3>
+<blockquote>&ldquo;which is exact in the limits of short and long waves, and in the intermediate range has an accuracy always better than 1.7%.&rdquo;<cite>Fenton and McKee 1990, abstract (original, read in the author&#x27;s PDF at johndfenton.com)</cite></blockquote><blockquote>&ldquo;In either form, this approximation has a maximum error of only 1.7%&rdquo;<cite>Fenton and McKee 1990, p. 507 (original)</cite></blockquote><blockquote>&ldquo;MEASURED by others: error from -1.39% (h/L0 = 0.321) to +1.66% (h/L0 = 0.054), on a grid h/L0 = 1e-4 to 1 in steps of 1e-4&rdquo;<cite>Yamaguchi and Nonaka, &#x27;Comparative study of explicit solutions to wave dispersion equation&#x27;, Memoirs of the Faculty of Engineering, Ehime University 6 (2007), Eq. 18 (original)</cite></blockquote>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:82.92%;width:max(3px,calc(83.00% - 82.92%))"></div><div class="claim" style="left:85.00%"><span>claimed 1.7%</span></div><div class="scale"><span>0%</span><span>2%</span></div></div>
+<p class="legend"><span class="key" style="background:var(--accent)"></span>proven worst error (between the ends of the
+blue bar) &nbsp; <span class="key" style="background:var(--bad)"></span>the 1.7% claimed</p>
+<p><b>Result.</b> Over every depth, the wavelength from this formula is never more than
+<b>1.66%</b> off, and it is at least <b>1.658%</b> off at
+depth/deep-water-wavelength h/L<sub>0</sub> = 0.0541. The claim holds, with the authors' own
+1.7% a fair rounding up. (Read as an error in k instead: between <b>1.631%</b> and <b>1.633%</b>.) The measured figure of
+Yamaguchi and Nonaka (2007), 1.66%, is now a theorem.</p>
+
+<h3>Hunt (1979) and Guo (2002)</h3>
+<blockquote>&ldquo;This expression is a remarkably accurate approximation to Eq. 14 over all wave lengths.&rdquo;<cite>Fenton and McKee 1990, p. 508, about the six-coefficient form they reprint as Eq. 23 (original); no figure</cite></blockquote><blockquote>&ldquo;The maximum errors in the Hunt1 and Hunt2 formulae are around 0.1 % and 0.01% respectively.&rdquo;<cite>Yamaguchi and Nonaka 2007 (a MEASURED statement, about the fitted 5th-order form &#x27;Hunt1&#x27; and a 9th-order form &#x27;Hunt2&#x27;); measured -0.070% to +0.078% for Hunt1</cite></blockquote>
+<blockquote>&ldquo;maximum relative error of 0.75% for any water depth&rdquo;<cite>a summary of Guo 2002 (Scribd); also attributed in a search snippet to You&#x27;s 2003 discussion. UNVERIFIED in the original</cite></blockquote><blockquote>&ldquo;MEASURED by others: -0.75% (h/L0 = 0.284) to +0.75% (h/L0 = 0.043) with m = 2.4901&rdquo;<cite>Yamaguchi and Nonaka 2007, Eq. 24, who note &#x27;Guo gives both m = 2.4908 and m = 2.4901&#x27;</cite></blockquote>
+<div class="card"><table><tr><th>Formula</th><th>Error on the wavelength</th><th>Error on k</th><th>Worst at k<sub>0</sub>h</th></tr>
+<tr><td>Hunt, six coefficients</td><td>0.1855% to 0.1856%</td><td>0.1858% to 0.186%</td><td>2.482</td></tr>
+<tr><td>Hunt, fitted 5th-order form</td><td>0.07844% to 0.07848%</td><td>0.07838% to 0.07842%</td><td>1.810</td></tr>
+<tr><td>Guo, m = 2.4908</td><td>0.7571% to 0.7575%</td><td>0.7532% to 0.7536%</td><td>0.272</td></tr>
+<tr><td>Guo, m = 2.4901</td><td>0.7543% to 0.7547%</td><td>0.7572% to 0.7576%</td><td>0.271</td></tr></table>
+<p class="legend">All depths, from k<sub>0</sub>h = 0 to infinity (the two ends by lemmas, each below 1e-8).</p></div>
+<p><b>Result.</b> Hunt's six-coefficient form is ten times more accurate than Fenton-McKee (worst 0.19%). The fitted
+form reprinted by Yamaguchi and Nonaka is better still (0.078%), so their &ldquo;around 0.1%&rdquo; holds. Guo's 0.75%
+depends on which of his two printed values of m is used: with m = 2.4908 the wavelength error reaches 0.757%, just
+over the figure; with m = 2.4901 it is 0.754%, which rounds to it.</p>
+
+<h2>2. The Sérsic constant b<sub>n</sub> (galaxy light profiles)</h2>
+<p>Astronomers describe how a galaxy's brightness falls off from its centre with the Sérsic profile, which has a shape
+number n. Fitting it needs a constant b<sub>n</sub>, defined so that half the light lies inside the &ldquo;effective
+radius&rdquo;. Mathematically b<sub>n</sub> is the median of a Gamma(2n) distribution: the root of
+P(2n, b) = 1/2, P being the regularized incomplete gamma function (a standard special function). No closed form
+exists, so shortcuts are everywhere in galaxy-fitting software.</p>
+<blockquote>&ldquo;using the first four terms of the expansion the true value of b(m) is recovered with a relative error of 6 x 10^-7 for m = 1, and 4 x 10^-9 for m = 10&rdquo;<cite>Ciotti and Bertin 1999, section 3 (original; &#x27;first four terms&#x27; = 2m, -1/3 and the 1/m and 1/m^2 terms, which reproduces their Table 1 at every integer m)</cite></blockquote><blockquote>&ldquo;performs much better than the formulae given by C89, C91 and PS97, even for m values as low as unity, with relative errors smaller than ~ 10^-6.&rdquo;<cite>Ciotti and Bertin 1999, conclusions, about b = 2m - 1/3 + 4/(405m) + 46/(25515m^2) (original)</cite></blockquote><blockquote>&ldquo;Ciotti &amp; Bertin (1999) also provided an asymptotic expansion which, for values of n &gt; 0.36, is accurate to better than 10^-4 and the approximation of choice.&rdquo;<cite>Graham and Driver, PASA 22, 118 (2005), arXiv:astro-ph/0503176 (original); which truncation is not said</cite></blockquote><blockquote>&ldquo;For all n &gt; 0.36 we use the asymptotic expansion of Ciotti &amp; Bertin (1999) up to O(n^-5) ... which is good to better than one part in ~ 10^4 in that range.&rdquo;<cite>MacArthur, Courteau and Holtzman, ApJ 582, 689 (2003), appendix A, arXiv:astro-ph/0208404 (original); the series through the n^-4 term as printed</cite></blockquote>
+<div class="card"><table><tr><th>Form and range</th><th>Proven worst error</th><th>Worst at n</th></tr>
+<tr><td>Ciotti &amp; Bertin, to n<sup>&minus;2</sup> (their recommended form), n &ge; 1</td><td>0.000385% to 0.000385%</td><td>1.2327</td></tr>
+<tr><td>Same, n &gt; 0.36</td><td>0.458% to 0.458%</td><td>0.36</td></tr>
+<tr><td>Full printed series to n<sup>&minus;4</sup> (as MacArthur et al. use it), n &gt; 0.36</td><td>0.053% to 0.053%</td><td>0.4075</td></tr>
+<tr><td>Full printed series to n<sup>&minus;4</sup>, n &ge; 1</td><td>0.00248% to 0.00248%</td><td>1</td></tr></table>
+<p class="legend">Proven over every n up to infinity: up to n = 1000 by the box prover, beyond by a lemma built on two
+published theorems about the median of the gamma distribution (it is convex: Berg and Pedersen 2008; it approaches
+2n &minus; 1/3: Choi 1994).</p></div>
+<p><b>Result.</b> Ciotti and Bertin's own table is right at every whole number n = 1 to 10 (we reproduce each entry). But
+between n = 1 and n = 2, which the table skips, the error of their recommended formula rises to
+<b>0.000385%</b> at n = 1.23, about four times their
+&ldquo;smaller than &asymp; 10<sup>&minus;6</sup>&rdquo;. The &ldquo;better than 10<sup>&minus;4</sup> for n &gt; 0.36&rdquo;
+statement repeated in two later papers is too optimistic for either form of the series.</p>
+<div class="card"><b>A printed coefficient that does not fit.</b> Ciotti and Bertin print two further terms,
+131/(1148175 n&sup3;) and &minus;2194697/(30690717750 n&#8308;). At n = 1000 the part of b<sub>n</sub> left after the
+n<sup>&minus;2</sup> term is proven to be 8.1501&times;10<sup>&minus;5</sup>/n&sup3;; their next two terms predict
+1.1402&times;10<sup>&minus;4</sup>/n&sup3; (40% too large), while the coefficients of Choi (1994), as corrected by
+Lyon, predict 8.1501&times;10<sup>&minus;5</sup>/n&sup3;, matching to five digits. Adding the printed terms makes the
+formula about 45 times <i>worse</i> at n = 1. The proven part is the value at n = 1000; that the printed coefficient is
+wrong is the natural reading of it, and the correct coefficient was already published by Choi.</div>
+<h3>Capaccioli (1989) and MacArthur et al. (2003)</h3>
+<blockquote>&ldquo;bn = 1.9992n - 0.3271, for 0.5 &lt; n &lt; 10&rdquo;<cite>Graham and Driver 2005 (original); no figure</cite></blockquote><blockquote>&ldquo;These expressions provide an accurate fit in the range 0.5 &lt;= m &lt;= 10&rdquo;<cite>Ciotti and Bertin 1999, section 2 (original), about C89, C91 and PS97; their Table 1 MEASURES 4e-3 at m = 1</cite></blockquote>
+<blockquote>&ldquo;This fit is accurate to better than two parts in 10^3.&rdquo;<cite>MacArthur et al. 2003, appendix A (original); they use it for &#x27;Sersic n&#x27;s as small as 0.1&#x27;</cite></blockquote><blockquote>&ldquo;a polynomial expression (4th order) accurate to one part in 10^3&rdquo;<cite>MacArthur et al. 2003, section 3 (original)</cite></blockquote><blockquote>&ldquo;a fourth order polynomial which is accurate to better than two parts in 10^3&rdquo;<cite>Graham and Driver 2005 (original)</cite></blockquote>
+<p><b>Result.</b> Capaccioli's straight line is off by up to <b>2.981%</b> on its quoted range
+(worst at n = 0.5, where the exact answer is ln 2), about 0.4% at n = 1. MacArthur's polynomial for small n is
+within <b>0.00156</b> of the exact b<sub>n</sub> in absolute terms (so &ldquo;two parts in
+10<sup>3</sup>&rdquo; holds if it means that), but because b<sub>n</sub> itself is tiny near n = 0.1 its relative error
+reaches <b>4.132%</b>; the main text's &ldquo;one part in 10<sup>3</sup>&rdquo; does not hold in
+either reading (absolute error at least 0.001559).</p>
+
+<h2>3. Henry's function (particles moving in an electric field)</h2>
+<p>How fast a charged particle drifts in an electric field (electrophoresis) depends on Henry's function f(&kappa;a),
+where &kappa;a compares the particle's size with the thickness of the charged layer around it. The exact function
+involves exponential integrals (E<sub>5</sub> and E<sub>7</sub>); Ohshima gave a one-line shortcut that colloid
+scientists now use routinely.</p>
+<blockquote>&ldquo;simple approximate formula for Henry&#x27;s function f(ka) with relative errors of less than 1%&rdquo;<cite>Taylor and Francis encyclopedia chapter &#x27;Henry&#x27;s formula&#x27; (search snippet only; UNVERIFIED)</cite></blockquote><blockquote>&ldquo;MEASURED in our earlier survey: about 0.96%&rdquo;<cite>Nullius breakthrough-path survey (a sampled measurement, not a proof)</cite></blockquote>
+<div class="ruler"><div class="track"></div><div class="proven" style="left:77.25%;width:max(3px,calc(77.30% - 77.25%))"></div><div class="claim" style="left:80.00%"><span>claimed 1%</span></div><div class="scale"><span>0%</span><span>1.25%</span></div></div>
+<p><b>Result.</b> Over every particle size from 0 to infinity the error is proven never to exceed
+<b>0.9662%</b>, and it reaches at least <b>0.9657%</b> at
+&kappa;a = 3.878. The 1% claim holds.</p>
+
+<h2>4. Log mean temperature difference (heat exchangers)</h2>
+<p>Sizing a heat exchanger uses the log mean temperature difference, LMTD = (&Delta;T<sub>1</sub> &minus;
+&Delta;T<sub>2</sub>)/ln(&Delta;T<sub>1</sub>/&Delta;T<sub>2</sub>), the temperature gaps at the two ends. Process
+optimisation software avoids the logarithm (it misbehaves when the two gaps are equal) with shortcuts. The only input
+is the ratio of the two gaps.</p>
+<blockquote>&ldquo;Underwood (1970) pointed out that this approximation is accurate to about 1% even when the ratio dT1/dT2 is as large as 27.&rdquo;<cite>Fraser et al., &#x27;A systematic comparison of stagewise/interval-based superstructure approaches ...&#x27;, Chem. Eng. Trans. 52 (2016), doi:10.3303/CET1652133 (the review read in the original; Underwood not read)</cite></blockquote><blockquote>&ldquo;Paterson indicated that the accuracy of this approximation was within 1% for a ratio of dT1/dT2 equal to 10&rdquo;<cite>Fraser et al. 2016 (Paterson not read)</cite></blockquote><blockquote>&ldquo;Chen did not calculate accuracies for these two methods&rdquo;<cite>Fraser et al. 2016</cite></blockquote>
+<div class="card"><table><tr><th>Formula</th><th>Ratio up to 10</th><th>Up to 27</th><th>Up to 100</th><th>Over all ratios</th></tr>
+<tr><td>Paterson</td><td>0.8409% to 0.8414%</td><td>3.068% to 3.07%</td><td>9.315% to 9.32%</td><td>grows without limit</td></tr><tr><td>Underwood</td><td>0.3801% to 0.3804%</td><td>1.41% to 1.412%</td><td>4.406% to 4.409%</td><td>grows without limit</td></tr><tr><td>Chen</td><td>2.704% to 2.706%</td><td>8.345% to 8.35%</td><td>20.19% to 20.21%</td><td>100% (approached, never reached)</td></tr><tr><td>Underwood-Chen (Chen 1987)</td><td>0.08587% to 0.08592%</td><td>0.7147% to 0.7151%</td><td>3.17% to 3.172%</td><td>grows without limit</td></tr>
+</table><p class="legend">The worst error is at the largest ratio allowed, except for Underwood-Chen up to a ratio of 10,
+whose worst is near a ratio of 4.8. A ratio and its inverse give the same error.</p></div>
+<p><b>Result.</b> Paterson's &ldquo;within 1% up to a ratio of 10&rdquo; holds (worst 0.841%). Underwood's &ldquo;about
+1% up to 27&rdquo; holds only when rounded: the proven worst is 1.41%. Chen's cube-root form, for which no accuracy was
+claimed, is the least accurate of the four (2.7% at a ratio of 10), while his other form, Underwood-Chen, is the most
+accurate (0.086% at 10).</p>
+
+<h2>What is new, and what is not</h2>
+<div class="card">
+<p><b>New (as far as our search went):</b> the proofs. We found no earlier proven bound for the error of any of these
+formulas over its whole range. Also new as far as we found: the exact location of the worst case of Ciotti and Bertin's
+recommended b<sub>n</sub> formula (n = 1.23, error 3.85&times;10<sup>&minus;6</sup>, between the whole numbers their table
+checked), and the observation that their printed n<sup>&minus;3</sup> and n<sup>&minus;4</sup> coefficients do not fit
+the exact b<sub>n</sub>.</p>
+<p><b>Not new:</b> the sizes of most errors. Yamaguchi and Nonaka (2007) measured 1.66% for Fenton-McKee, 0.75% for Guo
+and 0.078% for Hunt's fitted form; our survey measured 0.96% for Ohshima; Ciotti and Bertin measured their own table;
+the correct higher coefficients for the gamma median were published by Choi (1994) and corrected by Lyon. These
+results turn measurements into theorems and say exactly which quoted sentences hold.</p>
+<p><b>Not claimed:</b> that any original author was wrong where we could not read the original (Hunt, Guo, Capaccioli,
+Ohshima, Underwood, Paterson, Chen): those claims are tested as later sources quote them, each named. Read in the
+original: Fenton and McKee, Ciotti and Bertin, MacArthur et al., Graham and Driver, Yamaguchi and Nonaka, Fraser et
+al.</p>
+</div>
+
+<h2>What changed in the software</h2>
+<div class="card">
+<p>New module <code>~/code/nullius/nullius/published2b.py</code>: the exact definitions (the water-wave root, the Sérsic
+root with its derivative, Henry's function, the log mean) and the written end-of-range lemmas, each as a function that
+returns a guaranteed bound. New tests <code>~/code/nullius/tests/test_published2b.py</code>: every exact definition is
+checked against an independent calculation, every bound is checked from both sides, and a deliberately spoiled copy of
+each formula (one coefficient changed) must be refused. The existing prover is unchanged.</p>
+</div>
+
+<h2>Glossary</h2>
+<div class="card"><dl>
+<dt>Interval (ball) arithmetic</dt><dd>Computing with guaranteed ranges instead of single numbers, so the true answer
+is always inside. Here through Arb, a well-established library for exactly this.</dd>
+<dt>Proven upper bound</dt><dd>A ceiling the error never exceeds anywhere in the range: a theorem, not a sample.</dd>
+<dt>Witness</dt><dd>A specific input where the error is guaranteed to be at least a stated size.</dd>
+<dt>Lemma</dt><dd>A short written proof covering a part of the range (here, near zero or towards infinity) that the
+computer sweep does not reach.</dd>
+<dt>Interval Newton method</dt><dd>A guaranteed way to pin down the solution of an equation inside a small range, which
+also proves the solution is the only one there.</dd>
+<dt>k<sub>0</sub>h, h/L<sub>0</sub></dt><dd>Water depth measured against the deep-water wavelength (two scalings of the
+same number).</dd>
+<dt>Sérsic n, b<sub>n</sub></dt><dd>n: how sharply a galaxy's light is concentrated; b<sub>n</sub>: the constant that
+makes the effective radius hold half the light.</dd>
+<dt>&kappa;a</dt><dd>Particle radius divided by the thickness of the charged layer around it.</dd>
+<dt>LMTD</dt><dd>Log mean temperature difference: the average temperature gap that drives heat across an exchanger.</dd>
+</dl></div>
+<p class="legend">Data: results.json beside this page. Script: prove_published2b.py (about 2 minutes). Rounding: every
+ceiling is rounded up and every &ldquo;at least&rdquo; rounded down.</p>
+</main></body></html>
