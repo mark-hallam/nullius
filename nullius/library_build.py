@@ -105,9 +105,16 @@ def review_prompt(spec: dict, rebuttal: str | None = None) -> str:
             "that does not test a different law. Wording, labels and tolerances are minor.")
 
 
-def adjudicate(spec_data: dict, review: dict) -> dict:
+def adjudicate(spec_data: dict, review: dict, in_process: bool = False) -> dict:
     """Nullius computes every test attached to a major objection. Refuted: the spec already gives the reviewer's
     value or law there. Stands: it does not. Untested: no test was given; recorded, never blocking."""
+    if not in_process:
+        res = _isolated("adjudicate", spec_data, review, ADJUDICATE_SECONDS)
+        if res is not None and "error" not in res:
+            return res
+        return {"objections": [{**i, "outcome": "untested", "note": "the tests could not be computed in time"}
+                               for i in review.get("issues") or [] if isinstance(i, dict) and i.get("severity") == "major"],
+                "blocking": False}
     out = []
     try:
         sp_ = S.Spec(spec_data)
@@ -121,7 +128,7 @@ def adjudicate(spec_data: dict, review: dict) -> dict:
             out.append({**issue, "outcome": "untested"})
             continue
         try:
-            with _MP:
+            if True:
                 xs, y = sp_.value(test["at"], 30)
                 if "value" in test:
                     want = __import__("mpmath").mpf(test["value"])
@@ -146,6 +153,48 @@ def catalogue_prompt(field: str, n: int, existing: list[str]) -> str:
 
 
 _MP = threading.Lock()
+VALIDATE_SECONDS = 240     # a definition that cannot be checked in this time is rejected as too slow to evaluate
+ADJUDICATE_SECONDS = 120
+
+
+def _worker(kind, data, review, q):
+    try:
+        if kind == "validate":
+            q.put(S.Spec(data).validate())
+        else:
+            q.put(adjudicate(data, review, in_process=True))
+    except Exception as exc:  # noqa: BLE001
+        q.put({"error": f"{type(exc).__name__}: {str(exc)[:300]}"})
+
+
+def _isolated(kind, data, review=None, seconds=VALIDATE_SECONDS):
+    """Run a check in its own process, with a time limit: a definition that never finishes cannot hang the build,
+    and parallel checks cannot share mpmath's global precision."""
+    import multiprocessing as mpc
+    ctx = mpc.get_context("spawn")
+    q = ctx.Queue()
+    p = ctx.Process(target=_worker, args=(kind, data, review, q), daemon=True)
+    p.start()
+    p.join(seconds)
+    if p.is_alive():
+        p.terminate()
+        p.join(5)
+        return None
+    try:
+        return q.get(timeout=5)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def validate(data) -> dict:
+    out = _isolated("validate", data)
+    if out is None:
+        return {"passed": False, "checks": [{"check": "evaluates in time", "passed": False,
+                "note": f"the six checks did not finish in {VALIDATE_SECONDS} s: write the exact definition in a form "
+                        "that evaluates faster (a series, a substitution that removes a slow integral)"}]}
+    if "error" in out:
+        return {"passed": False, "checks": [{"check": "readable spec", "passed": False, "note": out["error"]}]}
+    return out
 FIELDS = ("mechanics", "fluids", "thermodynamics", "chemistry", "electrochemistry", "materials", "transport",
           "thermoelectrics", "superconductivity", "electromagnetism", "optics", "quantum", "nuclear", "astrophysics",
           "geophysics", "acoustics", "biophysics", "mathematics")
@@ -191,8 +240,7 @@ class Builder:
             try:
                 data = _json(author(AUTHOR, author_prompt(item, self.existing, failures), 0), "object")
                 data["id"] = item["id"]
-                with _MP:                       # mpmath's precision is global: one check at a time
-                    result = S.Spec(data).validate()
+                result = validate(data)         # in its own process, with a time limit
             except Exception as exc:  # noqa: BLE001 - an unreadable or unparsable spec is a failed attempt
                 result = {"passed": False, "checks": [{"check": "readable spec", "passed": False,
                                                         "note": f"{type(exc).__name__}: {str(exc)[:300]}"}]}
@@ -212,8 +260,7 @@ class Builder:
                 try:
                     revised = _json(author(AUTHOR, ask, 0), "object")
                     revised["id"] = item["id"]
-                    with _MP:
-                        res2 = S.Spec(revised).validate()
+                    res2 = validate(revised)
                     if res2["passed"]:
                         data, result = revised, res2
                         review = self._review(reviewer, data, str(revised.get("_rebuttal", "")) or None)
