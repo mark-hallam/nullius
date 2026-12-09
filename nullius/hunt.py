@@ -65,7 +65,9 @@ def standing(ledger_dir: Path | None, pack: Pack) -> dict:
     p = json.loads(meta.read_text()).get("problems", {}).get(pack.name, {}) if meta.exists() else {}
     in_use = set(p.get("in_use", []))
     out["in_use_name"] = p.get("in_use_name")
-    replaced = set(json.loads(meta.read_text()).get("replaced", {})) if meta.exists() else set()
+    whole = json.loads(meta.read_text()) if meta.exists() else {}
+    replaced = set(whole.get("replaced", {}))
+    review = whole.get("tuned_review", {}).get(pack.name, {})   # hand corrections to the automatic count
     for r in ledger.read(Path(ledger_dir), pack.name):
         if r["fingerprint"] in replaced:      # an earlier wording of a law now on record in exact form
             continue
@@ -73,6 +75,8 @@ def standing(ledger_dir: Path | None, pack: Pack) -> dict:
         if e is None:
             continue
         k = count(r["expression"], r.get("params"))
+        fix = review.get(r["id"], {})
+        k += len(fix.get("also_tuned", [])) - len(fix.get("not_tuned", []))
         if r["id"] in in_use and (out["in_use"] is None or e < out["in_use"]):
             out["in_use"], out["in_use_tuned"] = e, k
         if r["survived"]:
