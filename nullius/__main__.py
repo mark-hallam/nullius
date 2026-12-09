@@ -174,6 +174,9 @@ def main(argv=None):
                         "MathML, Python, fingerprint, test values), checked")
     pu.add_argument("--ledger", type=Path, required=True)
     pu.add_argument("--out", type=Path, default=None, help="default: <ledger>/library/pure")
+    ce = sub.add_parser("certify", help="prove the largest error of each library formula over its range (Arb)")
+    ce.add_argument("--ledger", type=Path, required=True)
+    ce.add_argument("--seconds", type=float, default=900, help="time limit per attempt")
     rj = sub.add_parser("rejudge", help="re-judge ledger records from scratch; exit 1 if any does not reproduce")
     rj.add_argument("--ledger", type=Path, required=True)
     rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
@@ -300,6 +303,11 @@ def main(argv=None):
         for r in range(a.rounds):
             print(f"round {r + 1}: {len(specs)} formulas")
             connect.find(specs, prop, rev, a.out, a.count)
+        return 0
+    if a.cmd == "certify":
+        from .certify import for_library as cert
+        res = cert(a.ledger, seconds=a.seconds)
+        print(f"{sum(r.get('proven', False) for r in res.values())} of {len(res)} proven")
         return 0
     if a.cmd == "pure":
         from .pure import for_library

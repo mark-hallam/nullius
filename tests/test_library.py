@@ -153,3 +153,19 @@ def test_a_reviewer_objection_counts_only_if_its_test_is_confirmed_by_computatio
     bare = {"verdict": "wrong", "issues": [{"issue": "I think it is wrong", "severity": "major"}]}
     out = adjudicate(BG, bare)
     assert out["objections"][0]["outcome"] == "untested" and not out["blocking"]   # an assertion cannot block
+
+
+def test_a_proven_bound_holds_and_a_false_one_is_never_proven():
+    pytest.importorskip("flint")
+    from nullius import certify, pure
+    x = {"x": {"unit": "1"}}
+    exact = pure.build("exp(x)", x, [])
+    taylor = pure.build("1 + x + x^2/2 + x^3/6", x, [])
+    # true largest error over [0, 0.1]: about 3.8e-6 (the x^4/24 term)
+    ok = certify.prove(exact, taylor, 4e-6, ("x", 0, 0.1), {}, seconds=60)
+    assert ok["proven"] and ok["largest_enclosed_error"] <= 4e-6
+    no = certify.prove(exact, taylor, 3e-6, ("x", 0, 0.1), {}, seconds=20, max_pieces=5000)
+    assert not no["proven"]                                    # below the true error: cannot be proven
+    summed = pure.build("nsum(x^k/gamma(k + 1), k, 0, oo)", x, [])
+    with pytest.raises(certify.NotProvable):
+        certify.prove(summed, taylor, 1e-3, ("x", 0, 0.1), {}, seconds=10)
