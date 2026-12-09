@@ -21,7 +21,7 @@ import numpy as np
 
 from .engine import Candidate, Pack, judge_many, write_ledger
 
-DEFAULT_MODEL = "claude-fable-5-2"
+DEFAULT_MODEL = "claude-opus-5-5"
 
 SYSTEM = ("You are a theoretical physicist proposing candidate laws to an automated referee. "
           "The referee kills any law that is not dimensionally homogeneous (checked by the Lean kernel), "
