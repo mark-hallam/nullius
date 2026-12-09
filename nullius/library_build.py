@@ -210,8 +210,9 @@ def _json(text: str, kind: str):
 
 class Builder:
     def __init__(self, out: Path, authors: list[tuple[str, object]], existing: list[str] | None = None,
-                 workers: int = 6, log=print):
+                 workers: int = 6, log=print, existing_dirs: list | None = None):
         self.out, self.authors, self.workers, self.log = Path(out), authors, workers, log
+        self.existing_dirs = [Path(d) for d in (existing_dirs or [])]
         self.existing = list(existing or [])
         self._lock = threading.Lock()
         (self.out / "specs").mkdir(parents=True, exist_ok=True)
@@ -232,6 +233,33 @@ class Builder:
         self.note({"event": "catalogue", "field": field, "by": name, "items": [i["id"] for i in items]})
         return items[:n]
 
+    def _fingerprint(self, data) -> str | None:
+        """The pure-form fingerprint of a spec's exact definition: the same however it is written."""
+        try:
+            from .pure import build as pure_build
+            sp_ = S.Spec(data)
+            ex = data["exact"]
+            syms = {i["name"]: {"unit": i["unit"]} for i in data["inputs"]}
+            if sp_.param:
+                syms[sp_.param] = {"unit": "1"}
+            src = {"target": ex["target"], "inputs": ex["inputs"]} if sp_.param else ex["expression"]
+            return pure_build(src, {k: v for k, v in syms.items()}, list(sp_.constants), sp_.param)["fingerprint"]
+        except Exception:  # noqa: BLE001 - no fingerprint, no duplicate check; the six checks still apply
+            return None
+
+    def known_fingerprints(self) -> dict:
+        if getattr(self, "_known", None) is None:
+            self._known = {}
+            for folder in [self.out / "specs"] + list(self.existing_dirs):
+                for p in Path(folder).glob("**/*.json"):
+                    try:
+                        fp = self._fingerprint(json.loads(p.read_text()))
+                    except ValueError:
+                        fp = None
+                    if fp:
+                        self._known[fp] = p.stem
+        return self._known
+
     def one(self, item: dict, k: int, field: str) -> dict:
         a_name, author = self.authors[k % len(self.authors)]
         r_name, reviewer = self.authors[(k + 1) % len(self.authors)]
@@ -249,6 +277,17 @@ class Builder:
             failures = [f"{c['check']}: {c['note']}" for c in result["checks"] if not c["passed"]]
         rec = {"id": item["id"], "field": field, "author": a_name, "checks": result}
         accepted = False
+        if result["passed"]:
+            fp = self._fingerprint(data)
+            with self._lock:
+                twin = self.known_fingerprints().get(fp) if fp else None
+            if twin and twin != item["id"]:
+                result = {"passed": False, "checks": result["checks"] + [{
+                    "check": "not already in the library", "passed": False,
+                    "note": f"the same exact definition (fingerprint {fp[:20]}) as {twin}"}]}
+            elif fp:
+                with self._lock:
+                    self.known_fingerprints()[fp] = item["id"]
         if result["passed"]:
             review = self._review(reviewer, data)
             if review["verdict"] in ("wrong", "unsure"):

@@ -282,7 +282,8 @@ def main(argv=None):
     if a.cmd == "library":
         from .library_build import Builder
         existing = [p.stem for p in a.existing.glob("**/*.json")] if a.existing else []
-        b_ = Builder(a.out, auditors(a.authors, a.out), existing=existing, workers=a.workers)
+        b_ = Builder(a.out, auditors(a.authors, a.out), existing=existing, workers=a.workers,
+                     existing_dirs=[a.existing] if a.existing else [])
         for field in a.field:
             b_.build(field, a.count)
         return 0
