@@ -339,7 +339,7 @@ def check(rec: dict, workdir: Path) -> list[str]:
     return compare(theirs, ours)
 
 
-def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
+def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None = None) -> dict:
     """What CI runs on a submission. With `base`: the records added since that commit, plus the
     append-only rule. Without: every record in the ledger."""
     ledger_dir = Path(ledger_dir)
@@ -348,6 +348,11 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
         old = [json.loads(ln) for ln in _old_lines(ledger_dir, base)]
     else:
         recs, problems, old = read(ledger_dir), [], []
+    if only:                                             # one record: pack/id, e.g. hall-factor/R8
+        pack_, _, id_ = only.partition("/")
+        recs = [r for r in recs if r.get("pack") == pack_ and r.get("id") == id_]
+        if not recs:
+            raise LedgerError(f"no record {only} in the ledger")
     rows, seen = [], {}
     for r in old:
         seen.setdefault(r["fingerprint"], set()).add(r["verdict"])
@@ -364,7 +369,7 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path) -> dict:
                      "verdict": rec.get("verdict"), "result": kind, "conflict": conflict, "differences": diffs[:8]})
     if base:
         _scrutinize_findings(ledger_dir, recs, rows, old, Path(workdir))
-    lib = check_library(ledger_dir, base)
+    lib = check_library(ledger_dir, base) if not only else {"specs": [], "connections": [], "problems": []}
     problems = problems + lib["problems"]
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
     counts["library specs"] = len(lib["specs"])

@@ -181,6 +181,7 @@ def main(argv=None):
     rj.add_argument("--ledger", type=Path, required=True)
     rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
     rj.add_argument("--out", type=Path)
+    rj.add_argument("--record", default=None, metavar="PACK/ID", help="re-judge one record only, e.g. hall-factor/R8")
     a = ap.parse_args(argv)
 
     if a.cmd == "packs":
@@ -341,7 +342,7 @@ def main(argv=None):
         from . import ledger
         out = a.out or Path("runs") / "rejudge" / time.strftime("%Y%m%d-%H%M%S")
         try:
-            result = ledger.rejudge(a.ledger, a.base, out)
+            result = ledger.rejudge(a.ledger, a.base, out, only=a.record)
         except ledger.LedgerError as exc:
             print(f"could not re-judge: {exc}")
             return 1
