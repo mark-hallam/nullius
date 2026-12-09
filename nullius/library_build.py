@@ -307,6 +307,11 @@ class Builder:
                 except Exception as exc:  # noqa: BLE001
                     rec["revision_error"] = str(exc)[:300]
             rec["review"] = {"by": r_name, **review}
+            # the same AI maker reviewing its own maker's spec (in fresh context) is a weaker check: it is recorded,
+            # and a review by a different maker stays owed
+            same_maker = a_name.split(" ")[0] == r_name.split(" ")[0] and not a_name.startswith("cursor-cli")
+            if same_maker:
+                rec["review"]["independence"] = "same maker, fresh context; a review by a different maker is owed"
             verdict = adjudicate(data, review)
             rec["adjudication"] = verdict
             # accepted when the reviewer agrees, or when every major objection it made was refuted by computation
@@ -315,14 +320,18 @@ class Builder:
             accepted = not verdict["blocking"] and review["verdict"] != "not reviewed"
             if review["verdict"] == "not reviewed":
                 rec["status"] = "awaiting review: the reviewer could not be reached"
-            rec["status"] = ("reviewed: correct" if review["verdict"] in ("correct", "minor issues") else
-                             "accepted over the reviewer's objections, each refuted by computation or without a test")
+            else:
+                rec["status"] = ("reviewed: correct" if review["verdict"] in ("correct", "minor issues") else
+                                 "accepted over the reviewer's objections, each refuted by computation or without a test")
         rec["accepted"] = accepted
+        waiting = str(rec.get("status", "")).startswith("awaiting review")
         data = data or {}
         data["_checked"] = {"checks": result, "review": rec.get("review"), "author": a_name,
                             "adjudication": rec.get("adjudication"), "status": rec.get("status")}
         folder = re.sub(r"[^a-z0-9]+", "-", str((data.get("fields") or [field])[0]).lower()).strip("-") or "general"
-        where = self.out / ("specs" if accepted else "rejected") / (folder if accepted else "") / f"{item['id']}.json"
+        # a spec that passed every check but whose reviewer could not be reached is kept apart, to be reviewed later
+        where = self.out / ("specs" if accepted else "awaiting-review" if waiting else "rejected") / \
+            (folder if accepted else "") / f"{item['id']}.json"
         where.parent.mkdir(parents=True, exist_ok=True)
         where.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
         if accepted:

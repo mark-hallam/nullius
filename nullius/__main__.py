@@ -28,9 +28,9 @@ from .engine import Candidate, judge_all, summary_table
 from .packs import PACKS
 
 
-AUDITORS = "cursor-cli:grok-4.7-medium,claude-cli:claude-opus-5-5"   # two makers; codex-cli:gpt-6-luna also works
+AUDITORS = "cursor-cli:grok-4.7-medium,claude-cli:claude-fable-5-2"   # two makers; codex-cli:gpt-6-luna also works
 LIBRARY = "https://mark-hallam.github.io/nullius-ledger/formulas/index.json"
-AUTHORS = "claude-cli:claude-opus-5-5,cursor-cli:grok-4.7-medium"
+AUTHORS = "claude-cli:claude-fable-5-2,claude-cli:claude-fable-5-2"   # add cursor-cli:grok-4.7-medium or codex-cli:gpt-6-luna for a second maker
 
 
 def load_library(source: str) -> dict:
@@ -166,9 +166,9 @@ def main(argv=None):
     cn.add_argument("--specs", type=Path, required=True, help="a folder of specs")
     cn.add_argument("--count", type=int, default=10)
     cn.add_argument("--rounds", type=int, default=1)
-    cn.add_argument("--proposer", default="claude-cli:claude-opus-5-5")
+    cn.add_argument("--proposer", default="claude-cli:claude-fable-5-2")
     cn.add_argument("--no-review", action="store_true")
-    cn.add_argument("--reviewer-model", default="claude-opus-5-5", help="the literature reviewer (Claude, with web search)")
+    cn.add_argument("--reviewer-model", default="claude-fable-5-2", help="the literature reviewer (Claude, with web search)")
     cn.add_argument("--out", type=Path, default=Path("runs") / "connections")
     pu = sub.add_parser("pure", help="write the pure form of every library formula (exact master tree, text, LaTeX, "
                         "MathML, Python, fingerprint, test values), checked")
