@@ -169,3 +169,16 @@ def test_a_proven_bound_holds_and_a_false_one_is_never_proven():
     summed = pure.build("nsum(x^k/gamma(k + 1), k, 0, oo)", x, [])
     with pytest.raises(certify.NotProvable):
         certify.prove(summed, taylor, 1e-3, ("x", 0, 0.1), {}, seconds=10)
+
+
+def test_a_review_that_did_not_happen_never_passes_a_spec(tmp_path):
+    from nullius.library_build import Builder
+    cat = json.dumps([{"id": "bloch-g", "title": "B", "why": "x"}])
+
+    def ai(system, prompt, r):
+        if system.startswith("You review"):
+            raise RuntimeError("usage limit reached")
+        return cat if "well-known formulas" in prompt else json.dumps(BG)
+
+    out = Builder(tmp_path, [("a", ai), ("r", ai)], workers=1, log=lambda *_: None).build("materials", 1)
+    assert out["accepted"] == 0 and not list((tmp_path / "specs").glob("**/*.json"))

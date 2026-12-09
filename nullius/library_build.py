@@ -290,7 +290,7 @@ class Builder:
                     self.known_fingerprints()[fp] = item["id"]
         if result["passed"]:
             review = self._review(reviewer, data)
-            if review["verdict"] in ("wrong", "unsure"):
+            if review["verdict"] in ("wrong", "unsure") and review.get("issues"):
                 # once: the author fixes the error or answers it, Nullius checks again, the same reviewer looks again
                 ask = ("A reviewer from another AI maker found these issues in your spec:\n"
                        + json.dumps(review.get("issues"), indent=1) + "\nIf an issue is right, fix the spec; if it is "
@@ -311,7 +311,10 @@ class Builder:
             rec["adjudication"] = verdict
             # accepted when the reviewer agrees, or when every major objection it made was refuted by computation
             # or carried no test; an objection whose test Nullius confirms blocks the spec
-            accepted = not verdict["blocking"]
+            # a review that did not happen can never pass a spec: it waits for one
+            accepted = not verdict["blocking"] and review["verdict"] != "not reviewed"
+            if review["verdict"] == "not reviewed":
+                rec["status"] = "awaiting review: the reviewer could not be reached"
             rec["status"] = ("reviewed: correct" if review["verdict"] in ("correct", "minor issues") else
                              "accepted over the reviewer's objections, each refuted by computation or without a test")
         rec["accepted"] = accepted
@@ -336,8 +339,8 @@ class Builder:
         try:
             review = _json(reviewer(REVIEW, review_prompt(data, rebuttal), 0), "object")
             review["verdict"] = str(review.get("verdict", "")).lower().strip()
-        except Exception as exc:  # noqa: BLE001
-            review = {"verdict": "unsure", "issues": [{"issue": f"review failed: {exc}"[:300], "severity": "major"}]}
+        except Exception as exc:  # noqa: BLE001 - a review that did not happen is not a review
+            review = {"verdict": "not reviewed", "issues": [], "error": f"{type(exc).__name__}: {exc}"[:300]}
         return review
 
     def build(self, field: str, n: int) -> dict:

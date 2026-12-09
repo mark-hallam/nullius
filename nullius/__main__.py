@@ -28,9 +28,9 @@ from .engine import Candidate, judge_all, summary_table
 from .packs import PACKS
 
 
-AUDITORS = "codex-cli:gpt-6-luna,claude-cli:claude-opus-5-5"
+AUDITORS = "cursor-cli:grok-4.7-medium,claude-cli:claude-opus-5-5"   # two makers; codex-cli:gpt-6-luna also works
 LIBRARY = "https://mark-hallam.github.io/nullius-ledger/formulas/index.json"
-AUTHORS = "claude-cli:claude-opus-5-5,codex-cli:gpt-6-luna"
+AUTHORS = "claude-cli:claude-opus-5-5,cursor-cli:grok-4.7-medium"
 
 
 def load_library(source: str) -> dict:

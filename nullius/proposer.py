@@ -99,6 +99,26 @@ class CodexCLIBackend:
             return out.read_text()
 
 
+class CursorCLIBackend:
+    """Runs Cursor's agent command line (cursor-agent) with a chosen model, for example Grok (xAI): a third AI maker
+    for reviews and audits."""
+
+    def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 1800):
+        self.model, self.timeout = model or "grok-4.7-medium", timeout
+        self.binary = binary or os.environ.get("CURSOR_AGENT_BIN") or shutil.which("cursor-agent") or \
+            os.path.expanduser("~/.local/bin/cursor-agent")
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run([self.binary, "-p", "--trust", "-f", "--model", self.model, "--output-format",
+                                   "text", "--workspace", tmp, f"{system}\n\n{prompt}"], capture_output=True, text=True,
+                                  timeout=self.timeout, stdin=subprocess.DEVNULL)
+        if proc.returncode != 0 or not proc.stdout.strip():
+            raise RuntimeError(f"cursor-agent error (exit {proc.returncode}): {proc.stderr[-400:]}")
+        return proc.stdout
+
+
 class FileBackend:
     def __init__(self, directory: Path):
         self.dir = Path(directory)
@@ -120,6 +140,8 @@ def make_backend(kind: str, model: str | None, outdir: Path, tools: list[str] | 
         return AnthropicBackend(model)
     if kind == "codex-cli":
         return CodexCLIBackend(model)
+    if kind == "cursor-cli":
+        return CursorCLIBackend(model)
     if kind == "file":
         return FileBackend(outdir)
     raise ValueError(f"unknown proposer {kind!r}")
