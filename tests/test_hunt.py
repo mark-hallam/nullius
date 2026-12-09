@@ -231,3 +231,20 @@ def test_the_proposer_lists_its_tuned_numbers_and_they_are_kept():
     from nullius.proposer import parse_candidates
     c = parse_candidates('[{"name": "n", "expression": "x", "rationale": "A switch.", "tuned": ["0.6", "5"]}]')[0]
     assert c["rationale"] == "A switch. Tuned: 0.6, 5." and declared(c["rationale"]) == ["0.6", "5"]
+
+
+def test_lookup_reads_the_formula_library(tmp_path, capsys):
+    from nullius.__main__ import main
+    lib = {"formulas": {"bcs-gap": {
+        "id": "bcs-gap", "title": "Energy gap", "computes": "the gap", "fields": ["superconductivity"],
+        "exact_definition": {"text": "the gap equation", "python": "x.y"},
+        "most_exact_formula": {"name": "G7", "expression": "pi*exp(-euler_gamma)", "largest_error_text": "0.01%",
+                               "tuned_numbers": ["0.6", "5"], "label": "Better fit", "record": "r"},
+        "formula_in_use": None, "times_more_accurate": None, "newness": "not traced", "links": [], "page": "p"}}}
+    src = tmp_path / "index.json"
+    src.write_text(json.dumps(lib))
+    assert main(["lookup", "bcs-gap", "--source", str(src)]) == 0
+    out = capsys.readouterr().out
+    assert "0.01%" in out and "0.6, 5" in out and "the gap equation" in out
+    assert main(["lookup", "--search", "gap", "--source", str(src)]) == 0 and "bcs-gap" in capsys.readouterr().out
+    assert main(["lookup", "gap", "--source", str(src)]) == 1 and "did you mean: bcs-gap" in capsys.readouterr().out

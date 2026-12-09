@@ -29,6 +29,40 @@ from .packs import PACKS
 
 
 AUDITORS = "codex-cli:gpt-6-luna,claude-cli:claude-opus-5-5"
+LIBRARY = "https://mark-hallam.github.io/nullius-ledger/formulas/index.json"
+
+
+def load_library(source: str) -> dict:
+    """The formula library's index.json, from a web address or a local file."""
+    if source.startswith(("http://", "https://")):
+        import urllib.request
+        req = urllib.request.Request(source, headers={"User-Agent": "nullius (+https://github.com/mark-hallam/nullius)"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    return json.loads(Path(source).read_text())
+
+
+def show_entry(v: dict) -> str:
+    b, use = v.get("most_exact_formula"), v.get("formula_in_use")
+    out = [v["title"], f"  computes: {v['computes']}", f"  exact definition: {v['exact_definition']['text']}"]
+    if v["exact_definition"].get("python"):
+        out.append(f"  compute it exactly: {v['exact_definition']['python']}")
+    if b:
+        out += [f"  most exact formula on record ({b['name']}):", f"    {b['expression']}",
+                f"    largest error: {b['largest_error_text']}; tuned numbers: {', '.join(b['tuned_numbers']) or 'none'}"
+                + (f"; {b['label']}" if b.get("label") else ""), f"    record: {b['record']}"]
+    else:
+        out.append("  most exact formula on record: none has passed the checks yet (an open question)")
+    if use and use.get("largest_error_text"):
+        out.append(f"  formula in use ({use.get('name') or use['id']}): largest error {use['largest_error_text']}")
+    if v.get("times_more_accurate"):
+        out.append(f"  {v['times_more_accurate']:,.0f} times more accurate than the formula in use")
+    out.append(f"  newness: {v['newness']}")
+    for l_ in v.get("links", []):
+        out.append(f"  {'->' if l_['direction'] == 'out' else '<-'} {l_['type']}: {l_['to_title']}"
+                   + (f" ({l_['note']})" if l_.get("note") else ""))
+    out.append(f"  page: {v['page']}")
+    return "\n".join(out)
 
 
 def auditors(spec: str, out) -> list:
@@ -109,6 +143,11 @@ def main(argv=None):
     sb.add_argument("--contributor", required=True, help="the name to credit, e.g. your GitHub login")
     sb.add_argument("--proposer", default="unknown", help="who or what proposed the laws, e.g. a model name")
     sb.add_argument("--open-pr", action="store_true", help="also push the branch and open a pull request (gh)")
+    lk = sub.add_parser("lookup", help="the most exact formula on record for a problem, from the Nullius formula library")
+    lk.add_argument("id", nargs="?", help="a formula id, e.g. bcs-gap; leave out to list them all")
+    lk.add_argument("--search", default=None, help="list formulas whose title or description contains this text")
+    lk.add_argument("--json", action="store_true", help="print the library entry as JSON (for agents)")
+    lk.add_argument("--source", default=LIBRARY, help="the library's index.json: a web address or a local file")
     rj = sub.add_parser("rejudge", help="re-judge ledger records from scratch; exit 1 if any does not reproduce")
     rj.add_argument("--ledger", type=Path, required=True)
     rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
@@ -193,6 +232,29 @@ def main(argv=None):
         out.mkdir(parents=True, exist_ok=True)
         (out / "check.json").write_text(json.dumps({"scrutiny": extra, "tuned_audit": audited, "prior_art": prior}, indent=1, default=float))
         return 0 if extra["passed"] else 1
+    if a.cmd == "lookup":
+        try:
+            lib = load_library(a.source)["formulas"]
+        except Exception as exc:                    # noqa: BLE001 - offline, moved, or not JSON
+            print(f"could not read the formula library at {a.source}: {exc}")
+            return 1
+        if a.id:
+            v = lib.get(a.id)
+            if v is None:
+                close = [k for k in lib if a.id.lower() in k or a.id.lower() in lib[k]["title"].lower()]
+                print(f"no formula {a.id!r}" + (f"; did you mean: {', '.join(close)}" if close else "; see `nullius lookup`"))
+                return 1
+            print(json.dumps(v, indent=1, ensure_ascii=False) if a.json else show_entry(v))
+            return 0
+        hits = {k: v for k, v in lib.items() if not a.search or a.search.lower() in
+                (v["title"] + " " + v["computes"] + " " + " ".join(v["fields"])).lower()}
+        if a.json:
+            print(json.dumps(hits, indent=1, ensure_ascii=False))
+            return 0
+        for k, v in sorted(hits.items()):
+            b = v.get("most_exact_formula")
+            print(f"{k:20s} {v['title']}: " + (f"{b['largest_error_text']}, {len(b['tuned_numbers'])} tuned" if b else "open question"))
+        return 0
     if a.cmd == "rejudge":
         from . import ledger
         out = a.out or Path("runs") / "rejudge" / time.strftime("%Y%m%d-%H%M%S")

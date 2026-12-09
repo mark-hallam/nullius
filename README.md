@@ -161,7 +161,24 @@ nullius submit runs/bcs-gap/<timestamp> --ledger nullius-ledger --contributor <y
 - No key or password leaves your machine: the proposer is your own Claude Code, the Anthropic API with your key,
   or `--proposer file`, which writes each prompt to a file for you to paste into any AI chat.
 
-### Leave it hunting: `nullius hunt`
+### The formula library
+
+The most exact formula on record for each problem, with its exact definition (computable to any precision), where
+every piece of it comes from, and how it connects to other formulas, for people and AI agents:
+https://mark-hallam.github.io/nullius-ledger/formulas/ (machine-readable: `formulas/index.json`, `formulas/graph.json`,
+`formulas/llms.txt`). From a terminal:
+
+```
+nullius lookup            # every formula, with its most exact form's largest error
+nullius lookup bcs-gap    # one formula: exact definition, most exact formula, tuned numbers, lineage, links
+nullius lookup bcs-gap --json
+```
+
+Accuracy comes first: a formula may grow longer and use more exact pieces (series terms, special functions, exact
+fractions) if that makes it more exact. Being more accurate is never, by itself, a claim to be new: a result is called
+new only after it is traced back to the original derivations and the literature.
+
+## Leave it hunting: `nullius hunt`
 
 ```bash
 nullius hunt --ledger nullius-ledger --submit <your GitHub name>        # every problem, until you stop it
