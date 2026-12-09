@@ -96,6 +96,10 @@ def test_reviewer_replies_are_held_to_a_fixed_form():
         priorart.parse_review('{"status": "new!"}')
 
 
+NO_TUNED = lambda s, p, r: json.dumps({"numbers": [{"text": "72", "where": "/72", "verdict": "theory",
+                                                    "reason": "series term"}]})
+
+
 @needs_lean
 def test_hunt_waits_out_a_limit_then_checks_a_finding_before_reporting_it(zt_ledger, tmp_path):
     z7 = ZC["Z7"]
@@ -117,7 +121,7 @@ def test_hunt_waits_out_a_limit_then_checks_a_finding_before_reporting_it(zt_led
     ping = f'{sys.executable} -c "import os; open({str(flag)!r}, \'w\').write(os.environ[\'NULLIUS_STATUS\'])"'
     out = tmp_path / "hunt"
     h = hunt.Hunt([Z], out, backend, ledger_dir=zt_ledger, per_round=2, reviewer=reviewer, do_search=False,
-                  on_finding=ping, sleep=waits.append, log=lambda *_: None)
+                  on_finding=ping, sleep=waits.append, log=lambda *_: None, auditor=[("fake", NO_TUNED)])
     st = h.run(max_rounds=1)
     assert waits == [hunt.WAIT_FIRST] and st["rounds"] == 1 and st["findings"] == 1
     rec = json.loads(next((out / "findings").glob("*/finding.json")).read_text())
@@ -136,7 +140,7 @@ def test_a_law_the_literature_already_has_is_not_reported_as_a_finding(zt_ledger
     backend = lambda s, p, r: json.dumps([{"name": "z7", "expression": z7.expression, "params": {}}])
     reviewer = lambda s, p, r: json.dumps({"status": "found", "summary": "in X 2020", "sources": [], "not_checked": []})
     h = hunt.Hunt([Z], tmp_path / "h", backend, ledger_dir=zt_ledger, reviewer=reviewer, do_search=False,
-                  log=lambda *_: None)
+                  log=lambda *_: None, auditor=[("fake", NO_TUNED)])
     h.run(max_rounds=1)
     rec = json.loads(next((tmp_path / "h" / "findings").glob("*/finding.json")).read_text())
     assert rec["status"] == "not new: found in the literature" and h.state["findings"] == 0
@@ -182,3 +186,48 @@ def test_named_constants_are_exact_in_exponents_and_evaluate():
     f = sp.lambdify([T, Tc], units.for_numbers(e), modules=units.NUMPY)
     want = 2.0 ** float(93 * mp.zeta(5) / (98 * mp.zeta(3) ** 2)) * float(mp.sqrt(8 / (7 * mp.zeta(3))) * mp.zeta(11))
     assert abs(f(1.0, 2.0) / want - 1) < 1e-12
+
+
+def _z7_hunt(tmp_path, zt_ledger, auditor):
+    z7 = ZC["Z7"]
+    backend = lambda s, p, r: json.dumps([{"name": "z7", "expression": z7.expression, "params": {}, "rationale": "x"}])
+    reviewer = lambda s, p, r: json.dumps({"status": "not found", "summary": "", "sources": [], "not_checked": []})
+    flag = tmp_path / "pinged.txt"
+    ping = f'{sys.executable} -c "open({str(flag)!r}, \'w\').write(\'x\')"'
+    h = hunt.Hunt([Z], tmp_path / "h", backend, ledger_dir=zt_ledger, reviewer=reviewer, do_search=False,
+                  on_finding=ping, log=lambda *_: None, auditor=auditor)
+    st = h.run(max_rounds=1)
+    rec = json.loads(next((tmp_path / "h" / "findings").glob("*/finding.json")).read_text())
+    return st, rec, flag
+
+
+@needs_lean
+def test_the_audit_counts_tuned_numbers_in_any_disguise(zt_ledger, tmp_path):
+    """Two auditors; a number is tuned if either says so; the same number named two ways counts once."""
+    codex = lambda s, p, r: json.dumps({"numbers": [
+        {"text": "15", "where": "**(15/2)", "verdict": "tuned", "reason": "steepness"},
+        {"text": "2", "where": "(15/2)", "verdict": "tuned", "reason": "steepness"}]})
+    claude = lambda s, p, r: json.dumps({"numbers": [
+        {"text": "15/2", "where": "/0.72)**(15/2)", "verdict": "tuned", "reason": "steepness"},
+        {"text": "7", "where": "/0.635)**7", "verdict": "unsure", "reason": "no derivation"},
+        {"text": "72", "where": "/72", "verdict": "theory", "reason": "series term"}]})
+    st, rec, flag = _z7_hunt(tmp_path, zt_ledger, [("codex", codex), ("claude", claude)])
+    assert rec["tuned_count"] == 4                     # 0.72, 0.635, 15/2 (named three ways), 7
+    assert rec["label"] == "better fit" and st["findings"] == 0 and not flag.exists()
+    assert set(rec["tuned_audit"]["audit"]) == {"codex", "claude"}
+
+
+@needs_lean
+def test_nothing_is_a_new_formula_without_the_audit(zt_ledger, tmp_path):
+    def broken(s, p, r):
+        raise RuntimeError("codex CLI error: usage limit")
+    st, rec, flag = _z7_hunt(tmp_path, zt_ledger, [("codex", broken)])
+    assert rec["label"] == "unaudited" and "audit did not run" in rec["status"]
+    assert st["findings"] == 0 and not flag.exists()
+
+
+def test_the_proposer_lists_its_tuned_numbers_and_they_are_kept():
+    from nullius.audit import declared
+    from nullius.proposer import parse_candidates
+    c = parse_candidates('[{"name": "n", "expression": "x", "rationale": "A switch.", "tuned": ["0.6", "5"]}]')[0]
+    assert c["rationale"] == "A switch. Tuned: 0.6, 5." and declared(c["rationale"]) == ["0.6", "5"]

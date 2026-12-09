@@ -75,6 +75,30 @@ class ClaudeCLIBackend:
         return out["result"]
 
 
+class CodexCLIBackend:
+    """Runs `codex exec` (OpenAI's Codex CLI) read-only, billed to whatever account that CLI is signed in to.
+    Used for the tuned-number audit, so the auditor is from a different maker than the proposer."""
+
+    def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 900):
+        self.model, self.timeout = model, timeout
+        self.binary = binary or os.environ.get("CODEX_BIN") or shutil.which("codex") or "codex"
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "reply.txt"
+            cmd = [self.binary, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-C", tmp,
+                   "-o", str(out)]
+            if self.model:
+                cmd += ["-m", self.model]
+            proc = subprocess.run(cmd + [f"{system}\n\n{prompt}"], capture_output=True, text=True,
+                                  timeout=self.timeout, stdin=subprocess.DEVNULL)
+            if proc.returncode != 0 or not out.exists():
+                err = [l for l in proc.stderr.splitlines() if "ERROR" in l or "error" in l.lower()]
+                raise RuntimeError(f"codex CLI error (exit {proc.returncode}): {' '.join(err)[-500:]}")
+            return out.read_text()
+
+
 class FileBackend:
     def __init__(self, directory: Path):
         self.dir = Path(directory)
@@ -94,6 +118,8 @@ def make_backend(kind: str, model: str | None, outdir: Path, tools: list[str] | 
         return ClaudeCLIBackend(model, tools=tools)
     if kind == "api":
         return AnthropicBackend(model)
+    if kind == "codex-cli":
+        return CodexCLIBackend(model)
     if kind == "file":
         return FileBackend(outdir)
     raise ValueError(f"unknown proposer {kind!r}")
@@ -162,7 +188,10 @@ def build_prompt(pack: Pack, D: dict, history: list[dict], n: int, shared: dict[
             lines.append(f"- {v['expression']} -> {status}: {v['reason']}" + (f" [fitted {fit}]" if fit else ""))
     lines += ["", f"Propose {n} new candidate laws as a JSON array of objects with keys "
               '"name", "expression" (right-hand side only), "params" (object: name -> {"unit": str, '
-              '"guess": number}, may be empty) and "rationale" (one sentence).']
+              '"guess": number}, may be empty), "rationale" (one sentence) and "tuned" (a list of every number in '
+              'the expression that you chose to make it fit rather than derived, written as it appears, e.g. '
+              '["0.6", "5", "87/10"]; empty if every number comes from theory). An independent auditor from another '
+              'AI maker checks every number in the formula; a tuned number you did not list is found and counted.']
     return "\n".join(lines)
 
 
@@ -171,7 +200,16 @@ def parse_candidates(text: str) -> list[dict]:
     if not m:
         raise ValueError("no JSON array in the model's reply")
     items = json.loads(m.group(0))
-    return [c for c in items if isinstance(c, dict) and isinstance(c.get("expression"), str)]
+    out = []
+    for c in items:
+        if not (isinstance(c, dict) and isinstance(c.get("expression"), str)):
+            continue
+        tuned = c.get("tuned")
+        if isinstance(tuned, list) and tuned:      # kept in the rationale, so the record carries it
+            c["rationale"] = (str(c.get("rationale", "")).rstrip() + " Tuned: " +
+                              ", ".join(str(t) for t in tuned) + ".").strip()
+        out.append(c)
+    return out
 
 
 def run_loop(pack: Pack, rounds: int, per_round: int, outdir: Path, backend=None, client=None,

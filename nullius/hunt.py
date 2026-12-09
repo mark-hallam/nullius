@@ -9,7 +9,8 @@ One round at a time, over every problem (or the ones named), for as long as it i
   3. a survivor that beats BOTH the formula in use AND the best law on record is a candidate finding. It is not
      reported until it has also passed:
        - the extra checks (nullius.scrutiny: swapped and resampled splits, 50-digit re-evaluation), and
-       - the prior-art check (nullius.priorart: the shared ledger, open paper indexes, a reviewer AI that searches);
+       - the tuned-number audit (nullius.audit: two AIs from different makers name every tuned number, in any form);
+      - the prior-art check (nullius.priorart: the shared ledger, open paper indexes, a reviewer AI that searches);
      then it is written to <out>/findings/, the --on-finding command runs, and with --submit it is sent to the
      shared ledger as a pull request, where CI judges it again from scratch and repeats the extra checks.
 
@@ -131,12 +132,14 @@ def is_limit(exc: BaseException) -> bool:
 class Hunt:
     def __init__(self, packs: list[Pack], outdir: Path, backend, ledger_dir: Path | None = None, per_round: int = 6,
                  plateau: int = 5, reviewer=None, do_search: bool = True, on_finding: str | None = None,
+                 auditor=None,
                  submit_contributor: str | None = None, proposer_name: str = "unknown",
                  sleep=time.sleep, clock=time.time, log=print):
         self.packs = {p.name: p for p in packs}
         self.out = Path(outdir)
         self.backend, self.ledger_dir, self.per_round, self.plateau = backend, ledger_dir, per_round, plateau
         self.reviewer, self.do_search, self.on_finding = reviewer, do_search, on_finding
+        self.auditor = auditor               # [(name, backend)]: the tuned-number auditors
         self.contributor, self.proposer_name = submit_contributor, proposer_name
         self.sleep, self.clock, self.log = sleep, clock, log
         self.state_path = self.out / "state.json"
@@ -219,6 +222,22 @@ class Hunt:
         tuned = describe(v["expression"], v["params"], v["fitted"], extra.get("fitted_spread"), data_range(pack))
         cls = classify(err, k, st["in_use"], st["in_use_tuned"], st["survivors"], tuned)
         label = cls["label"] if extra["passed"] else "no improvement"
+        audited = None
+        if label == "new formula":           # a second AI, from another maker, finds tuned numbers in any disguise
+            from . import audit
+            from .tuning import hidden
+            audited = audit.run(pack, cand, hidden(v["expression"]), self.auditor)
+            have = {audit._norm(t["name"]) for t in tuned}
+            for name, layers in audited["by"].items():
+                if name not in have:
+                    tuned.append({"name": name, "kind": "; ".join(layers), "value": None,
+                                  "relative_uncertainty": None, "moved_across_splits": None,
+                                  "limitation": f"chosen to make the formula fit; trusted only over {data_range(pack)}"})
+            k = max(k, audited["count"])
+            cls = classify(err, k, st["in_use"], st["in_use_tuned"], st["survivors"], tuned)
+            label = cls["label"]
+            if label == "new formula" and audited["audit"] is None:
+                label = "unaudited"           # never called a new formula without the audit
         prior = None
         if label == "new formula":           # prior art is searched for new formulas only: a fit claims no idea
             prior = priorart.check(pack, cand, fp, self.ledger_dir, err, self.reviewer, self.do_search)
@@ -226,6 +245,9 @@ class Hunt:
                                                     "found in the literature")
         if not extra["passed"]:
             status = "failed the extra checks"
+        elif label == "unaudited":
+            status = (f"new formula by the automatic count, but the tuned-number audit did not run "
+                      f"({audited['error']}); run nullius check-finding to audit it")
         elif label == "new formula" and known:
             label, status = "no improvement", f"not new: {prior['status']}"
         elif label == "new formula":
@@ -236,6 +258,7 @@ class Hunt:
             status = f"no improvement: {cls['why']}"
         rec = {"pack": pack.name, "id": v["id"], "label": label, "status": status, "expression": v["expression"],
                "params": v["params"], "fitted": v["fitted"], "tuned_numbers": tuned, "tuned_count": k,
+               "tuned_audit": audited,
                "fingerprint": fp, "largest_error": err, "formula_in_use_error": st["in_use"],
                "formula_in_use": st["in_use_name"], "formula_in_use_tuned": st["in_use_tuned"],
                "previous_best": st["best"], "scrutiny": extra, "prior_art": prior, "run": str(self.out / pack.name),
@@ -330,6 +353,17 @@ def render(rec: dict) -> str:
         if t["moved_across_splits"] is not None:
             bits.append(f"moved {t['moved_across_splits']:.2%} across the data splits")
         lines.append(f"- **{t['name']}** ({t['kind']}): {'; '.join(bits)}. Limitation: {t['limitation']}.")
+    au = rec.get("tuned_audit")
+    if au:
+        if au.get("audit"):
+            lines += ["", f"Tuned-number audit by {', '.join(au['auditors'])} (independent; a number is tuned if "
+                      "either says so):"]
+            for who, reply in au["audit"].items():
+                lines.append(f"- {who}:")
+                for x in reply.get("numbers", []):
+                    lines.append(f"  - {x['text']} in `{x.get('where', '')}`: {x['verdict']} ({x.get('reason', '')})")
+        else:
+            lines += ["", f"Tuned-number audit: did not run ({au.get('error')}). Not a new formula until it does."]
     lines += ["", "Tuning numbers is never a breakthrough on its own: a 'better fit' is useful, a 'new formula' is "
               "the finding.", "", summary(rec["scrutiny"])]
     if pa:

@@ -28,6 +28,21 @@ from .engine import Candidate, judge_all, summary_table
 from .packs import PACKS
 
 
+AUDITORS = "codex-cli:gpt-6-luna,claude-cli:claude-opus-5-5"
+
+
+def auditors(spec: str, out) -> list:
+    """'kind:model,kind:model' -> [(name, backend)] for the tuned-number audit."""
+    from .proposer import make_backend
+    if spec.strip().lower() == "none":
+        return []
+    out_ = []
+    for item in spec.split(","):
+        kind, _, model = item.strip().partition(":")
+        out_.append((f"{kind} ({model or 'default'})", make_backend(kind, model or None, out)))
+    return out_
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="nullius", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -70,6 +85,10 @@ def main(argv=None):
     hp.add_argument("--max-hours", type=float, default=None)
     hp.add_argument("--max-rounds", type=int, default=None)
     hp.add_argument("--out", type=Path, default=Path("runs") / "hunt")
+    hp.add_argument("--auditors", default=AUDITORS,
+                    help="the AIs that audit a new formula for tuned numbers, as kind:model, comma-separated; a "
+                         "number is tuned if any says so ('none': nothing is called a new formula). Default: "
+                         + AUDITORS)
     hp.add_argument("--no-review", action="store_true", help="skip the reviewer AI's literature search")
     hp.add_argument("--no-search", action="store_true", help="skip the open paper indexes")
     hp.add_argument("--on-finding", default=None, help="command to run on a finding (gets NULLIUS_FINDING etc.)")
@@ -80,6 +99,7 @@ def main(argv=None):
     cf.add_argument("--ledger", type=Path, required=True)
     cf.add_argument("--pack", required=True, choices=PACKS)
     cf.add_argument("--id", required=True, help="the record's id, e.g. Z6")
+    cf.add_argument("--auditors", default=AUDITORS)
     cf.add_argument("--no-review", action="store_true")
     cf.add_argument("--no-search", action="store_true")
     cf.add_argument("--out", type=Path)
@@ -132,6 +152,7 @@ def main(argv=None):
         h = Hunt([PACKS[n] for n in (a.packs or PACKS)], a.out, make_backend(a.proposer, a.model, a.out),
                  ledger_dir=a.ledger, per_round=a.per_round, plateau=a.plateau, reviewer=reviewer,
                  do_search=not a.no_search, on_finding=a.on_finding, submit_contributor=a.submit,
+                 auditor=auditors(a.auditors, a.out),
                  proposer_name=a.model or a.proposer)
         print(f"Hunting over {len(h.packs)} problem(s). Stop with Ctrl-C or: touch {a.out / 'STOP'}")
         from .hunt import CannotPropose
@@ -156,6 +177,11 @@ def main(argv=None):
         out = a.out or Path("runs") / "check-finding" / f"{pack.name}-{a.id}"
         extra = scrutiny.run(pack, cand, r["fingerprint"], out)
         print(scrutiny.summary(extra))
+        from . import audit
+        from .tuning import hidden
+        audited = audit.run(pack, cand, hidden(r["expression"]), auditors(a.auditors, out))
+        print(f"Tuned numbers: {audited['count']}: " + "; ".join(f"{n} ({', '.join(l)})" for n, l in audited["by"].items())
+              + (f"  [audit did not run: {audited['error']}]" if audited["audit"] is None else ""))
         reviewer = None if a.no_review else make_backend("claude-cli", None, out, tools=["WebSearch", "WebFetch"])
         prior = priorart.check(pack, cand, r["fingerprint"], None, hunt.largest_error(r["gates"]), reviewer,
                                not a.no_search)
@@ -165,7 +191,7 @@ def main(argv=None):
             for s_ in prior["review"]["sources"]:
                 print(f"  - {s_.get('relation', '')}: {s_.get('citation', '')} {s_.get('url', '')}")
         out.mkdir(parents=True, exist_ok=True)
-        (out / "check.json").write_text(json.dumps({"scrutiny": extra, "prior_art": prior}, indent=1, default=float))
+        (out / "check.json").write_text(json.dumps({"scrutiny": extra, "tuned_audit": audited, "prior_art": prior}, indent=1, default=float))
         return 0 if extra["passed"] else 1
     if a.cmd == "rejudge":
         from . import ledger

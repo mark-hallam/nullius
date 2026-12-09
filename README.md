@@ -179,8 +179,11 @@ nullius hunt zt-seebeck bcs-gap --ledger nullius-ledger --max-hours 8  # chosen 
   written as a fraction with a denominator divisible by 5 (`x**(87/10)`, the usual way a switch steepness is written).
   Numbers from theory are written exactly: fractions, `pi`, `sqrt`, `euler_gamma`, `zeta3`, `zeta5`, `zeta7`,
   `zeta9`, `zeta11`; SI-defined constants such as k_B in eV/K are not tuned. So a reader can tell at a glance which
-  numbers are theory and which were tuned. Not caught automatically: a tuned whole number (a switch steepness of 5),
-  which the formula's notes must name. Each finding lists every tuned number
+  numbers are theory and which were tuned. No program can catch every disguise (a tuned 5, 3/10 or sqrt(3)/2 looks
+  like theory), so before anything is called a new formula, **two AIs from different makers audit it**
+  (`nullius/audit.py`; by default OpenAI's Codex and Claude): each judges every number at its place in the formula as
+  theory, tuned or unsure, and a number counts as tuned if either says tuned or unsure. The proposer must also list
+  its own tuned numbers. A result whose audit did not run is never called a new formula. Each finding lists every tuned number
   with its value, how much it moved across data splits, and its limitation (trusted only over the range it was
   tuned on). Tuning is never a breakthrough on its own. A result is a **new formula** only if it uses no more tuned
   numbers than the formula in use, is at least twice as accurate as it and as every law on record with as few tuned
