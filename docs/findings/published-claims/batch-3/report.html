@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch 3: gravitational waves, DNA stretching, epidemics and three constants, proven</title>
+<style>
+:root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0071e3;
+  --ok:#248a3d; --okbg:#e8f5ec; --bad:#c9341a; --badbg:#fdecea; --warn:#a05a00; --warnbg:#fff4e0; --info:#0060c0; --infobg:#e8f1fc; }
+@media (prefers-color-scheme: dark-disabled) { :root { --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --muted:#98989d; --line:#38383a;
+  --okbg:#16301e; --badbg:#3a1712; --warnbg:#33260d; --infobg:#0f2238; --ok:#30d158; --bad:#ff6b5a; --warn:#ffb340; --info:#64a8ff; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text",
+  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:880px; margin:0 auto; padding:40px 20px 80px; }
+h1 { font-size:34px; line-height:1.15; letter-spacing:-0.02em; margin:0 0 6px; }
+h2 { font-size:22px; letter-spacing:-0.01em; margin:44px 0 10px; }
+h3 { font-size:17px; margin:22px 0 6px; }
+p { margin:8px 0; } .muted { color:var(--muted); font-weight:400; } .lede { font-size:19px; color:var(--muted); }
+.card { background:var(--card); border-radius:14px; padding:18px 20px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.list { background:var(--card); border-radius:14px; overflow:hidden; margin:14px 0; }
+.row { display:flex; gap:14px; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--line); }
+.row:first-child { border-top:0; } .rowmain { flex:1; min-width:0; } .rowtitle { font-weight:600; }
+.rowsub { color:var(--muted); font-size:14px; } .rowright { text-align:right; max-width:260px; }
+.rowsub2 { color:var(--muted); font-size:13px; margin-top:4px; }
+.pill { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; padding:3px 10px; border-radius:999px; }
+.ok { color:var(--ok); background:var(--okbg); } .bad { color:var(--bad); background:var(--badbg); }
+.warn { color:var(--warn); background:var(--warnbg); } .info { color:var(--info); background:var(--infobg); }
+blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--line); background:var(--bg); border-radius:0 10px 10px 0; }
+cite { display:block; font-style:normal; color:var(--muted); font-size:13px; margin-top:4px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:500; border-top:0; }
+.ruler { position:relative; height:58px; margin:18px 4px 4px; }
+.track { position:absolute; top:22px; left:0; right:0; height:6px; background:var(--line); border-radius:3px; }
+.proven { position:absolute; top:18px; height:14px; background:var(--accent); border-radius:4px; }
+.claim { position:absolute; top:6px; width:2px; height:38px; background:var(--bad); }
+.claim span { position:absolute; top:-18px; left:-40px; width:120px; font-size:12px; color:var(--bad); }
+.scale { position:absolute; top:40px; left:0; right:0; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.legend { font-size:13px; color:var(--muted); }
+.key { display:inline-block; width:12px; height:8px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+.stat { background:var(--card); border-radius:14px; padding:14px 16px; } .stat b { display:block; font-size:24px; letter-spacing:-0.01em; }
+code { font:13px ui-monospace, "SF Mono", Menlo, monospace; background:var(--bg); padding:1px 5px; border-radius:5px; }
+dl { margin:0; } dt { font-weight:600; margin-top:10px; } dd { margin:2px 0 0; color:var(--muted); }
+@media (max-width:600px) { .row { flex-direction:column; align-items:flex-start; } .rowright { text-align:left; max-width:none; } }
+</style></head><body><main>
+<p class="muted">Nullius &middot; breakthrough path &middot; batch 3 &middot; 11 December 2026</p>
+<h1>Eleven formulas and three constants, proven</h1>
+<p class="lede">Shortcut formulas from gravitational-wave astronomy, DNA stretching and epidemic modelling, each checked
+against the exact answer over the range its users quote; and three constants that textbooks print to many digits,
+now pinned down by proof.</p>
+
+<div class="card"><b>What &ldquo;proven&rdquo; means here.</b> Every number in this report comes from interval arithmetic
+(each calculation carries a guaranteed error margin, using the Arb library), not from sampling a grid. For each formula
+there are two results: a <b>ceiling</b> the error never exceeds anywhere in the range, and a <b>named input</b> where the
+error is shown to reach at least a stated size. For each constant there is a <b>proven interval</b> that the true value lies in.
+Anything only measured (sampled with ordinary floating-point numbers) is labelled <i>measured</i>.</div>
+
+<h2>The answer: formulas</h2>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">Merger time of an eccentric binary <span class=muted>&middot; Mandel 2021 fit</span></div><div class="rowsub">Claimed: &ldquo;within 3%&rdquo; for eccentricity 0 to 0.99999. Proven worst error between <b>2.803%</b> and <b>2.805%</b>, at eccentricity 0.9979 (the fit is low there).</div><div class="rowsub2">A sampled check at steps of 0.01 finds only 2.69%: the true worst point lies between grid points.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Same fit, as reprinted with e<sup>100</sup> <span class=muted>&middot; Iorio et al. 2022 (SEVN paper), Eq. D4</span></div><div class="rowsub">Reprinted with the last exponent as 100 instead of 1000, and the same &ldquo;within 3%&rdquo;. Proven worst error of the formula as printed there: between <b>6.222%</b> and <b>6.225%</b>.</div><div class="rowsub2">A misprint in a reprint, not a flaw of Mandel&rsquo;s fit; we did not check which exponent their code uses.</div></div><div class="rowright"><span class="pill bad">Too optimistic</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Peters&rsquo; near-radial form (768/425)(1&minus;e&sup2;)<sup>7/2</sup> <span class=muted>&middot; used by LEGWORK above e = 0.9999</span></div><div class="rowsub">Claimed: error below &ldquo;approximately 2%&rdquo; above e = 0.9999. Proven: between <b>2.058%</b> and <b>2.06%</b>.</div></div><div class="rowright"><span class="pill warn">Holds when rounded</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Peters&rsquo; near-circular form <span class=muted>&middot; used by LEGWORK below e = 0.15</span></div><div class="rowsub">Claimed: below &ldquo;approximately 2%&rdquo;. Proven: between <b>2.137%</b> and <b>2.139%</b>, at e = 0.15; it never overshoots the exact time.</div></div><div class="rowright"><span class="pill warn">Holds when rounded</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Bare rule T<sub>circ</sub>(1&minus;e&sup2;)<sup>7/2</sup> <span class=muted>&middot; SEVN paper, Eq. D2</span></div><div class="rowsub">Claimed: &ldquo;within a few %&rdquo; up to e = 0.8. Proven: between <b>3.654%</b> and <b>3.656%</b>.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Lu&rsquo;s two-power fit <span class=muted>&middot; W. Lu, note</span></div><div class="rowsub">Claimed: &ldquo;&lt; 1% for all eccentricities&rdquo;. Proven over every eccentricity from 0 up to 1: between <b>0.9128%</b> and <b>0.9133%</b>.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Zwick et al. correction 8<sup>1&minus;&radic;(1&minus;e)</sup> <span class=muted>&middot; Zwick et al. 2020</span></div><div class="rowsub">Described as a few per cent, up to about 10% for near-circular orbits. Proven over 0&ndash;0.9999: between <b>11.85%</b> and <b>11.86%</b>.</div></div><div class="rowright"><span class="pill bad">Too optimistic</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">DNA stretching (worm-like chain) <span class=muted>&middot; Marko &amp; Siggia 1995</span></div><div class="rowsub">Claimed: &ldquo;17% at its worst&rdquo; (Flyvbjerg); &ldquo;about 15%&rdquo; (Wikipedia). Proven force error at the exact extension, for forces up to 100 kT/L<sub>p</sub>: between <b>16.66%</b> and <b>16.67%</b>.</div><div class="rowsub2">The 17% holds; the 15% quoted on Wikipedia is too optimistic.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">DNA stretching (worm-like chain) <span class=muted>&middot; Bouchiat et al. 1999</span></div><div class="rowsub">Claimed: &ldquo;0.01%&rdquo; over &ldquo;the useful extension range&rdquo;. Proven force error at the exact extension, for forces up to 100 kT/L<sub>p</sub>: between <b>0.3421%</b> and <b>0.3423%</b>.</div><div class="rowsub2">Worst at extension x = 0.052, low force. From f = 10 (x = 0.84) the proven error is at most 0.01% up to f = 100 (x = 0.950): the 0.01% holds there.</div></div><div class="rowright"><span class="pill bad">Too optimistic</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">DNA stretching (worm-like chain) <span class=muted>&middot; Petrosyan 2017</span></div><div class="rowsub">Claimed: &ldquo;less than 0.9%&rdquo;. Proven force error at the exact extension, for forces up to 100 kT/L<sub>p</sub>: between <b>0.8596%</b> and <b>0.8601%</b>.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Epidemic peak time (SIR model) <span class=muted>&middot; Turkyilmazoglu 2021 (MT), as tested by Kr&ouml;ger et al. 2021</span></div><div class="rowsub">Claimed: &ldquo;more accurate than 4.3%&rdquo;. Proven for R<sub>0</sub> 1.52&ndash;20 and a starting infected share from 10<sup>&minus;9</sup> to 0.3: between <b>3.646%</b> and <b>3.648%</b>, at R<sub>0</sub> = 3.48, share 0.063; the formula is a little early.</div><div class="rowsub2">R<sub>0</sub> below 1.52 is measured: at most 2.3% there.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div></div>
+
+<h2>The answer: constants</h2>
+<div class="list"><div class="row"><div class="rowmain"><div class="rowtitle">Randles&ndash;Sevcik peak constant <span class=muted>&middot; Nicholson &amp; Shain 1964: 0.4463</span></div><div class="rowsub">Proven: <b>0.44629469484499112&hellip;</b> at 28.4918 mV (25&nbsp;&deg;C). At 25&nbsp;&deg;C the full constant is <b>2.68645&times;10<sup>5</sup></b>: &ldquo;2.69&times;10<sup>5</sup>&rdquo; is right as rounded, &ldquo;2.687&times;10<sup>5</sup>&rdquo; is not.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Blasius boundary-layer constant f&Prime;(0) <span class=muted>&middot; Boyd 1999: 0.33205733621519630</span></div><div class="rowsub">Proven to 25 digits: <b>0.3320573362151962989371&hellip;</b> Every many-digit printed value checks out except a second, uncited value on Wikipedia (0.332043934904293), wrong from the 5th digit.</div></div><div class="rowright"><span class="pill ok">Holds</span></div></div><div class="row"><div class="rowmain"><div class="rowtitle">Thomas&ndash;Fermi initial slope y&prime;(0) <span class=muted>&middot; Boyd; Amore, Boyd &amp; Fern&aacute;ndez</span></div><div class="rowsub">Proven to 19 digits: <b>&minus;1.5880710226113753127 &plusmn; 1&times;10<sup>&minus;19</sup></b> (between &minus;1.5880710226113753128 and &minus;1.5880710226113753126). The value &minus;1.5880659888 (Marinca &amp; Herisanu 2011, as quoted) is wrong from the 6th digit.</div></div><div class="rowright"><span class="pill warn">Confirmed; one paper wrong</span></div></div></div>
+
+<h2>What is new, and what is not</h2>
+<div class="card">
+<p><b>New:</b> the proofs. We found no earlier interval-arithmetic (guaranteed) error bound for any of these formulas,
+and no earlier proven enclosure of the Thomas&ndash;Fermi slope; the only earlier proven Blasius enclosure we found
+(Costin &amp; Tanveer, &plusmn;1.6&times;10<sup>&minus;5</sup> in this normalisation) is far wider. So each result is, at most, the first proven bound we found.</p>
+<p><b>Already known (we prove a known figure):</b> Marko&ndash;Siggia&rsquo;s 17% and Bouchiat&rsquo;s weakness near
+x = 0.05 were measured by Flyvbjerg (2001; he reported 1% there, the proven figure is 0.342%); the Blasius and
+Thomas&ndash;Fermi digits were computed (not proven) to 17&ndash;30 digits by Boyd and others, and our proofs agree with
+them; 0.4463 is Nicholson &amp; Shain&rsquo;s own figure. Writing the Randles&ndash;Sevcik current as the Fermi&ndash;Dirac
+integral F<sub>&minus;3/2</sub> (the same function as the half-derivative of the logistic curve) is a relabelling of a
+classical series, likely already known; no novelty is claimed for it.</p>
+<p><b>Not claimed:</b> several original papers could not be read (Peters 1964, Marko &amp; Siggia 1995, Bouchiat 1999,
+Marinca &amp; Herisanu 2011, Nicholson &amp; Shain 1964); those claims are tested as later sources quote them, with each
+source named in <code>results.json</code>. Nothing here says an original author was wrong. The SEVN e<sup>100</sup> result
+concerns a reprint, not Mandel&rsquo;s formula.</p>
+</div>
+
+<h2>Scope of each proof</h2>
+<div class="card"><dl>
+<dt>DNA stretching</dt><dd>Proven for forces from 0 up to 100 kT/L<sub>p</sub> (extension up to 95.0% of the contour
+length), which covers each formula&rsquo;s worst point. Above that the guaranteed enclosure of the exact curve becomes
+slow, so 100&ndash;1000 kT/L<sub>p</sub> is measured: at most 0.0012% (Bouchiat), 0.051% (Petrosyan), 0.67%
+(Marko&ndash;Siggia).</dd>
+<dt>Epidemic peak time</dt><dd>Proven for R<sub>0</sub> from 1.52 to 20 with the starting infected share from
+10<sup>&minus;9</sup> to 0.3; this contains the worst point found anywhere. For R<sub>0</sub> below 1.52 the result is
+measured (at most 2.3%): at R<sub>0</sub> = 1.5 the printed formula reads 0/0, and the box proof there needs a rewritten
+form, the next step. The paper&rsquo;s other approximants (SK-I, SK-II, CG) are outside this batch.</dd>
+<dt>Merger time</dt><dd>Mandel&rsquo;s fit is proven on its whole stated range (0 to 0.99999); Peters&rsquo; near-radial
+form and Lu&rsquo;s fit are proven right up to eccentricity 1, using a written limit lemma.</dd>
+</dl></div>
+
+<h2>How each was proven</h2>
+<div class="card"><dl>
+<dt>Merger time (Peters 1964)</dt><dd>The exact time is one integral. It was rewritten so the large factors cancel on
+paper rather than in the computer, then enclosed by Arb&rsquo;s guaranteed numerical integration. Short written lemmas
+cover eccentricities near 0 and near 1.</dd>
+<dt>DNA stretching</dt><dd>The exact extension comes from the lowest energy of a rotating molecule in a field. That
+energy was enclosed through a continued fraction whose infinite tail is bounded by inequalities, so nothing is cut off;
+interval Newton (a guaranteed root-finding step) proves the energy is the lowest one.</dd>
+<dt>Epidemic peak time</dt><dd>The exact peak time is one integral of the SIR (susceptible&ndash;infected&ndash;recovered)
+model, enclosed by guaranteed integration on two-dimensional boxes of R<sub>0</sub> and starting share.</dd>
+<dt>Blasius and Thomas&ndash;Fermi</dt><dd>A validated step-by-step solver for differential equations (Taylor series
+with guaranteed remainders). Blasius needs one run to infinity (with a tail inequality); Thomas&ndash;Fermi is shot from
+two slopes: from one the solution provably crosses zero, from the other it provably turns up, so the true slope is
+trapped between them.</dd>
+<dt>Randles&ndash;Sevcik</dt><dd>The peak of the current function is the single zero of its derivative, found by interval
+Newton; inequalities show the function is smaller everywhere else.</dd>
+<dt>Refusal test</dt><dd>For each item a deliberately spoiled version (one coefficient or digit changed) is refused by
+the same prover (tests in <code>tests/test_published3.py</code>).</dd>
+</dl></div>
+
+<h2>Files</h2>
+<div class="card"><p><code>results.json</code> (every claim with its wording, source, range, proven ceiling, witness and
+verdict) &middot; <code>prove_published3.py</code> (re-runs every proof) &middot; <code>run.log</code> &middot; exact
+definitions in <code>nullius/published3.py</code>.</p></div>
+</main></body></html>

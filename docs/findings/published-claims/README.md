@@ -71,3 +71,24 @@ A side result, a deduction rather than a proof: the n^-3 and n^-4 coefficients p
 the exact b_n (at n = 1000 the proven remainder matches the coefficients already published by Choi 1994, not the
 printed ones). Where an original paper could be read the claim is quoted from it; otherwise it is tested as later
 sources quote it, and no original author is said to be wrong. `results.json` in each folder records which.
+
+## Batch 3: gravitational waves, DNA stretching, epidemics and three constants (Nullius 0.15.0, 11 December 2026)
+
+Folder `batch-3/` (results, report and a script that re-runs every proof); exact definitions in `nullius/published3.py`.
+
+| Formula | Range | Proven worst error | Claim quoted for it | Verdict |
+|---|---|---|---|---|
+| Mandel 2021 merger-time fit | e0 0–0.99999 | 2.803% to 2.805% | "within 3%" | holds |
+| Same fit as reprinted with e^100 (Iorio et al. 2022) | same | 6.222% to 6.225% | "within 3%" | the reprint's exponent breaks the claim |
+| Peters near-circular form | e0 0–0.15 | 2.137% to 2.139% | "below approximately 2%" | holds only to rounding |
+| Zwick 2020 correction | e0 0–0.9999 | 11.85% to 11.86% | "≲10 per cent" | slightly too optimistic |
+| Lu fit | all e0 | 0.9128% to 0.9133% | "< 1%" | holds |
+| Marko–Siggia worm-like chain | force 0–100 kT/Lp | 16.66% to 16.67% | "17% at its worst"; "about 15%" | 17% holds; 15% too optimistic |
+| Bouchiat 1999 worm-like chain | force 0–100 kT/Lp | 0.3421% to 0.3423% | "0.01%" | too optimistic at low force (34 times); holds on force 10–100 |
+| Petrosyan 2017 worm-like chain | force 0–100 kT/Lp | 0.8596% to 0.8601% | "less than 0.9%" | holds |
+| Turkyilmazoglu SIR peak time | R0 1.52–20 | 3.646% to 3.648% | "more accurate than 4.3%" | holds on this region |
+
+Constants, proven: Randles–Sevcik peak 0.446294694844991122686… (0.4463 correct as printed); Blasius f''(0) =
+0.33205733621519629893718… (±6e-29); Thomas–Fermi y'(0) between −1.5880710226113753128 and −1.5880710226113753126
+(the printed −1.5880659888 is wrong from the 6th digit). Ranges not proven (DNA stretching above force 100, the
+epidemic peak below R0 1.52, the Zwick fit above e0 0.9999) are reported as measured in `results.json`.
