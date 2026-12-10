@@ -135,7 +135,7 @@ def test_a_submitted_spec_may_not_carry_the_maintainers_checked_block(lib):
     (lambda r: _git(r, "rm", "-q", "library/specs/materials/bloch-g.json"), "deleted; specs"),
     (lambda r: _git(r, "mv", "library/specs/materials/bloch-g.json", "library/specs/materials/bloch-x.json"),
      "renames are refused"),
-    (lambda r: _git(r, "rm", "-q", SHARD), "deleted; specs, connections and ledger records"),
+    (lambda r: _git(r, "rm", "-q", SHARD), "deleted; specs, connections, reviews and ledger records"),
     (lambda r: _git(r, "mv", SHARD, "ledger/kepler/cd.jsonl"), "renames are refused"),
 ], ids=["delete-spec", "rename-spec", "delete-shard", "rename-shard"])
 def test_specs_and_records_are_never_deleted_or_renamed(lib, act, why):

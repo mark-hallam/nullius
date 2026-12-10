@@ -17,6 +17,9 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
   `units.py`, `calibrate.py`, `mutate.py` or a pack, and commit its report to `docs/VERIFICATION.md`.
 - `nullius judge <pack> <file.json>`; `nullius loop <pack> --proposer claude-cli`; `nullius-mcp` for Claude Desktop.
 - `nullius submit <run> --ledger <clone> --contributor <name>`; `nullius rejudge --ledger <clone> --base origin/main`.
+- `nullius contribute [--dry-run] [--json] [--job review/<id>]`: "Lend your AI" (`nullius/contribute.py`): a job from
+  stoodfast.com/contribute/jobs.json, run with the person's own AI CLI, checked by the local re-judge, sent as a pull
+  request only on their yes. Reviews live in `library/reviews/<spec id>.jsonl`, judged by `ledger.check_reviews`.
 - `python scripts/discover.py <pack> --out <dir> --budget <usd>`; add `--finalists 20` to cross-validate survivors.
 
 ## Layout

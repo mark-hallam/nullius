@@ -15,6 +15,8 @@
   nullius submit runs/kepler/... --ledger ../nullius-ledger --contributor you
                                                     add a run's records to your clone of the shared ledger
   nullius rejudge --ledger . --base origin/main     judge submitted records again from scratch (what CI runs)
+  nullius contribute                                lend your AI: do one Stoodfast job (review a formula, write a
+                                                    spec) with your own AI, checked here, sent only when you say yes
   nullius-mcp                                       MCP server for Claude Desktop / Claude Code
 """
 import argparse
@@ -189,6 +191,29 @@ def main(argv=None):
                     help="a push to the protected main branch by its maintainer (CI sets this only on push, never on a "
                          "pull request): maintainer review blocks are allowed and contributors are not matched; "
                          "every other check still runs")
+    ct = sub.add_parser("contribute", help="lend your AI: do one Stoodfast job with your own AI, check it with the "
+                        "referee's code, and open a pull request when you say yes")
+    ct.add_argument("--list", action="store_true", help="list open jobs and stop")
+    ct.add_argument("--job", default=None, help="the job to do, e.g. review/bcs-gap (default: the next one that suits "
+                    "your AI)")
+    ct.add_argument("--kind", choices=["review", "spec", "prove-error", "lean"], default=None)
+    ct.add_argument("--limit", type=int, default=10, help="with --list: how many")
+    ct.add_argument("--ai", default=None, choices=["claude-cli", "codex-cli", "cursor-cli", "agy-cli", "file"],
+                    help="your AI command line (default: the first installed of claude, codex, cursor-agent, agy); "
+                         "'file' writes the prompt to a file for any AI or agent to answer")
+    ct.add_argument("--model", default=None, help="the model to ask for (default: your command line's own default)")
+    ct.add_argument("--ledger", type=Path, default=None, help="your fork's clone of the ledger: the contribution is "
+                    "checked by the full re-judge on a branch there (default: checked directly; on sending, a fork "
+                    "is made and cloned with gh)")
+    ct.add_argument("--login", default=None, help="your GitHub login (default: from `gh`)")
+    ct.add_argument("--jobs", default=None, help="the job list: a web address or a file (default: " + "https://stoodfast.com/contribute/jobs.json)")
+    ct.add_argument("--dry-run", action="store_true", help="do the job and check it, but send nothing")
+    ct.add_argument("--yes", action="store_true", help="send without asking (your explicit approval, e.g. for an agent "
+                    "acting for you)")
+    ct.add_argument("--json", action="store_true", help="machine-readable result on standard output; never asks")
+    ct.add_argument("--submit", type=Path, default=None, metavar="DIR", help="send a contribution prepared earlier "
+                    "(the folder it was saved in)")
+    ct.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
 
     if a.cmd == "packs":
@@ -201,6 +226,10 @@ def main(argv=None):
     if a.cmd == "verify":
         from . import verify
         return 0 if verify.run(a.scale, a.out, a.seed)["passed"] else 1
+    if a.cmd == "contribute":
+        from . import contribute
+        a.jobs = a.jobs or contribute.JOBS
+        return contribute.main(a)
     if a.cmd == "submit":
         from . import ledger
         try:
