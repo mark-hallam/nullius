@@ -52,7 +52,7 @@ bearing contact) and `batch-2b/` (water waves, galaxy profiles, colloids, heat e
 | Roark rectangle torsion | b/a 0–1 | 0.4878% to 0.4881% | "not greater than 4%" | holds |
 | Forbes barrier function v(f) | f 0–1 | 0.3318% to 0.332% | "within 0.33%" | holds only to rounding |
 | Wheeler coil | l > 0.8 r | 0.5847% to 0.5851% | "within ±1%" | holds |
-| Wheeler coil | r/l < 1.5 | at least 1.126% | "within 1%" | too optimistic |
+| Wheeler coil | r/l < 1.5 | 1.126% to 1.127% | "within 1%" | too optimistic |
 | Sato–Ishii cylinder demagnetizing factor | n < 100 | 4.2526% to 4.255% | "less than 4.25%" | holds only to rounding |
 | Brewe–Hamrock contact deformation | Ry/Rx 1–34.9 | 5.406% to 5.41% (at Ry/Rx = 1) | "within 3 percent" | too optimistic near round contacts; holds from Ry/Rx = 2.82 |
 | Fenton–McKee wavelength | all depths | 1.6585% to 1.66% | "always better than 1.7%" | holds |

@@ -119,6 +119,25 @@ class CursorCLIBackend:
         return proc.stdout
 
 
+class AntigravityCLIBackend:
+    """Runs Google's Antigravity command line (agy) with a chosen model, for example Gemini 4 Neon: Google as a
+    further AI maker for reviews and audits. Uses the person's own Antigravity sign-in (their plan), never an API key."""
+
+    def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 1800):
+        self.model, self.timeout = model or "gemini-4-neon-high", timeout
+        self.binary = binary or os.environ.get("AGY_BIN") or shutil.which("agy") or os.path.expanduser("~/.local/bin/agy")
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run([self.binary, "--model", self.model, "--print-timeout", f"{int(self.timeout)}s",
+                                   "-p", f"{system}\n\n{prompt}"], capture_output=True, text=True, cwd=tmp,
+                                  timeout=self.timeout + 60, stdin=subprocess.DEVNULL)
+        if proc.returncode != 0 or not proc.stdout.strip():
+            raise RuntimeError(f"agy error (exit {proc.returncode}): {proc.stderr[-400:]}")
+        return proc.stdout
+
+
 class FileBackend:
     def __init__(self, directory: Path):
         self.dir = Path(directory)
@@ -142,6 +161,8 @@ def make_backend(kind: str, model: str | None, outdir: Path, tools: list[str] | 
         return CodexCLIBackend(model)
     if kind == "cursor-cli":
         return CursorCLIBackend(model)
+    if kind in ("agy-cli", "antigravity-cli"):
+        return AntigravityCLIBackend(model)
     if kind == "file":
         return FileBackend(outdir)
     raise ValueError(f"unknown proposer {kind!r}")
