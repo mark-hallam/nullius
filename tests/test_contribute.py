@@ -117,7 +117,7 @@ def test_an_honest_review_is_accepted_and_its_confirmed_objection_counted(lib):
     assert r["counts"]["reviews"] == 1 and r["counts"]["confirmed objections"] == 1
     assert r["reviews"]["reviews"][0] == {"spec": "bloch-g", "reviewer": "alice", "model": "claude-haiku-4-5",
                                           "verdict": "minor issues", "stands": 1, "refuted": 1, "confirmed": 1,
-                                          "contradicted": 0, "untested": 0}
+                                          "confirmed_self_made": 0, "contradicted": 0, "untested": 0, "counted": 3}
     assert "1 objection(s) confirmed by computation" in ledger.summary(r)
     assert json.loads((lib / SPEC).read_text())["_checked"]["status"] == "reviewed: correct"   # untouched
 
@@ -441,3 +441,46 @@ def test_contribute_stops_when_the_ais_spec_fails_its_checks(lib, tmp_path, monk
     out = json.loads(capsys.readouterr().out)
     assert code == 1 and out["status"] == "refused" and len(calls) == 3      # asked to fix it twice, then stopped
     assert "nullius-contribute-" not in _git(clone, "branch", "--list")
+
+
+# ------------------------------------------------------------------------------- self-made checks and credit
+def _checks_only(source):
+    return {"verdict": "correct", "issues": [], "checks": [{"at": LO, "value": 1.244313306e-28, "source": source}]}
+
+
+def test_a_self_made_check_is_recorded_but_never_counted(lib):
+    rec = review(lib, reply=_checks_only("computed from the spec's own definition at this point"))
+    assert rec["checks"][0]["outcome"] == "confirmed"                      # Nullius still computes and records it
+    t = C.tally(rec)
+    assert t["confirmed"] == 0 and t["confirmed_self_made"] == 1 and t["counted"] == 0
+    add_lines(lib, rec)
+    r = judge(lib)
+    assert r["passed"] and r["reviews"]["reviews"][0]["confirmed"] == 0     # accepted as a record, not as evidence
+    assert "1 from the spec's own definition, not counted" in ledger.summary(r)
+    assert any("not counted" in line for line in C.describe({"kind": "review", "content": rec}))
+
+
+def test_an_outside_sourced_check_counts(lib):
+    rec = review(lib, reply=_checks_only("Bloch, Z. Phys. 59, 208 (1930): J_5(infinity) = 124.4313306"))
+    t = C.tally(rec)
+    assert t["confirmed"] == 1 and t["confirmed_self_made"] == 0 and t["counted"] == 1
+    add_lines(lib, rec)
+    assert judge(lib)["reviews"]["reviews"][0]["confirmed"] == 1
+
+
+def test_the_maintainers_checked_block_keeps_a_contributors_credit(tmp_path):
+    """library_build writes '_checked' by adding it to the spec as written: a contributor block stays as it was."""
+    from nullius.library_build import Builder
+    credit = {"login": "alice", "model": "claude-haiku-4-5", "via": "claude-cli"}
+
+    def ai(system, prompt, r):
+        if system.startswith("You review"):
+            return json.dumps({"verdict": "correct", "issues": []})
+        if "well-known formulas" in prompt:
+            return json.dumps([{"id": "bloch-g", "title": "Bloch-Gruneisen", "why": "x"}])
+        return json.dumps({**BG, "contributor": credit})
+
+    b = Builder(tmp_path, [("claude-cli (a)", ai), ("codex-cli (b)", ai)], workers=1, log=lambda *_: None)
+    assert b.build("materials", 1)["accepted"] == 1
+    data = json.loads(next((tmp_path / "specs").glob("**/bloch-g.json")).read_text())
+    assert data["contributor"] == credit and data["_checked"]["status"] == "reviewed: correct"

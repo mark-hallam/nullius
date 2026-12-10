@@ -305,6 +305,27 @@ def compute_outcomes(spec_data: dict, rec: dict, isolated: bool | None = None) -
             "checks": [{"refuted": "confirmed", "stands": "contradicted"}.get(o, "untested") for o in got[n_issue:]]}
 
 
+def self_made(source) -> bool:
+    """A check's source that says its value was computed from the spec's own definition: the same filter as the spec's
+    anchoring check (spec.SELF_MADE). Such a confirmation is recorded and shown as the reviewer's word, never counted."""
+    from .spec import SELF_MADE
+    return bool(SELF_MADE.search(str(source or "")))
+
+
+def tally(rec: dict, computed: dict | None = None) -> dict:
+    """What a review counts for, from its outcomes: 'confirmed' only for checks with an outside source,
+    'confirmed_self_made' for the rest (recorded, never counted), and the objections and contradictions."""
+    computed = computed or recorded_outcomes(rec)
+    out = {k: 0 for k in ("stands", "refuted", "confirmed", "confirmed_self_made", "contradicted", "untested")}
+    for o in computed["issues"]:
+        if o:
+            out[o] += 1
+    for c, o in zip(rec["checks"], computed["checks"]):
+        out["confirmed_self_made" if o == "confirmed" and self_made(c.get("source")) else o] += 1
+    out["counted"] = out["stands"] + out["refuted"] + out["confirmed"] + out["contradicted"]
+    return out
+
+
 def recorded_outcomes(rec: dict) -> dict:
     return {"issues": [i.get("outcome") if "test" in i else None for i in rec["issues"]],
             "checks": [c.get("outcome") for c in rec["checks"]]}
@@ -694,8 +715,10 @@ def describe(c: dict) -> list[str]:
         stands = [i for i in x["issues"] if i.get("outcome") == "stands"]
         out = [f"Verdict of your AI: {x['verdict']}" + (f". {x['summary']}" if x.get("summary") else "")]
         for ch in x["checks"]:
+            own = (" (its source says it comes from the spec's own definition, so it is recorded as your AI's word and "
+                   "not counted)" if ch["outcome"] == "confirmed" and self_made(ch["source"]) else "")
             out.append(f"  check, {ch['outcome']} by Nullius: value {ch['value']:.10g} at {json.dumps(ch['at'])} "
-                       f"({ch['source'][:120]})")
+                       f"({ch['source'][:120]}){own}")
         for i in x["issues"]:
             o = f"{i['outcome']} by Nullius" if "test" in i else "no test, so it decides nothing"
             out.append(f"  {i['severity']} issue, {o}: {i['issue'][:200]}")
@@ -714,11 +737,11 @@ def pr_text(c: dict, login: str) -> dict:
     if c["kind"] == "review":
         x = c["content"]
         title = f"Review of {x['spec']} by {login} ({ai['model']})"
-        n = {o: sum(1 for i in x["issues"] if i.get("outcome") == o) + sum(1 for k in x["checks"] if k["outcome"] == o)
-             for o in ("confirmed", "contradicted", "stands", "refuted", "untested")}
-        what = (f"A review of the spec `{x['spec']}`: verdict {x['verdict']}; checks confirmed {n['confirmed']}, "
-                f"contradicted {n['contradicted']}; objections that stand {n['stands']}, refuted {n['refuted']}; "
-                f"untested {n['untested']}.")
+        n = tally(x)
+        what = (f"A review of the spec `{x['spec']}`: verdict {x['verdict']}; checks confirmed {n['confirmed']} (plus "
+                f"{n['confirmed_self_made']} from the spec's own definition, not counted), contradicted "
+                f"{n['contradicted']}; objections that stand {n['stands']}, refuted {n['refuted']}; untested "
+                f"{n['untested']}.")
     else:
         title = f"New spec: {c['content'].get('id')} by {login} ({ai['model']})"
         what = f"A new formula spec, `{c['path']}`, which passes Nullius's six checks."

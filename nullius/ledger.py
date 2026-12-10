@@ -428,7 +428,7 @@ def check_reviews(ledger_dir: Path, base: str | None, author: str | None = None)
     well-formed review of a spec already in the library and unchanged by this change, by the pull request's author, at
     most one per reviewer per version of a spec, and every outcome it records must be what Nullius computes again. The
     append-only rule for these files is checked by submitted(). Without base: every review line in the library."""
-    from .contribute import MAX_REVIEW_LINE, MAX_REVIEWS, REVIEW_PATH, check_review
+    from .contribute import MAX_REVIEW_LINE, MAX_REVIEWS, REVIEW_PATH, check_review, tally
     ledger_dir = Path(ledger_dir)
     problems, rows, todo = [], [], []          # todo: (path, old lines, added lines)
     if base:
@@ -500,9 +500,8 @@ def check_reviews(ledger_dir: Path, base: str | None, author: str | None = None)
             if bad:
                 problems += [f"{w}: {b}" for b in bad]
                 continue
-            outs = [o for o in computed["issues"] if o] + computed["checks"]
             rows.append({"spec": sid, "reviewer": rec["reviewer"], "model": rec["model"], "verdict": rec["verdict"],
-                         **{k: outs.count(k) for k in ("stands", "refuted", "confirmed", "contradicted", "untested")}})
+                         **tally(rec, computed)})
     return {"reviews": rows, "problems": problems}
 
 
@@ -743,7 +742,8 @@ def summary(result: dict) -> str:
                      if c.get("confirmed objections") else "."), ""]
         for r in result.get("reviews", {}).get("reviews", []):
             lines.append(f"- review of `{r['spec']}` by {r['reviewer']} ({r['model']}): {r['verdict']}; checks confirmed "
-                         f"{r['confirmed']}, contradicted {r['contradicted']}; objections standing {r['stands']}, "
+                         f"{r['confirmed']} (and {r['confirmed_self_made']} from the spec's own definition, not "
+                         f"counted), contradicted {r['contradicted']}; objections standing {r['stands']}, "
                          f"refuted {r['refuted']}")
         lines.append("")
     lines += [f"- **Not accepted:** {p}" for p in result["problems"]]
