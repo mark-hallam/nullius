@@ -484,3 +484,16 @@ def test_the_maintainers_checked_block_keeps_a_contributors_credit(tmp_path):
     assert b.build("materials", 1)["accepted"] == 1
     data = json.loads(next((tmp_path / "specs").glob("**/bloch-g.json")).read_text())
     assert data["contributor"] == credit and data["_checked"]["status"] == "reviewed: correct"
+
+
+def test_what_the_person_reads_is_never_cut_mid_word(lib):
+    reply = json.loads(json.dumps(REPLY))
+    long = "The only known value is not an outside tabulated steady state; " * 12          # about 770 characters
+    reply["issues"][0]["issue"] = long
+    reply["checks"][0]["source"] = "s" * 300
+    rec = review(lib, reply=reply)
+    text = "\n".join(C.describe({"kind": "review", "content": rec}))
+    assert rec["issues"][0]["issue"] in text and "s" * 300 in text               # shown whole (the format caps both)
+    assert '    its test: law A*T/Theta at {"T": 100000, "Theta": 100, "A": 1e-08}' in text
+    assert C.shorten("alpha beta gamma delta", 12) == "alpha beta\u2026" and C.shorten("short", 12) == "short"
+    assert len(C.shorten("x" * 500, 200)) == 200 and C.shorten("x" * 500, 200).endswith("\u2026")

@@ -708,6 +708,15 @@ def fork_clone(where: Path) -> Path:
 
 
 # ------------------------------------------------------------------------------------------------ the command
+def shorten(text, limit: int) -> str:
+    """text cut to at most limit characters at a word boundary, with an ellipsis when anything is cut."""
+    text = str(text)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return (cut or text[:limit - 1]) + "\u2026"
+
+
 def describe(c: dict) -> list[str]:
     """What a contribution says, in plain words, for the person to read before they approve it."""
     x = c["content"]
@@ -718,17 +727,21 @@ def describe(c: dict) -> list[str]:
             own = (" (its source says it comes from the spec's own definition, so it is recorded as your AI's word and "
                    "not counted)" if ch["outcome"] == "confirmed" and self_made(ch["source"]) else "")
             out.append(f"  check, {ch['outcome']} by Nullius: value {ch['value']:.10g} at {json.dumps(ch['at'])} "
-                       f"({ch['source'][:120]}){own}")
+                       f"({ch['source']}){own}")
         for i in x["issues"]:
             o = f"{i['outcome']} by Nullius" if "test" in i else "no test, so it decides nothing"
-            out.append(f"  {i['severity']} issue, {o}: {i['issue'][:200]}")
+            out.append(f"  {i['severity']} issue, {o}: {i['issue']}")     # whole: the format caps it at 1000
+            if "test" in i:
+                t = i["test"]
+                what = f"value {t['value']:.10g}" if "value" in t else f"law {t['form']}"
+                out.append(f"    its test: {what} at {json.dumps(t['at'])}")
         if stands:
             out.append(f"  Nullius confirms {len(stands)} objection(s): the spec does not give the value or law your AI "
                        "says it should. The maintainers will look at it.")
         return out
     ok = sum(ch["passed"] for ch in c["checks"]["checks"])
-    return [f"New spec {x.get('id')}: {x.get('title', '')}", f"  computes: {str(x.get('computes', ''))[:200]}",
-            f"  exact definition: {str((x.get('exact') or {}).get('expression') or (x.get('exact') or {}).get('target'))[:200]}",
+    return [f"New spec {x.get('id')}: {x.get('title', '')}", f"  computes: {shorten(x.get('computes', ''), 200)}",
+            f"  exact definition: {shorten((x.get('exact') or {}).get('expression') or (x.get('exact') or {}).get('target'), 200)}",
             f"  Nullius's six checks: {ok} of {len(c['checks']['checks'])} passed"]
 
 
