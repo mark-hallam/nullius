@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .engine import Candidate, Pack
+from .quote import quoted
 
 AGENT = "nullius (+https://github.com/mark-hallam/nullius)"
 TIMEOUT = 30
@@ -96,8 +97,8 @@ def in_ledger(pack: Pack, fingerprint: str, ledger_dir: Path | None) -> dict:
 
 
 def review_prompt(pack: Pack, cand: Candidate, error: float | None, reading: dict) -> str:
-    lines = [f"Problem: {pack.title}. {pack.question}", "",
-             f"Formula (Python/SymPy syntax, {pack.target.name} = ...): {cand.expression}"]
+    lines = ["Problem:", quoted("problem", f"{pack.title}. {pack.question}"), "",
+             f"Formula (Python/SymPy syntax, {pack.target.name} = ...):", quoted("formula", cand.expression)]
     if cand.params:
         lines.append("Fitted constants: " + ", ".join(f"{p} [{s.get('unit', '1')}]" for p, s in cand.params.items()))
     if error is not None:
@@ -105,7 +106,8 @@ def review_prompt(pack: Pack, cand: Candidate, error: float | None, reading: dic
     lines += ["", "Quantities: " + "; ".join(f"{s.name} [{s.unit}]: {s.meaning}" for s in pack.inputs + pack.constants)]
     if reading.get("hits"):
         lines += ["", "A keyword search of open paper indexes returned these; start with them, then search further:"]
-        lines += [f"- {h['title']} ({h['year']}) {h['url']}" for h in reading["hits"][:20]]
+        lines.append(quoted("search results", "\n".join(f"- {h['title']} ({h['year']}) {h['url']}"
+                                                          for h in reading["hits"][:20])))
     lines += ["", "Is this formula, or its idea, already published? Reply with the JSON object only."]
     return "\n".join(lines)
 

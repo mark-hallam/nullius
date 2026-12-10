@@ -23,19 +23,33 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the submission (data only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: submission
           fetch-depth: 0             # history is needed to see which records were added
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - name: Install Lean 4
+      - name: Install Lean 4 (pinned release, checked against its SHA-256)
+        shell: bash
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          # The release archive itself, verified byte for byte before use: no install script piped to a shell.
+          # Digests from https://github.com/leanprover/lean4/releases/tag/v4.36.0
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64)   asset=lean-4.36.0-linux.zip;          sum=92a996be487b48e1c2f2985be6b150490475c94d02f5a5e26665a9dab780902a ;;
+            Linux-ARM64) asset=lean-4.36.0-linux_aarch64.zip;  sum=3f738f79418929e215b69661c7cc34dba193ee1db648cb9b5020efbd9118bab6 ;;
+            macOS-ARM64) asset=lean-4.36.0-darwin_aarch64.zip; sum=35ea8a8eba3d014feb16414610454322f6aad7679f8f0d9f09fb63754bb16e39 ;;
+            macOS-X64)   asset=lean-4.36.0-darwin.zip;         sum=39d519550cc574ff8814f5a7d3da9bcc8fd8e27c37ac79ef75a23b66b18fa5e2 ;;
+            *) echo "no pinned Lean 4 release for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+          esac
+          curl -sSfL -o "$RUNNER_TEMP/$asset" "https://github.com/leanprover/lean4/releases/download/v4.36.0/$asset"
+          echo "$sum  $RUNNER_TEMP/$asset" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/lean"
+          bin="$(dirname "$(find "$RUNNER_TEMP/lean" -type f -path '*/bin/lean' | head -n 1)")"
+          chmod +x "$bin"/*
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/lean" --version
       - name: Install the pinned referee (never code from the pull request)
         run: pip install --quiet "nullius[all] @ git+https://github.com/mark-hallam/nullius@${NULLIUS_REF}"
       - name: Check the referee itself on this runner
@@ -44,6 +58,9 @@ jobs:
         working-directory: submission
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          # each submitted record's contributor must be the pull request's author (a referee from the release after
+          # 0.12.0 checks it; older ones ignore this variable)
+          NULLIUS_PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           git fetch --quiet origin "$BASE_REF"
           base="$(git merge-base FETCH_HEAD HEAD)"

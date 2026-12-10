@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import spec as S
+from .quote import quoted
 
 EXAMPLE = {
     "id": "bloch-gruneisen", "title": "Resistivity of a metal against temperature",
@@ -74,20 +75,22 @@ def author_prompt(item: dict, existing: list[str], failures: list[str] | None = 
         "abs ...): write gam, kappa, E_a instead; an expression is never an equation (no '='); no point of the "
         "ranges, limits or published values may give 0/0, a division by zero or a value outside the definition's "
         "domain (keep inputs that may be equal in non-overlapping ranges); a parameter-free 'at' must still give every "
-        "independent input; keep integrals smooth so they evaluate in well under a second.",
+        "independent input; keep integrals smooth so they evaluate in well under a second. Every 'to' of a link is the id "
+        "of a library formula (lower-case letters, digits and hyphens, 3 to 60 characters), never free text.",
         f"'fields': one or more of {', '.join(FIELDS)} (these exact words, most specific first).",
         f"Ids already in the library (link to them where they relate): {', '.join(existing) or 'none'}",
         "",
         "An example of a good spec:", json.dumps(EXAMPLE, indent=1),
     ]
     if failures:
-        lines += ["", "Your previous spec failed these checks; fix them:"] + [f"- {f}" for f in failures]
+        lines += ["", "Your previous spec failed these checks; fix them:",
+                  quoted("failed checks", "\n".join(f"- {f}" for f in failures))]
     return "\n".join(lines)
 
 
 def review_prompt(spec: dict, rebuttal: str | None = None) -> str:
-    return ("The spec:\n" + json.dumps({k: v for k, v in spec.items() if not k.startswith("_")}, indent=1)
-            + (f"\n\nThe author's answer to your earlier review:\n{rebuttal}" if rebuttal else "")
+    return ("The spec:\n" + quoted("spec", json.dumps({k: v for k, v in spec.items() if not k.startswith("_")}, indent=1))
+            + ("\n\nThe author's answer to your earlier review:\n" + quoted("author's answer", rebuttal) if rebuttal else "")
             + "\n\nNullius has already checked numerically that the definition evaluates, has consistent units, and "
             "meets its own stated limits and published values; your job is whether those are the RIGHT ones. Reply as "
             "JSON: {\"verdict\": \"correct\" | \"minor issues\" | \"wrong\" | \"unsure\", \"issues\": "
@@ -293,9 +296,11 @@ class Builder:
             if review["verdict"] in ("wrong", "unsure") and review.get("issues"):
                 # once: the author fixes the error or answers it, Nullius checks again, the same reviewer looks again
                 ask = ("A reviewer from another AI maker found these issues in your spec:\n"
-                       + json.dumps(review.get("issues"), indent=1) + "\nIf an issue is right, fix the spec; if it is "
+                       + quoted("review issues", json.dumps(review.get("issues"), indent=1))
+                       + "\nIf an issue is right, fix the spec; if it is "
                        "wrong, keep that part and explain why in a field \"_rebuttal\". Reply with the whole spec as one "
-                       "JSON object.\n\nYour spec:\n" + json.dumps({k: v for k, v in data.items() if not k.startswith("_c")}))
+                       "JSON object.\n\nYour spec:\n"
+                       + quoted("your spec", json.dumps({k: v for k, v in data.items() if not k.startswith("_c")})))
                 try:
                     revised = _json(author(AUTHOR, ask, 0), "object")
                     revised["id"] = item["id"]

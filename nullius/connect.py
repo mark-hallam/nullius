@@ -23,6 +23,7 @@ from pathlib import Path
 import mpmath as mp
 
 from . import exactlang as X
+from .quote import quoted
 
 HOLDS = 1e-40
 POINTS = 8
@@ -41,14 +42,16 @@ REVIEW = ("You are a careful literature reviewer. You are given a mathematical r
 
 def propose_prompt(specs: dict, n: int, known: list[dict]) -> str:
     lines = ["Formulas in the library, with their exact definitions:"]
+    block = []
     for s in specs.values():
         ex = s.data["exact"]
-        lines.append(f"- {s.id}: {s.data['computes']}. Exact: "
+        block.append(f"- {s.id}: {s.data['computes']}. Exact: "
                      + (ex.get("expression") or f"{ex.get('target')} with {json.dumps(ex.get('inputs'))}, "
                         f"{ex.get('parameter')} in {ex.get('range')}"))
+    lines.append(quoted("library formulas", "\n".join(block)))
     if known:
-        lines += ["", "Connections already on record (do not repeat):"] + [f"- {k['a']} ~ {k['b']}: {k['statement']}"
-                                                                           for k in known]
+        lines += ["", "Connections already on record (do not repeat):",
+                  quoted("connections on record", "\n".join(f"- {k['a']} ~ {k['b']}: {k['statement']}" for k in known))]
     lines += ["", f"Propose {n} connections. Each: {{\"a\": id, \"b\": id, \"statement\": \"in plain words\", "
               "\"kind\": \"identity\" | \"limit\" | \"change of variables\" | \"special case\" | \"shared piece\", "
               "\"lhs\": \"an expression built from a's definition\", \"rhs\": \"an expression built from b's "

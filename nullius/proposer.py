@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from .engine import Candidate, Pack, judge_many, write_ledger
+from .quote import quoted
 
 DEFAULT_MODEL = "claude-opus-5-5"
 
@@ -52,20 +53,33 @@ class AnthropicBackend:
 
 
 class ClaudeCLIBackend:
-    """Runs `claude -p` (Claude Code), billed to whatever account that CLI is signed in to."""
+    """Runs `claude -p` (Claude Code), billed to whatever account that CLI is signed in to.
+
+    It runs with nothing it does not need: no built-in tools unless named in `tools` (the prior-art reviewer names
+    WebSearch and WebFetch), no MCP servers, permission mode dontAsk (anything not allowed up front is refused, never
+    asked), standard input closed, in an empty temporary folder, so a prompt carrying someone else's text cannot make
+    it read, write or run anything on this machine."""
 
     def __init__(self, model: str | None = None, binary: str | None = None, timeout: float = 900,
                  tools: list[str] | None = None):
         self.model, self.timeout, self.tools = model, timeout, tools or []
         self.binary = binary or os.environ.get("CLAUDE_BIN") or shutil.which("claude") or "claude"
 
-    def __call__(self, system: str, prompt: str, round_no: int) -> str:
-        cmd = [self.binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", system]
-        if self.model:
-            cmd += ["--model", self.model]
+    def command(self, system: str, prompt: str) -> list[str]:
+        cmd = [self.binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", system,
+               "--tools", ",".join(self.tools), "--permission-mode", "dontAsk",
+               "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}']
         if self.tools:                     # e.g. the prior-art reviewer may search and read the web, nothing else
             cmd += ["--allowedTools", ",".join(self.tools)]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout)
+        if self.model:
+            cmd += ["--model", self.model]
+        return cmd
+
+    def __call__(self, system: str, prompt: str, round_no: int) -> str:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(self.command(system, prompt), capture_output=True, text=True, timeout=self.timeout,
+                                  cwd=tmp, stdin=subprocess.DEVNULL)
         try:
             out = json.loads(proc.stdout)
         except json.JSONDecodeError:
@@ -108,11 +122,16 @@ class CursorCLIBackend:
         self.binary = binary or os.environ.get("CURSOR_AGENT_BIN") or shutil.which("cursor-agent") or \
             os.path.expanduser("~/.local/bin/cursor-agent")
 
+    def command(self, system: str, prompt: str, workspace: str) -> list[str]:
+        # Read-only ask mode in Cursor's sandbox, nothing approved up front (no --force); --trust only spares the
+        # prompt to trust the workspace, which is an empty temporary folder.
+        return [self.binary, "-p", "--trust", "--mode", "ask", "--sandbox", "enabled", "--model", self.model,
+                "--output-format", "text", "--workspace", workspace, f"{system}\n\n{prompt}"]
+
     def __call__(self, system: str, prompt: str, round_no: int) -> str:
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            proc = subprocess.run([self.binary, "-p", "--trust", "-f", "--model", self.model, "--output-format",
-                                   "text", "--workspace", tmp, f"{system}\n\n{prompt}"], capture_output=True, text=True,
+            proc = subprocess.run(self.command(system, prompt, tmp), capture_output=True, text=True, cwd=tmp,
                                   timeout=self.timeout, stdin=subprocess.DEVNULL)
         if proc.returncode != 0 or not proc.stdout.strip():
             raise RuntimeError(f"cursor-agent error (exit {proc.returncode}): {proc.stderr[-400:]}")
@@ -127,11 +146,16 @@ class AntigravityCLIBackend:
         self.model, self.timeout = model or "gemini-4-neon-high", timeout
         self.binary = binary or os.environ.get("AGY_BIN") or shutil.which("agy") or os.path.expanduser("~/.local/bin/agy")
 
+    def command(self, system: str, prompt: str) -> list[str]:
+        # In agy's sandbox, run from an empty temporary folder; no permission is pre-approved (never
+        # --dangerously-skip-permissions).
+        return [self.binary, "--sandbox", "--model", self.model, "--print-timeout", f"{int(self.timeout)}s",
+                "-p", f"{system}\n\n{prompt}"]
+
     def __call__(self, system: str, prompt: str, round_no: int) -> str:
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            proc = subprocess.run([self.binary, "--model", self.model, "--print-timeout", f"{int(self.timeout)}s",
-                                   "-p", f"{system}\n\n{prompt}"], capture_output=True, text=True, cwd=tmp,
+            proc = subprocess.run(self.command(system, prompt), capture_output=True, text=True, cwd=tmp,
                                   timeout=self.timeout + 60, stdin=subprocess.DEVNULL)
         if proc.returncode != 0 or not proc.stdout.strip():
             raise RuntimeError(f"agy error (exit {proc.returncode}): {proc.stderr[-400:]}")
@@ -169,7 +193,7 @@ def make_backend(kind: str, model: str | None, outdir: Path, tools: list[str] | 
 
 
 def pack_brief(pack: Pack, D: dict) -> list[str]:
-    lines = [f"Problem: {pack.question}", "",
+    lines = ["Problem:", quoted("problem", pack.question), "",
              f"Target quantity: {pack.target.name} [{pack.target.unit}] - {pack.target.meaning}", "",
              "Input quantities (with the range covered by the measured data):"]
     for s in pack.inputs:
@@ -219,16 +243,19 @@ def build_prompt(pack: Pack, D: dict, history: list[dict], n: int, shared: dict[
         recs = sorted(shared.values(), key=lambda r: (not r["survived"], r["time"]))        # survivors first
         lines += ["", f"Already judged by others, from the shared ledger ({len(recs)} laws). Do not propose these again, "
                       "in any algebraic form; learn from the verdicts:"]
-        for r in recs[:MAX_SHARED]:
-            lines.append(f"- {r['expression']} -> {'SURVIVED' if r['survived'] else 'KILLED'}: {r['reason']}")
+        block = [f"- {r['expression']} -> {'SURVIVED' if r['survived'] else 'KILLED'}: {r['reason']}"
+                 for r in recs[:MAX_SHARED]]
         if len(recs) > MAX_SHARED:
-            lines.append(f"- ... and {len(recs) - MAX_SHARED} more.")
+            block.append(f"- ... and {len(recs) - MAX_SHARED} more.")
+        lines.append(quoted("shared ledger", "\n".join(block)))
     if history:
         lines += ["", "Verdicts so far (do not repeat a killed law; learn from the reasons):"]
+        block = []
         for v in history:
             status = "SURVIVED" if v["survived"] else f"KILLED by {v['killed_by']}"
             fit = ", ".join(f"{k}={a:.5g}" for k, (a, _) in v["fitted"].items())
-            lines.append(f"- {v['expression']} -> {status}: {v['reason']}" + (f" [fitted {fit}]" if fit else ""))
+            block.append(f"- {v['expression']} -> {status}: {v['reason']}" + (f" [fitted {fit}]" if fit else ""))
+        lines.append(quoted("verdicts so far", "\n".join(block)))
     lines += ["", f"Propose {n} new candidate laws as a JSON array of objects with keys "
               '"name", "expression" (right-hand side only), "params" (object: name -> {"unit": str, '
               '"guess": number}, may be empty), "rationale" (one sentence) and "tuned" (a list of every number in '

@@ -17,7 +17,7 @@ hunt can work on with no hand-written code: its exact points are computed from t
      "known_values": [{"at": {...}, "value": 124.43, "tolerance": 1e-4, "source": "..."}],
      "in_use": [{"name": "...", "expression": "...", "source": "..."}],
      "lineage": [{"stage": "...", "what": "...", "source": "..."}],
-     "links": [{"to": "<id or piece>", "type": "uses | built on | limit of | same structure | ...", "note": "..."}],
+     "links": [{"to": "<library id>", "type": "uses | built on | limit of | same structure | ...", "note": "..."}],
      "sources": ["..."]}
 
 The six checks (validate): it parses with only the declared names; its units are consistent; it evaluates to the
@@ -83,6 +83,45 @@ FLOOR = 1e-3
 
 class SpecError(ValueError):
     pass
+
+
+# An id, a field name and a link target name a file or folder of the library and appear in its pages and links: they
+# are lower-case letters, digits and hyphens only, 3 to 60 characters, so that none can climb out of the library's
+# folders, carry markup or impersonate another entry with look-alike characters.
+NAME = re.compile(r"[a-z0-9-]{3,60}")
+# A field is a category shown to readers ("condensed matter"): lower-case words, digits, spaces and hyphens; its folder
+# is the same words joined by hyphens.
+FIELD = re.compile(r"[a-z0-9][a-z0-9 -]{1,59}")
+
+
+def folder_of(field: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", field.lower()).strip("-")
+
+
+def is_name(x) -> bool:
+    return isinstance(x, str) and NAME.fullmatch(x) is not None
+
+
+def name_problems(data: dict) -> list[str]:
+    """Every id, field name and link target of a spec that is not a well-formed library name."""
+    out = []
+    if not is_name(data.get("id")):
+        out.append(f"id {str(data.get('id'))[:80]!r} must match ^[a-z0-9-]{{3,60}}$")
+    fields = data.get("fields")
+    if not isinstance(fields, list) or not fields:
+        out.append("fields must be a non-empty list")
+    else:
+        out += [f"field {str(f)[:80]!r} must match ^[a-z0-9][a-z0-9 -]{{1,59}}$" for f in fields
+                if not (isinstance(f, str) and FIELD.fullmatch(f))]
+    links = data.get("links", [])
+    if not isinstance(links, list):
+        out.append("links must be a list")
+    else:
+        for link in links:
+            to = link.get("to") if isinstance(link, dict) else None
+            if not is_name(to):
+                out.append(f"link target {str(to)[:80]!r} must be a library id matching ^[a-z0-9-]{{3,60}}$")
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- units
@@ -153,7 +192,10 @@ class Spec:
         for key in ("id", "title", "computes", "fields", "target", "inputs", "exact"):
             if key not in data:
                 raise SpecError(f"the spec has no {key!r}")
-        self.id = str(data["id"])
+        if not is_name(data["id"]):
+            raise SpecError(f"the spec id {str(data['id'])[:80]!r} must match ^[a-z0-9-]{{3,60}}$ (lower-case letters, "
+                            "digits and hyphens)")
+        self.id = data["id"]
         self.inputs = data["inputs"]
         self.constants = [c for c in data.get("constants", [])]
         for c in self.constants:
@@ -220,6 +262,9 @@ class Spec:
             checks.append({"check": name, "passed": bool(ok), "note": note})
 
         add("parses with only the declared names", True, f"{len(self.names)} names")
+        bad = name_problems(self.data)
+        add("id, fields and link targets are well-formed names", not bad,
+            "; ".join(bad)[:300] if bad else "lower-case letters, digits and hyphens, 3 to 60 characters")
         try:
             d = {i["name"]: _unit(i["unit"]) for i in self.inputs}
             d.update({c: _unit(CONSTANTS[c][1]) for c in self.constants})

@@ -21,6 +21,7 @@ import json
 import re
 
 from .engine import Candidate, Pack
+from .quote import quoted
 
 AUDITOR = ("You audit physics formulas for tuned numbers, for an automated referee. Judge each number at its place in "
            "the formula. It is THEORY if it follows from a derivation: a term of a known series (Taylor, asymptotic, "
@@ -35,15 +36,17 @@ AUDITOR = ("You audit physics formulas for tuned numbers, for an automated refer
 
 def prompt(pack: Pack, cand: Candidate, declared: list[str]) -> str:
     return "\n".join([
-        f"Problem: {pack.question}",
+        "Problem:", quoted("problem", pack.question),
         f"Target: {pack.target.name} [{pack.target.unit}]; inputs: " +
         ", ".join(f"{s.name} [{s.unit}]" for s in pack.inputs),
         f"What the referee checks against (the exact theory): {pack.sim_note}",
         "",
-        f"Formula: {cand.expression}",
-        f"Declared fitted constants (already counted as tuned, leave them out): {', '.join(cand.params) or 'none'}",
-        f"The proposer's own list of tuned numbers: {', '.join(declared) or 'none'}",
-        f"The proposer's note: {cand.rationale or '(none)'}",
+        "The formula, its declared fitted constants (already counted as tuned, leave them out), the proposer's own "
+        "list of tuned numbers and the proposer's note:",
+        quoted("formula", f"Formula: {cand.expression}\n"
+                          f"Declared fitted constants: {', '.join(cand.params) or 'none'}\n"
+                          f"The proposer's own list of tuned numbers: {', '.join(declared) or 'none'}\n"
+                          f"The proposer's note: {cand.rationale or '(none)'}"),
         "",
         "List every number written in the formula that is not obviously structural (skip the 2 of a square, the 1 "
         "of 1 + x, and the like), each at its place. A small group acting as one number (sqrt(3)/2, 1/200, "

@@ -26,10 +26,14 @@ import hashlib
 import itertools
 import json
 import math
+import os
 import platform
+import re
 import subprocess
 import sys
 import time
+import unicodedata
+from datetime import datetime, timedelta, timezone
 from importlib import metadata
 from pathlib import Path
 
@@ -50,6 +54,14 @@ MAX_RECORDS = 500          # records per submission
 # Compared when a record is re-judged; everything else (who, when, on what machine) is provenance.
 JUDGED = ("fingerprint", "pack", "expression", "params", "verdict", "survived", "gates", "fitted", "bic",
           "certificate")
+# Provenance is not re-judged, but it is shown on the ledger's pages and quoted to AI proposers, so it is checked:
+# a length limit per field, and plain printable text only.
+TEXT_LIMITS = {"reason": 2000, "rationale": 2000, "name": 200, "proposer": 200, "contributor": 200, "id": 200}
+CLOCK_SKEW = timedelta(minutes=5)    # a record's time may be this far ahead of the re-judging machine's clock
+_TAG = re.compile(r"</?[A-Za-z!?][^>]*>")                           # an HTML tag, comment or autolink
+_MD_LINK = re.compile(r"\]\(\s*<?\s*([^)\s>]*)")                        # a markdown link or image: ](target
+_MD_REF = re.compile(r"^\s*\[[^\]]+\]:\s*(\S+)", re.M)                 # a markdown reference definition
+_BAD_CATEGORIES = {"Cc", "Cf", "Co", "Cs", "Cn", "Zl", "Zp"}       # control, format (zero-width, bidi), private, ...
 
 
 class LedgerError(Exception):
@@ -176,6 +188,55 @@ def dumps(rec: dict) -> str:
     return json.dumps(json.loads(json.dumps(rec, default=float)), sort_keys=True, separators=(",", ":"))
 
 
+def _parse_time(t) -> datetime | None:
+    if not isinstance(t, str) or len(t) > 40:
+        return None
+    try:
+        when = datetime.fromisoformat(t[:-1] + "+00:00" if t.endswith("Z") else t)
+    except ValueError:
+        return None
+    return when if when.tzinfo is not None else None
+
+
+def text_problems(rec: dict, first: str | None = None, author: str | None = None,
+                  now: datetime | None = None) -> list[str]:
+    """Every way a record's free text breaks the rules: too long, not plain printable text (control, zero-width or
+    bidirectional characters, HTML tags, markdown links to anything but https), a time that is not an ISO time with a
+    time zone, lies in the future or before the ledger's first record (`first`), or a contributor who is not the
+    author of the pull request (`author`, when known)."""
+    out = []
+    for key, limit in TEXT_LIMITS.items():
+        if key not in rec or rec[key] is None:
+            continue
+        v = rec[key]
+        if not isinstance(v, str):
+            out.append(f"{key} must be text")
+            continue
+        if len(v) > limit:
+            out.append(f"{key} is {len(v)} characters; the limit is {limit}")
+        bad = sorted({f"U+{ord(c):04X}" for c in v if unicodedata.category(c) in _BAD_CATEGORIES})
+        if bad:
+            out.append(f"{key} contains characters that are not printable text ({', '.join(bad[:5])})")
+        if _TAG.search(v):
+            out.append(f"{key} contains an HTML tag")
+        targets = _MD_LINK.findall(v) + _MD_REF.findall(v)
+        if any(not t.lower().startswith("https://") for t in targets):
+            out.append(f"{key} contains a markdown link to something other than an https address")
+    when = _parse_time(rec.get("time"))
+    if when is None:
+        out.append(f"time {str(rec.get('time'))[:40]!r} is not an ISO time with a time zone")
+    else:
+        now = now or datetime.now(timezone.utc)
+        if when > now + CLOCK_SKEW:
+            out.append(f"time {rec['time']} is in the future")
+        start = _parse_time(first) if first else None
+        if start is not None and when < start:
+            out.append(f"time {rec['time']} is before the ledger's first record ({first})")
+    if author and rec.get("contributor") and str(rec["contributor"]).strip().lower() != author.strip().lower():
+        out.append(f"contributor {str(rec['contributor'])[:60]!r} is not the author of the pull request ({author})")
+    return out
+
+
 # ----------------------------------------------------------------------- ledger
 def shard(ledger_dir: Path, rec: dict) -> Path:
     return Path(ledger_dir) / "ledger" / rec["pack"] / f"{rec['fingerprint'][:2]}.jsonl"
@@ -225,11 +286,69 @@ def _git(ledger_dir: Path, *args: str) -> str:
 
 LIBRARY_SPECS = "library/specs/"
 LIBRARY_CONNECTIONS = "library/connections.jsonl"
+SPEC_PATH = re.compile(r"library/specs/([a-z0-9-]{3,60})/([a-z0-9-]{3,60})\.json")
+REGULAR = ("100644", "100755")       # git modes of an ordinary file; a link or a submodule is refused
 
 
-def check_library(ledger_dir: Path, base: str | None) -> dict:
-    """Formula-library changes: every added or changed spec must pass its six checks again, and every added
-    connection that claims to hold must hold again at 50 digits. Without base: everything in the library."""
+def _git_bytes(ledger_dir: Path, *args: str) -> bytes:
+    proc = subprocess.run(["git", "-C", str(ledger_dir), *args], capture_output=True)
+    if proc.returncode:
+        raise LedgerError(f"git {' '.join(args)}: {proc.stderr.decode(errors='replace').strip()[:300]}")
+    return proc.stdout
+
+
+def _protected(path: str) -> bool:
+    return path.startswith(LIBRARY_SPECS) or path.startswith("ledger/") or path == LIBRARY_CONNECTIONS
+
+
+def _changes(ledger_dir: Path, base: str) -> list[tuple[str, str, str, list[str]]]:
+    """(status letter, old mode, new mode, paths) for every file the change touches, renames detected."""
+    out = []
+    raw = _git(ledger_dir, "diff", "--raw", "-M", "--no-abbrev", "-z", base, "HEAD").split("\0")
+    i = 0
+    while i < len(raw) - 1:
+        head = raw[i]
+        if not head.startswith(":"):
+            i += 1
+            continue
+        old_mode, new_mode, _, _, status = head[1:].split(" ")
+        n = 2 if status[0] in "RC" else 1
+        out.append((status[0], old_mode, new_mode, raw[i + 1:i + 1 + n]))
+        i += 1 + n
+    return out
+
+
+def _spec_ids(ledger_dir: Path) -> dict[str, list[str]]:
+    """id -> every library path that declares it."""
+    ids: dict[str, list[str]] = {}
+    for f in sorted((Path(ledger_dir) / LIBRARY_SPECS).glob("**/*.json")):
+        try:
+            sid = json.loads(f.read_text()).get("id")
+        except (ValueError, AttributeError, OSError):
+            continue
+        ids.setdefault(str(sid), []).append(str(f.relative_to(ledger_dir)))
+    return ids
+
+
+def _spec_path_problems(path: str, data: dict) -> list[str]:
+    """A spec lives at library/specs/<field>/<id>.json, its folder one of its fields and its file named by its id."""
+    m = SPEC_PATH.fullmatch(path)
+    if not m:
+        return [f"a spec must be at {LIBRARY_SPECS}<field>/<id>.json with lower-case names (letters, digits, hyphens)"]
+    out = []
+    if m.group(2) != data.get("id"):
+        out.append(f"the file is named {m.group(2)!r} but the spec's id is {str(data.get('id'))[:80]!r}")
+    from .spec import folder_of
+    if not isinstance(data.get("fields"), list) or m.group(1) not in [folder_of(str(f)) for f in data["fields"]]:
+        out.append(f"the folder {m.group(1)!r} is not one of the spec's fields")
+    return out
+
+
+def check_library(ledger_dir: Path, base: str | None, trusted: bool = False) -> dict:
+    """Formula-library changes: every added or changed spec must pass its six checks again, sit at
+    library/specs/<field>/<id>.json, and have an id no other spec has; a submitted spec may not carry the maintainers'
+    `_checked` block; every added connection that claims to hold must hold again at 50 digits.
+    Without base: everything in the library."""
     from . import connect
     from .spec import Spec
     ledger_dir = Path(ledger_dir)
@@ -239,16 +358,30 @@ def check_library(ledger_dir: Path, base: str | None) -> dict:
         new_lines = [raw[1:] for raw in _git(ledger_dir, "diff", "-U0", base, "HEAD", "--", LIBRARY_CONNECTIONS)
                      .splitlines() if raw.startswith("+") and not raw.startswith("+++")]
     else:
-        changed = [str(p.relative_to(ledger_dir)) for p in (ledger_dir / LIBRARY_SPECS).glob("**/*.json")]
+        changed = sorted(str(p.relative_to(ledger_dir)) for p in (ledger_dir / LIBRARY_SPECS).glob("**/*.json"))
         path = ledger_dir / LIBRARY_CONNECTIONS
         new_lines = path.read_text().splitlines() if path.exists() else []
     specs, conns, problems = [], [], []
+    # One id, one formula: a second spec with an id already in the library (in a folder that sorts first) would
+    # silently replace the published one wherever specs are loaded by id.
+    for sid, paths in sorted(_spec_ids(ledger_dir).items()):
+        if len(paths) > 1:
+            problems.append(f"spec id {sid[:80]!r} is used by {len(paths)} specs ({', '.join(paths[:5])}); ids are unique")
     for p in changed:
+        failed = []
         try:
-            r = Spec.load(ledger_dir / p).validate()
-            failed = [c["check"] for c in r["checks"] if not c["passed"]]
+            data = json.loads((ledger_dir / p).read_text())
+            if not isinstance(data, dict):
+                raise ValueError("not a JSON object")
+            failed += _spec_path_problems(p, data)
+            if base and not trusted and "_checked" in data:
+                failed.append("a submitted spec may not carry a '_checked' block (only the maintainers' pipeline "
+                              "writes it)")
+            r = Spec(data, ledger_dir / p).validate()
+            failed += [c["check"] + (f" ({c['note']})" if c["check"].startswith("id, fields") else "")
+                       for c in r["checks"] if not c["passed"]]
         except Exception as exc:  # noqa: BLE001 - an unreadable spec is refused
-            failed = [f"unreadable: {str(exc)[:200]}"]
+            failed.append(f"unreadable: {str(exc)[:200]}")
         specs.append({"path": p, "passed": not failed, "failed": failed})
         if failed:
             problems.append(f"{p}: fails {', '.join(failed)}")
@@ -271,30 +404,48 @@ def check_library(ledger_dir: Path, base: str | None) -> dict:
 
 
 def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
-    """Records added since `base`, and every way the change breaks the append-only rule."""
+    """Records added since `base`, and every way the change breaks the append-only rule: a submission may add
+    records to the end of ledger/<pack>/*.jsonl, lines to the end of the connections file, and add or change specs;
+    it may not delete or rename any of them, and every existing record stays byte for byte as it was."""
     problems, lines = [], []
-    for row in _git(ledger_dir, "diff", "--numstat", "--no-renames", base, "HEAD").splitlines():
-        added, removed, path = row.split("\t")
+    for status, _, new_mode, paths in _changes(ledger_dir, base):
+        path = paths[-1]
+        if status in "RC":
+            what = "renames" if status == "R" else "copies"
+            problems.append(f"{paths[0]} -> {paths[1]}: {what} are refused"
+                            + ("; specs and ledger records are never moved" if any(map(_protected, paths)) else ""))
+            continue
+        if status == "D":
+            problems.append(f"{path}: deleted; " + ("specs, connections and ledger records are never removed"
+                                                    if _protected(path) else "a submission may only add data"))
+            continue
+        if status not in "AM" or new_mode not in REGULAR:
+            problems.append(f"{path}: only ordinary files may be added or changed (git status {status}, mode {new_mode})")
+            continue
         parts = Path(path).parts
         if path.startswith(LIBRARY_SPECS) and path.endswith(".json"):
             continue                                 # a library spec: checked by check_library()
-        if path == LIBRARY_CONNECTIONS:
-            if removed != "0":
-                problems.append(f"{path}: {removed} existing line(s) changed or removed; connections are append-only")
-            continue
-        if not (len(parts) == 3 and parts[0] == "ledger" and path.endswith(".jsonl")):
+        is_shard = len(parts) == 3 and parts[0] == "ledger" and path.endswith(".jsonl")
+        if not (is_shard or path == LIBRARY_CONNECTIONS):
             problems.append(f"{path}: a submission may only add records under ledger/<pack>/, specs under "
                             f"{LIBRARY_SPECS} and connections to {LIBRARY_CONNECTIONS}")
-        elif removed != "0":
-            problems.append(f"{path}: {removed} existing line(s) changed or removed; the ledger is append-only")
+            continue
+        old = _git_bytes(ledger_dir, "show", f"{base}:{path}") if status == "M" else b""
+        new = _git_bytes(ledger_dir, "show", f"HEAD:{path}")
+        if not new.startswith(old):
+            kind = "connections" if path == LIBRARY_CONNECTIONS else "the ledger"
+            problems.append(f"{path}: existing line(s) changed or removed; {kind} is append-only (every existing "
+                            "line must stay byte for byte as it was, and new lines go at the end)")
+            continue
+        if is_shard:
+            try:
+                added = new[len(old):].decode("utf-8")
+            except UnicodeDecodeError:
+                problems.append(f"{path}: the added lines are not UTF-8 text")
+                continue
+            lines += [(path, ln) for ln in added.splitlines() if ln.strip()]
     if problems:
         return [], problems
-    current = ""
-    for raw in _git(ledger_dir, "diff", "-U0", "--no-renames", base, "HEAD", "--", "ledger").splitlines():
-        if raw.startswith("+++ "):
-            current = raw[6:]
-        elif raw.startswith("+"):
-            lines.append((current, raw[1:]))
     recs = []
     for i, (path, line) in enumerate(lines, start=1):
         if len(line.encode()) > MAX_LINE:
@@ -339,20 +490,36 @@ def check(rec: dict, workdir: Path) -> list[str]:
     return compare(theirs, ours)
 
 
-def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None = None) -> dict:
+def pull_request_author(given: str | None = None) -> str | None:
+    """The author of the pull request being re-judged: given, or from the environment CI sets
+    (NULLIUS_PR_AUTHOR, set by the ledger's workflow from the pull request, else GITHUB_ACTOR)."""
+    return given or os.environ.get("NULLIUS_PR_AUTHOR") or os.environ.get("GITHUB_ACTOR") or None
+
+
+def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None = None,
+            pr_author: str | None = None, trusted: bool = False) -> dict:
     """What CI runs on a submission. With `base`: the records added since that commit, plus the
-    append-only rule. Without: every record in the ledger."""
+    append-only rule, and each record's contributor must be the pull request's author when that is known
+    (`pr_author`, or the environment: see pull_request_author). Without: every record in the ledger.
+    Every record's free text (reason, rationale, name, ...) and time are checked either way (text_problems)."""
     ledger_dir = Path(ledger_dir)
     if base:
         recs, problems = submitted(ledger_dir, base)
         old = [json.loads(ln) for ln in _old_lines(ledger_dir, base)]
+        author = None if trusted else pull_request_author(pr_author)
     else:
         recs, problems, old = read(ledger_dir), [], []
+        author = None
     if only:                                             # one record: pack/id, e.g. hall-factor/R8
         pack_, _, id_ = only.partition("/")
         recs = [r for r in recs if r.get("pack") == pack_ and r.get("id") == id_]
         if not recs:
             raise LedgerError(f"no record {only} in the ledger")
+    times = [r["time"] for r in old if _parse_time(r.get("time")) is not None]
+    first = min(times, key=_parse_time) if times else None
+    for rec in recs:
+        problems += [f"record {str(rec.get('pack'))[:40]}/{str(rec.get('id'))[:40]}: {p}"
+                     for p in text_problems(rec, first, author)]
     rows, seen = [], {}
     for r in old:
         seen.setdefault(r["fingerprint"], set()).add(r["verdict"])
@@ -369,7 +536,7 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None 
                      "verdict": rec.get("verdict"), "result": kind, "conflict": conflict, "differences": diffs[:8]})
     if base:
         _scrutinize_findings(ledger_dir, recs, rows, old, Path(workdir))
-    lib = check_library(ledger_dir, base) if not only else {"specs": [], "connections": [], "problems": []}
+    lib = check_library(ledger_dir, base, trusted) if not only else {"specs": [], "connections": [], "problems": []}
     problems = problems + lib["problems"]
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
     counts["library specs"] = len(lib["specs"])

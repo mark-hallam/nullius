@@ -182,6 +182,13 @@ def main(argv=None):
     rj.add_argument("--base", default=None, help="only records added since this commit (and the append-only rule)")
     rj.add_argument("--out", type=Path)
     rj.add_argument("--record", default=None, metavar="PACK/ID", help="re-judge one record only, e.g. hall-factor/R8")
+    rj.add_argument("--pr-author", default=None, metavar="LOGIN",
+                    help="with --base: every submitted record's contributor must be this GitHub login "
+                         "(default: $NULLIUS_PR_AUTHOR, else $GITHUB_ACTOR)")
+    rj.add_argument("--trusted-push", action="store_true",
+                    help="a push to the protected main branch by its maintainer (CI sets this only on push, never on a "
+                         "pull request): maintainer review blocks are allowed and contributors are not matched; "
+                         "every other check still runs")
     a = ap.parse_args(argv)
 
     if a.cmd == "packs":
@@ -342,7 +349,7 @@ def main(argv=None):
         from . import ledger
         out = a.out or Path("runs") / "rejudge" / time.strftime("%Y%m%d-%H%M%S")
         try:
-            result = ledger.rejudge(a.ledger, a.base, out, only=a.record)
+            result = ledger.rejudge(a.ledger, a.base, out, only=a.record, pr_author=a.pr_author, trusted=a.trusted_push)
         except ledger.LedgerError as exc:
             print(f"could not re-judge: {exc}")
             return 1

@@ -92,10 +92,15 @@ def claude(prompt: str, log: Path, model: str | None) -> str:
     binary = os.environ.get("CLAUDE_REAL_BIN", str(Path.home() / ".local/bin/claude"))
     env = {"HOME": str(Path.home()), "USER": os.environ.get("USER", ""), "TERM": "dumb",
            "PATH": f"{Path(binary).parent}:/opt/homebrew/bin:/usr/bin:/bin"}
-    cmd = [binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", SYSTEM]
+    # no tools, no MCP servers, nothing approved up front, standard input closed, in an empty folder
+    cmd = [binary, "-p", prompt, "--output-format", "json", "--append-system-prompt", SYSTEM, "--tools", "",
+           "--permission-mode", "dontAsk", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}']
     if model:
         cmd += ["--model", model]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, env=env, cwd=str(log.parent))
+    empty = log.parent / "empty"
+    empty.mkdir(exist_ok=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, env=env, cwd=str(empty),
+                          stdin=subprocess.DEVNULL)
     out = json.loads(proc.stdout)
     with open(log, "a") as fh:
         fh.write(json.dumps({"time": time.strftime("%F %T"), "cost_usd": out.get("total_cost_usd"),
@@ -113,9 +118,10 @@ def cursor(prompt: str, log: Path, model: str | None) -> str:
            "PATH": f"{Path(binary).parent}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"}
     empty = log.parent / "empty"
     empty.mkdir(exist_ok=True)
-    cmd = [binary, "-p", "--trust", "--mode", "ask", "--output-format", "json", "--model", model or "grok-4.7-xhigh",
-           SYSTEM + "\n\n" + prompt]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, env=env, cwd=str(empty))
+    cmd = [binary, "-p", "--trust", "--mode", "ask", "--sandbox", "enabled", "--output-format", "json",
+           "--model", model or "grok-4.7-xhigh", "--workspace", str(empty), SYSTEM + "\n\n" + prompt]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, env=env, cwd=str(empty),
+                          stdin=subprocess.DEVNULL)
     try:
         out = json.loads(proc.stdout)
     except ValueError:
