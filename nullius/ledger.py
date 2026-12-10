@@ -198,6 +198,25 @@ def _parse_time(t) -> datetime | None:
     return when if when.tzinfo is not None else None
 
 
+def free_text_problems(key: str, v, limit: int) -> list[str]:
+    """Every way one piece of free text breaks the rules: not text, too long, characters that are not printable text
+    (control, zero-width, bidirectional), an HTML tag, or a markdown link to anything but an https address."""
+    if not isinstance(v, str):
+        return [f"{key} must be text"]
+    out = []
+    if len(v) > limit:
+        out.append(f"{key} is {len(v)} characters; the limit is {limit}")
+    bad = sorted({f"U+{ord(c):04X}" for c in v if unicodedata.category(c) in _BAD_CATEGORIES})
+    if bad:
+        out.append(f"{key} contains characters that are not printable text ({', '.join(bad[:5])})")
+    if _TAG.search(v):
+        out.append(f"{key} contains an HTML tag")
+    targets = _MD_LINK.findall(v) + _MD_REF.findall(v)
+    if any(not t.lower().startswith("https://") for t in targets):
+        out.append(f"{key} contains a markdown link to something other than an https address")
+    return out
+
+
 def text_problems(rec: dict, first: str | None = None, author: str | None = None,
                   now: datetime | None = None) -> list[str]:
     """Every way a record's free text breaks the rules: too long, not plain printable text (control, zero-width or
@@ -208,20 +227,7 @@ def text_problems(rec: dict, first: str | None = None, author: str | None = None
     for key, limit in TEXT_LIMITS.items():
         if key not in rec or rec[key] is None:
             continue
-        v = rec[key]
-        if not isinstance(v, str):
-            out.append(f"{key} must be text")
-            continue
-        if len(v) > limit:
-            out.append(f"{key} is {len(v)} characters; the limit is {limit}")
-        bad = sorted({f"U+{ord(c):04X}" for c in v if unicodedata.category(c) in _BAD_CATEGORIES})
-        if bad:
-            out.append(f"{key} contains characters that are not printable text ({', '.join(bad[:5])})")
-        if _TAG.search(v):
-            out.append(f"{key} contains an HTML tag")
-        targets = _MD_LINK.findall(v) + _MD_REF.findall(v)
-        if any(not t.lower().startswith("https://") for t in targets):
-            out.append(f"{key} contains a markdown link to something other than an https address")
+        out += free_text_problems(key, rec[key], limit)
     when = _parse_time(rec.get("time"))
     if when is None:
         out.append(f"time {str(rec.get('time'))[:40]!r} is not an ISO time with a time zone")
@@ -286,6 +292,7 @@ def _git(ledger_dir: Path, *args: str) -> str:
 
 LIBRARY_SPECS = "library/specs/"
 LIBRARY_CONNECTIONS = "library/connections.jsonl"
+LIBRARY_REVIEWS = "library/reviews/"     # contributed reviews, one append-only file per spec (nullius.contribute)
 SPEC_PATH = re.compile(r"library/specs/([a-z0-9-]{3,60})/([a-z0-9-]{3,60})\.json")
 REGULAR = ("100644", "100755")       # git modes of an ordinary file; a link or a submodule is refused
 
@@ -298,7 +305,8 @@ def _git_bytes(ledger_dir: Path, *args: str) -> bytes:
 
 
 def _protected(path: str) -> bool:
-    return path.startswith(LIBRARY_SPECS) or path.startswith("ledger/") or path == LIBRARY_CONNECTIONS
+    return (path.startswith(LIBRARY_SPECS) or path.startswith("ledger/") or path == LIBRARY_CONNECTIONS
+            or path.startswith(LIBRARY_REVIEWS))
 
 
 def _changes(ledger_dir: Path, base: str) -> list[tuple[str, str, str, list[str]]]:
@@ -344,12 +352,14 @@ def _spec_path_problems(path: str, data: dict) -> list[str]:
     return out
 
 
-def check_library(ledger_dir: Path, base: str | None, trusted: bool = False) -> dict:
+def check_library(ledger_dir: Path, base: str | None, trusted: bool = False, author: str | None = None) -> dict:
     """Formula-library changes: every added or changed spec must pass its six checks again, sit at
     library/specs/<field>/<id>.json, and have an id no other spec has; a submitted spec may not carry the maintainers'
     `_checked` block; every added connection that claims to hold must hold again at 50 digits.
-    Without base: everything in the library."""
+    A submitted spec may credit its contributor ('contributor': the pull request's author, on a new spec only; a changed
+    spec keeps the block it had). Without base: everything in the library."""
     from . import connect
+    from .contribute import contributor_problems
     from .spec import Spec
     ledger_dir = Path(ledger_dir)
     if base:
@@ -357,7 +367,9 @@ def check_library(ledger_dir: Path, base: str | None, trusted: bool = False) -> 
                    .splitlines() if p.startswith(LIBRARY_SPECS) and p.endswith(".json")]
         new_lines = [raw[1:] for raw in _git(ledger_dir, "diff", "-U0", base, "HEAD", "--", LIBRARY_CONNECTIONS)
                      .splitlines() if raw.startswith("+") and not raw.startswith("+++")]
+        added = set(_git(ledger_dir, "diff", "--name-only", "--no-renames", "--diff-filter=A", base, "HEAD").splitlines())
     else:
+        added = set()
         changed = sorted(str(p.relative_to(ledger_dir)) for p in (ledger_dir / LIBRARY_SPECS).glob("**/*.json"))
         path = ledger_dir / LIBRARY_CONNECTIONS
         new_lines = path.read_text().splitlines() if path.exists() else []
@@ -377,6 +389,14 @@ def check_library(ledger_dir: Path, base: str | None, trusted: bool = False) -> 
             if base and not trusted and "_checked" in data:
                 failed.append("a submitted spec may not carry a '_checked' block (only the maintainers' pipeline "
                               "writes it)")
+            if base and not trusted:
+                before = None
+                if p not in added:
+                    try:
+                        before = json.loads(_git_bytes(ledger_dir, "show", f"{base}:{p}"))
+                    except (LedgerError, ValueError):
+                        before = None
+                failed += contributor_problems(data, before if isinstance(before, dict) else None, author, p in added)
             r = Spec(data, ledger_dir / p).validate()
             failed += [c["check"] + (f" ({c['note']})" if c["check"].startswith("id, fields") else "")
                        for c in r["checks"] if not c["passed"]]
@@ -403,6 +423,89 @@ def check_library(ledger_dir: Path, base: str | None, trusted: bool = False) -> 
     return {"specs": specs, "connections": conns, "problems": problems}
 
 
+def check_reviews(ledger_dir: Path, base: str | None, author: str | None = None) -> dict:
+    """Contributed reviews (library/reviews/<spec id>.jsonl, format in nullius.contribute): every added line must be a
+    well-formed review of a spec already in the library and unchanged by this change, by the pull request's author, at
+    most one per reviewer per version of a spec, and every outcome it records must be what Nullius computes again. The
+    append-only rule for these files is checked by submitted(). Without base: every review line in the library."""
+    from .contribute import MAX_REVIEW_LINE, MAX_REVIEWS, REVIEW_PATH, check_review
+    ledger_dir = Path(ledger_dir)
+    problems, rows, todo = [], [], []          # todo: (path, old lines, added lines)
+    if base:
+        for status, _, new_mode, paths in _changes(ledger_dir, base):
+            path = paths[-1]
+            if status not in "AM" or not REVIEW_PATH.fullmatch(path) or new_mode not in REGULAR:
+                continue
+            old = _git_bytes(ledger_dir, "show", f"{base}:{path}") if status == "M" else b""
+            new = _git_bytes(ledger_dir, "show", f"HEAD:{path}")
+            if not new.startswith(old):
+                continue                          # refused by submitted(): existing lines changed
+            try:
+                added = new[len(old):].decode("utf-8")
+            except UnicodeDecodeError:
+                problems.append(f"{path}: the added lines are not UTF-8 text")
+                continue
+            todo.append((path, old.decode("utf-8", "replace").splitlines(), added.splitlines()))
+    else:
+        for f in sorted((ledger_dir / LIBRARY_REVIEWS).glob("*.jsonl")):
+            todo.append((str(f.relative_to(ledger_dir)), [], f.read_text().splitlines()))
+    if base and sum(len([x for x in a if x.strip()]) for _, _, a in todo) > MAX_REVIEWS:
+        problems.append(f"more than {MAX_REVIEWS} reviews in one submission")
+    ids = _spec_ids(ledger_dir)
+    for path, old_lines, added in todo:
+        sid = REVIEW_PATH.fullmatch(path).group(1)
+        where = ids.get(sid) or []
+        if len(where) != 1:
+            problems.append(f"{path}: there is no spec {sid!r} in the library to review")
+            continue
+        spec_path = where[0]
+        spec_now = (ledger_dir / spec_path).read_bytes()
+        if base:
+            try:
+                spec_then = _git_bytes(ledger_dir, "show", f"{base}:{spec_path}")
+            except LedgerError:
+                problems.append(f"{path}: the spec {sid!r} is new in this change; a review is of a spec already in the "
+                                "library")
+                continue
+            if spec_then != spec_now:
+                problems.append(f"{path}: the spec {sid!r} changes in this same change; a review is of the spec as "
+                                "it is in the library")
+                continue
+        seen = set()
+        for ln in old_lines:
+            try:
+                o = json.loads(ln)
+                seen.add((str(o.get("reviewer", "")).lower(), o.get("spec_sha256")))
+            except (ValueError, AttributeError):
+                pass
+        for n, line in enumerate((x for x in added if x.strip()), start=1):
+            w = f"{path} review {n}"
+            if len(line.encode()) > MAX_REVIEW_LINE:
+                problems.append(f"{w}: larger than {MAX_REVIEW_LINE} bytes")
+                continue
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                problems.append(f"{w}: not JSON")
+                continue
+            if isinstance(rec, dict) and rec.get("spec") != sid:
+                problems.append(f"{w}: a review of {str(rec.get('spec'))[:60]!r} filed under {sid!r}")
+                continue
+            bad, computed = check_review(rec, spec_now, author=author)
+            if not bad:
+                key = (rec["reviewer"].lower(), rec["spec_sha256"])
+                if key in seen:
+                    bad.append(f"{rec['reviewer']} has already reviewed this version of {sid!r}")
+                seen.add(key)
+            if bad:
+                problems += [f"{w}: {b}" for b in bad]
+                continue
+            outs = [o for o in computed["issues"] if o] + computed["checks"]
+            rows.append({"spec": sid, "reviewer": rec["reviewer"], "model": rec["model"], "verdict": rec["verdict"],
+                         **{k: outs.count(k) for k in ("stands", "refuted", "confirmed", "contradicted", "untested")}})
+    return {"reviews": rows, "problems": problems}
+
+
 def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
     """Records added since `base`, and every way the change breaks the append-only rule: a submission may add
     records to the end of ledger/<pack>/*.jsonl, lines to the end of the connections file, and add or change specs;
@@ -416,7 +519,7 @@ def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
                             + ("; specs and ledger records are never moved" if any(map(_protected, paths)) else ""))
             continue
         if status == "D":
-            problems.append(f"{path}: deleted; " + ("specs, connections and ledger records are never removed"
+            problems.append(f"{path}: deleted; " + ("specs, connections, reviews and ledger records are never removed"
                                                     if _protected(path) else "a submission may only add data"))
             continue
         if status not in "AM" or new_mode not in REGULAR:
@@ -425,15 +528,18 @@ def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
         parts = Path(path).parts
         if path.startswith(LIBRARY_SPECS) and path.endswith(".json"):
             continue                                 # a library spec: checked by check_library()
+        from .contribute import REVIEW_PATH
         is_shard = len(parts) == 3 and parts[0] == "ledger" and path.endswith(".jsonl")
-        if not (is_shard or path == LIBRARY_CONNECTIONS):
+        is_review = REVIEW_PATH.fullmatch(path) is not None
+        if not (is_shard or is_review or path == LIBRARY_CONNECTIONS):
             problems.append(f"{path}: a submission may only add records under ledger/<pack>/, specs under "
-                            f"{LIBRARY_SPECS} and connections to {LIBRARY_CONNECTIONS}")
+                            f"{LIBRARY_SPECS}, reviews to {LIBRARY_REVIEWS}<spec id>.jsonl and connections to "
+                            f"{LIBRARY_CONNECTIONS}")
             continue
         old = _git_bytes(ledger_dir, "show", f"{base}:{path}") if status == "M" else b""
         new = _git_bytes(ledger_dir, "show", f"HEAD:{path}")
         if not new.startswith(old):
-            kind = "connections" if path == LIBRARY_CONNECTIONS else "the ledger"
+            kind = ("connections" if path == LIBRARY_CONNECTIONS else "a review file" if is_review else "the ledger")
             problems.append(f"{path}: existing line(s) changed or removed; {kind} is append-only (every existing "
                             "line must stay byte for byte as it was, and new lines go at the end)")
             continue
@@ -536,11 +642,14 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None 
                      "verdict": rec.get("verdict"), "result": kind, "conflict": conflict, "differences": diffs[:8]})
     if base:
         _scrutinize_findings(ledger_dir, recs, rows, old, Path(workdir))
-    lib = check_library(ledger_dir, base, trusted) if not only else {"specs": [], "connections": [], "problems": []}
-    problems = problems + lib["problems"]
+    lib = check_library(ledger_dir, base, trusted, author) if not only else {"specs": [], "connections": [], "problems": []}
+    rev = check_reviews(ledger_dir, base, author) if not only else {"reviews": [], "problems": []}
+    problems = problems + lib["problems"] + rev["problems"]
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
     counts["library specs"] = len(lib["specs"])
     counts["library connections"] = len(lib["connections"])
+    counts["reviews"] = len(rev["reviews"])
+    counts["confirmed objections"] = sum(r["stands"] + r["contradicted"] for r in rev["reviews"])
     counts["verdict conflicts"] = sum(r["conflict"] for r in rows)
     counts["findings"] = sum(bool(r.get("finding")) for r in rows)
     counts["new formulas"] = sum(r.get("finding") == "new formula" for r in rows)
@@ -548,7 +657,7 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None 
     counts["findings that fail the extra checks"] = sum(r.get("finding") == "failed" for r in rows)
     return {"passed": not problems and all(r["result"] != "does not reproduce" for r in rows)
                       and not counts["findings that fail the extra checks"],
-            "problems": problems, "records": rows, "counts": counts, "library": lib}
+            "problems": problems, "records": rows, "counts": counts, "library": lib, "reviews": rev}
 
 
 def _scrutinize_findings(ledger_dir: Path, recs: list[dict], rows: list[dict], old: list[dict], workdir: Path):
@@ -627,6 +736,16 @@ def summary(result: dict) -> str:
         lines += [f"Formula library: {c.get('library specs', 0)} spec(s) checked again (units, 30 vs 50 digits, limits, "
                   f"published values, anchoring), {c.get('library connections', 0)} connection(s) re-verified to 50 "
                   "digits.", ""]
+    if c.get("reviews"):
+        lines += [f"Reviews: {c['reviews']} contributed review(s), every test computed again; "
+                  f"{c.get('confirmed objections', 0)} objection(s) confirmed by computation"
+                  + (" (the spec does not give the reviewer's value or law: a maintainer should look at it)."
+                     if c.get("confirmed objections") else "."), ""]
+        for r in result.get("reviews", {}).get("reviews", []):
+            lines.append(f"- review of `{r['spec']}` by {r['reviewer']} ({r['model']}): {r['verdict']}; checks confirmed "
+                         f"{r['confirmed']}, contradicted {r['contradicted']}; objections standing {r['stands']}, "
+                         f"refuted {r['refuted']}")
+        lines.append("")
     lines += [f"- **Not accepted:** {p}" for p in result["problems"]]
     if result["records"]:
         lines += ["| pack | law | verdict | result |", "|---|---|---|---|"]
