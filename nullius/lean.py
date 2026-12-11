@@ -89,8 +89,10 @@ def to_lean(expr: sp.Expr, names: dict) -> str:
 def body(title: str, target, rhs: sp.Expr, decls: list) -> str:
     """Lean declarations for one candidate (no namespace, no theorem). decls: (Symbol, dim, description)."""
     names = {sym: f"q_{sym.name}" for sym, _, _ in decls}
-    title = re.sub(r"\s+", " ", title).replace("-/", "- /")
-    lines = [f"/- {title} -/", "-- Declared quantities. Dimension = exponents of (kg, m, s, A, K, mol, cd)."]
+    # A line comment: a block comment nests in Lean 4, so a '/-' in a candidate's name would leave it open and
+    # comment out every later candidate in the batch. Whitespace (newlines too) is collapsed to one space.
+    title = re.sub(r"\s+", " ", title)
+    lines = [f"-- {title}", "-- Declared quantities. Dimension = exponents of (kg, m, s, A, K, mol, cd)."]
     for sym, d, desc in decls:
         lines.append(f'def {names[sym]} : Ex := .q "{sym.name}" {_dim(d)}  -- {re.sub(r"\s+", " ", desc)}')
     lines += [f"def lhs : Ex := {names[target]}", f"def rhs : Ex := {to_lean(rhs, names)}"]
@@ -109,6 +111,31 @@ def _key(body_text: str) -> str:
     return hashlib.sha256((_FORMAT + "\0" + lean_version() + "\0" + KERNEL + "\0" + body_text).encode()).hexdigest()
 
 
+def _cached(p: Path):
+    """A cached verdict, or None: a missing, unreadable or malformed entry is a miss (it is decided again)."""
+    try:
+        v = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None
+    if isinstance(v, list) and len(v) == 2 and v[0] in (True, False, None) and isinstance(v[1], str):
+        return tuple(v)
+    return None
+
+
+def _store(p: Path, value) -> None:
+    """Write a cache entry atomically (a unique temporary file, then a rename), so no reader sees half a file."""
+    import tempfile
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=p.stem, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(value))
+        os.replace(tmp, p)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
 def check_many(bodies: list[str], workdir: Path, timeout: float | None = None) -> list[tuple[bool | None, str]]:
     """Decide every body in one Lean process. Returns (holds, Lean output) per body: holds is True if Lean
     proved `homogeneous lhs rhs = true`, False if it proved `= false`, None if it could prove neither."""
@@ -120,8 +147,9 @@ def check_many(bodies: list[str], workdir: Path, timeout: float | None = None) -
     todo = []
     for i, b in enumerate(bodies):
         p = cache_dir() / f"{_key(b)}.json"
-        if use_cache and p.exists():
-            results[i] = tuple(json.loads(p.read_text()))
+        hit = _cached(p) if use_cache else None
+        if hit is not None:
+            results[i] = hit
         else:
             todo.append(i)
     if not todo:
@@ -180,8 +208,7 @@ def check_many(bodies: list[str], workdir: Path, timeout: float | None = None) -
             out = f"proved {NAME[holds]}; {axioms[(ns, NAME[holds])]}\nopposite statement refuted: {why}"
         results[i] = (holds, out.strip() or "Lean produced no verdict")
         if use_cache and (holds is not None or errs):  # never cache an unexplained failure (e.g. Lean crashed)
-            cache_dir().mkdir(parents=True, exist_ok=True)
-            (cache_dir() / f"{_key(bodies[i])}.json").write_text(json.dumps(results[i]))
+            _store(cache_dir() / f"{_key(bodies[i])}.json", results[i])
     return results
 
 
