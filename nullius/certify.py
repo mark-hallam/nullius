@@ -1281,7 +1281,12 @@ def root(F, Fz, Fp, p, start, refine: int = 3):
         if not d.is_finite() or not d.imag.contains(0) or d.real.contains(0):
             raise ValueError("the derivative of the equation may vanish on the interval")
         m = acb(Z.mid())
-        N = (m - F(m, P) / acb(d.real)).real
+        fm = F(m, P)
+        # The theorem is about a real equation: the residual at the (real) midpoint must be real. Taking .real of a
+        # complex residual would invent a real root where there is none.
+        if not fm.is_finite() or not fm.imag.contains(0):
+            raise ValueError("the equation is not real at the midpoint of the interval")
+        N = m.real - fm.real / d.real
         if not N.is_finite():
             raise ValueError("the Newton step is not enclosed")
         if i == 0 and not (N.lower() > Z.lower() and N.upper() < Z.upper()):
