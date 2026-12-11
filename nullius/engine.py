@@ -33,6 +33,12 @@ class Sym:
     value: float | None = None  # constants only
 
 
+# A simulation check's prediction must be pinned down by the data: its uncertainty from the fitted constants may be at
+# most this fraction of the value. (Every law on record that passes has at most 0.042; a constant the data cannot see
+# gives an uncertainty of thousands of times the value, which would otherwise widen the check to pass anything.)
+MAX_REL_SIGMA = 0.1
+
+
 @dataclass
 class Check:
     """One simulation / limit test: candidate prediction vs trusted reference."""
@@ -49,8 +55,14 @@ class Check:
 
     @property
     def passed(self) -> bool:
-        ok = math.isfinite(self.predicted) and math.isfinite(self.reference)
-        return ok and abs(self.predicted - self.reference) <= self.tol * abs(self.reference) + 3 * self.sigma_pred
+        """Within tol, widened by three times the prediction's own uncertainty. A prediction whose uncertainty is
+        not finite, or larger than MAX_REL_SIGMA of the value, predicts nothing (its fitted constants are not pinned
+        down by the data): the check is not performed, so it fails."""
+        if not all(math.isfinite(x) for x in (self.predicted, self.reference, self.tol, self.sigma_pred)):
+            return False
+        if self.sigma_pred < 0 or self.sigma_pred > MAX_REL_SIGMA * abs(self.reference):
+            return False
+        return abs(self.predicted - self.reference) <= self.tol * abs(self.reference) + 3 * self.sigma_pred
 
 
 @dataclass
