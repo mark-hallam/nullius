@@ -201,6 +201,18 @@ def _rebuild(e):
     return e.func(*[_rebuild(a) for a in e.args]) if e.args else e
 
 
+# A limit or published value checks the definition only to its tolerance: one large enough passes anything. The caps
+# are the loosest any library spec uses (a limit's asymptotic form to 10%, a published value to 30%).
+MAX_LIMIT_TOLERANCE, MAX_VALUE_TOLERANCE = 0.1, 0.3
+
+
+def _tolerance(x, cap: float) -> float:
+    """A stated tolerance: a finite number above zero and at most cap, or a SpecError (the check fails)."""
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not (0 < x <= cap):
+        raise SpecError(f"tolerance {str(x)[:40]} must be a number above 0 and at most {cap:g}")
+    return float(x)
+
+
 # ------------------------------------------------------------------------------------------------- the spec
 class Spec:
     def __init__(self, data: dict, path: Path | None = None):
@@ -323,7 +335,7 @@ class Spec:
                 f = X.evaluate(X.parse(lim["form"], self.names), self.env({**lim["at"], **self.value(lim["at"])[0]}))
                 with mp.workdps(40):
                     rel = float(abs(f / y - 1))
-                tol = float(lim.get("tolerance", 1e-3))
+                tol = _tolerance(lim.get("tolerance", 1e-3), MAX_LIMIT_TOLERANCE)
                 add(f"limit: {lim.get('name', '')}", rel <= tol, f"form vs exact {rel:.2e} (allowed {tol:g})")
             except Exception as exc:  # noqa: BLE001
                 add(f"limit: {lim.get('name', '')}", False, str(exc)[:200])
@@ -332,7 +344,7 @@ class Spec:
             try:
                 _, y = self.value(kv["at"], digits[0])
                 rel = float(abs(y / mp.mpf(kv["value"]) - 1))
-                tol = float(kv.get("tolerance", 1e-4))
+                tol = _tolerance(kv.get("tolerance", 1e-4), MAX_VALUE_TOLERANCE)
                 add(f"published value ({kv.get('source', 'no source')})", rel <= tol and bool(kv.get("source")),
                     f"exact {mp.nstr(y, 10)} vs published {kv['value']} ({rel:.1e}, allowed {tol:g})")
             except Exception as exc:  # noqa: BLE001
