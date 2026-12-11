@@ -103,6 +103,34 @@ REL = 1e-6                                          # every number reproduces to
 NEAR_ZERO = {"rel_err": 1e-12, "p_value": 1e-12}    # tiny by nature: compared on an absolute floor
 
 
+def _pair(x) -> tuple[float, float] | None:
+    """A fitted constant as recorded, [value, uncertainty] with both finite numbers; None if it is anything else."""
+    if not isinstance(x, (list, tuple)) or len(x) != 2:
+        return None
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in x):
+        return None
+    return float(x[0]), float(x[1])
+
+
+def _compare_fitted(a, b, path: str) -> list[str]:
+    """Every fitted constant in both, the same names on each side, each [value, uncertainty] of finite numbers."""
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        return [f"{path}: not an object of fitted constants"]
+    if set(a) != set(b):
+        return [f"{path}: constants differ {sorted(map(str, set(a) ^ set(b)))}"]
+    out = []
+    for name in a:
+        pa, pb = _pair(a[name]), _pair(b[name])
+        if pa is None or pb is None:
+            out.append(f"{path}.{name}: not [value, uncertainty] as finite numbers ({str(a[name])[:60]} vs "
+                       f"{str(b[name])[:60]})")
+            continue
+        (va, sa), (vb, sb) = pa, pb
+        if abs(va - vb) > 1e-3 * max(sa, sb) + REL * abs(va) or not math.isclose(sa, sb, rel_tol=1e-3):
+            out.append(f"{path}.{name}: {va}±{sa} vs {vb}±{sb}")
+    return out
+
+
 def compare(a, b, path: str = "", key: str = "") -> list[str]:
     """Differences between two verdict structures that matter. Fitted constants must agree to 0.1% of their
     uncertainty (they only reproduce to the optimiser's tolerance); summaries are derived text, skipped."""
@@ -115,10 +143,7 @@ def compare(a, b, path: str = "", key: str = "") -> list[str]:
             if k in ("summary", "reason"):
                 continue
             if k == "fitted":
-                for name, (va, sa) in a[k].items():
-                    vb, sb = b[k][name]
-                    if abs(va - vb) > 1e-3 * max(sa, sb) + REL * abs(va) or not math.isclose(sa, sb, rel_tol=1e-3):
-                        out.append(f"{path}.fitted.{name}: {va}±{sa} vs {vb}±{sb}")
+                out += _compare_fitted(a[k], b[k], f"{path}.fitted")
                 continue
             out += compare(a[k], b[k], f"{path}.{k}", k)
     elif isinstance(a, list) and isinstance(b, list):
