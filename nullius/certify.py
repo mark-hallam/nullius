@@ -834,6 +834,16 @@ def _up(x: arb) -> float:
     return math.nextafter(float(x.upper()), math.inf)
 
 
+def _down(x: arb) -> float:
+    """The largest float that is certainly not above the ball: its lower end rounded toward minus infinity (a proven
+    lower bound must round down just as a proven upper bound rounds up; float() rounds to nearest, up half the time)."""
+    lo = x.lower()
+    d = float(lo)
+    if math.isfinite(d) and arb(d) > lo:
+        d = math.nextafter(d, -math.inf)
+    return d
+
+
 def prove(pure_entry: dict, formula: dict, bound: float, sweep: tuple[str, float, float], fixed: dict,
           max_pieces: int = 20000, seconds: float = 600, order: int = ORDER, scout: int = 33) -> dict:
     """Prove |formula / exact - 1| <= bound for the swept variable in [lo, hi], the other inputs at `fixed`.
@@ -854,9 +864,9 @@ def prove(pure_entry: dict, formula: dict, bound: float, sweep: tuple[str, float
 
     def refuted(at: arb, here: arb) -> dict:
         return {"proven": False, "refuted": True, "pieces_accepted": accepted,
-                "error_at_least": float(here.lower()), "witness": {name: float(at.mid())},
+                "error_at_least": _down(here), "witness": {name: float(at.mid())},
                 "reason": f"the bound is false: at {name} = {float(at.mid()):.12g} the error is at least "
-                          f"{float(here.lower()):.6g}"}
+                          f"{_down(here):.6g}"}
     # first the error at single points, each a proven value: the two ends and points spread evenly and (for a
     # positive range) geometrically between them. A bound that is false is usually refuted here, at once.
     span, steps = arb(hi) - arb(lo), max(scout - 1, 1)
@@ -876,7 +886,7 @@ def prove(pure_entry: dict, formula: dict, bound: float, sweep: tuple[str, float
         if time.time() - start > seconds or accepted + len(pieces) > max_pieces:
             return {"proven": False, "reason": f"not settled within {seconds:g} s / {max_pieces} pieces",
                     "pieces_accepted": accepted, "pieces_left": len(pieces),
-                    "error_at_least": float(least.lower())}
+                    "error_at_least": _down(least)}
         a, b = pieces.pop()
         c, r = (a + b) / 2, arb(((b - a) / 2).upper())
         try:
@@ -898,11 +908,11 @@ def prove(pure_entry: dict, formula: dict, bound: float, sweep: tuple[str, float
         if (b - a).upper() < arb(10) ** -30:
             return {"proven": False, "reason": f"a piece near {name} = {float(a.mid()):.6g} cannot be settled: the "
                     "bound is not met there, or the arithmetic cannot separate it", "pieces_accepted": accepted,
-                    "error_at_least": float(least.lower())}
+                    "error_at_least": _down(least)}
         m = (a + b) / 2
         pieces += [(a, m), (m, b)]
     return {"proven": True, "bound": bound, "largest_enclosed_error": _up(worst), "pieces": accepted,
-            "error_at_least": float(least.lower()), "order": order,
+            "error_at_least": _down(least), "order": order,
             "range": {name: [lo, hi]}, "fixed": fixed, "seconds": round(time.time() - start, 1)}
 
 
@@ -1395,7 +1405,7 @@ def prove_ratio(exact, approx, bound: float, box: dict, *, log=(), error=None, s
         while boxes:
             if time.time() - start > seconds or accepted + len(boxes) > max_boxes:
                 return {"proven": False, "reason": f"not settled within {seconds:g} s / {max_boxes} boxes",
-                        "boxes_accepted": accepted, "boxes_left": len(boxes), "error_at_least": float(least.lower()),
+                        "boxes_accepted": accepted, "boxes_left": len(boxes), "error_at_least": _down(least),
                         "witness": witness}
             b = boxes.pop()
             c = {k: (b[k][0] + b[k][1]) / 2 for k in names}
@@ -1409,8 +1419,8 @@ def prove_ratio(exact, approx, bound: float, box: dict, *, log=(), error=None, s
                 witness = {k: float((c[k].exp() if k in ev.log else c[k]).mid()) for k in names}
             if here is not None and here.lower() > bound:
                 return {"proven": False, "refuted": True, "boxes_accepted": accepted,
-                        "error_at_least": float(here.lower()), "witness": witness,
-                        "reason": f"the bound is false: at {witness} the error is at least {float(here.lower()):.6g}"}
+                        "error_at_least": _down(here), "witness": witness,
+                        "reason": f"the bound is false: at {witness} the error is at least {_down(here):.6g}"}
             if enc.is_finite() and enc.upper() <= bound:
                 accepted += 1
                 if enc.upper() > worst.upper():
@@ -1422,13 +1432,13 @@ def prove_ratio(exact, approx, bound: float, box: dict, *, log=(), error=None, s
                 if not float(r[k]) > min_width * max(1.0, abs(float(c[k].mid()))):
                     return {"proven": False, "reason": f"a box near {witness} cannot be settled: the bound is not met "
                             "there, or the arithmetic cannot separate it", "boxes_accepted": accepted,
-                            "error_at_least": float(least.lower()), "witness": witness}
+                            "error_at_least": _down(least), "witness": witness}
             m = c[k]
             lo_b, hi_b = dict(b), dict(b)
             lo_b[k], hi_b[k] = (b[k][0], m), (m, b[k][1])
             boxes += [lo_b, hi_b]
         return {"proven": True, "bound": bound, "largest_enclosed_error": _up(worst), "boxes": accepted,
-                "error_at_least": float(least.lower()), "witness": witness, "box": {k: list(box[k]) for k in names},
+                "error_at_least": _down(least), "witness": witness, "box": {k: list(box[k]) for k in names},
                 "log_scale": sorted(ev.log), "seconds": round(time.time() - start, 1)}
     finally:
         ctx.prec = old
@@ -1494,7 +1504,7 @@ def error_at(exact, approx, point: dict, *, log=(), error=None, prec: int = 128)
     try:
         ev = _Box(exact, approx, error, names, log)
         at = {k: (arb(repr(float(v))).log() if k in ev.log else arb(repr(float(v)))) for k, v in point.items()}
-        return float(ev.at(at).lower())
+        return _down(ev.at(at))
     finally:
         ctx.prec = old
 
