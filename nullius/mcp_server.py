@@ -39,6 +39,7 @@ def _runs() -> Path:
 
 
 def _session_dir(pack: str, session: str) -> Path:
+    _pack(pack)                                   # a known pack name only: never a path from the client
     safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in session)[:60] or "default"
     return _runs() / pack / safe
 
