@@ -291,7 +291,7 @@ class Hunt:
     # ---------------------------------------------------------------- the hunt
     def run(self, max_rounds: int | None = None, max_hours: float | None = None) -> dict:
         start, done, wait = self.clock(), 0, WAIT_FIRST
-        deadline = start + max_hours * 3600 if max_hours else None
+        deadline = start + max_hours * 3600 if max_hours is not None else None
         stop = self.out / "STOP"
         try:
             while True:
@@ -300,7 +300,7 @@ class Hunt:
                     break
                 if max_rounds is not None and done >= max_rounds:
                     break
-                if deadline and self.clock() >= deadline:
+                if deadline is not None and self.clock() >= deadline:
                     break
                 name = self.pick()
                 try:
@@ -318,7 +318,7 @@ class Hunt:
                     ps["failures"] += 1
                     self.note({"event": "error", "pack": name, "error": str(exc)[:500]})
                     if is_limit(exc) or ps["failures"] >= 3:
-                        pause = wait if not deadline else max(0, min(wait, deadline - self.clock()))
+                        pause = wait if deadline is None else max(0, min(wait, deadline - self.clock()))
                         self.log(f"{name}: {str(exc)[:160]} - waiting {pause / 60:.0f} min, then carrying on")
                         self.state["waits"] += 1
                         self.save()
