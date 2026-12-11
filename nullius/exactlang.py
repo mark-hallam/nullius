@@ -108,6 +108,15 @@ def free_names(e) -> set[str]:
 def _check(e, depth):
     if depth > MAX_DEPTH:
         raise ExactError("expression nested too deeply")
+    # Numbers are kept unevaluated here, but SymPy computes an exact numeric power the moment anything rebuilds it
+    # (9**9**9 has 369 million digits): every numeric subtree is bounded as in the referee's own language (units:
+    # integer powers up to MAX_EXP, exact values up to MAX_BITS bits).
+    if (e.is_Pow or e.is_Add or e.is_Mul) and not e.free_symbols:
+        from .units import DimError, _exact
+        try:
+            _exact(e)
+        except DimError as exc:
+            raise ExactError(str(exc)) from None
     if isinstance(e, sp.Function) and e.func.__name__ in FUNCTIONS:
         name, n = e.func.__name__, len(e.args)
         want = 1 if name in ONE_ARG else 2 if name in TWO_ARG else BINDING[name]
