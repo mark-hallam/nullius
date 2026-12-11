@@ -238,8 +238,9 @@ def text_problems(rec: dict, first: str | None = None, author: str | None = None
         start = _parse_time(first) if first else None
         if start is not None and when < start:
             out.append(f"time {rec['time']} is before the ledger's first record ({first})")
-    if author and rec.get("contributor") and str(rec["contributor"]).strip().lower() != author.strip().lower():
-        out.append(f"contributor {str(rec['contributor'])[:60]!r} is not the author of the pull request ({author})")
+    if author and (not isinstance(rec.get("contributor"), str)
+                   or rec["contributor"].strip().lower() != author.strip().lower()):
+        out.append(f"contributor {str(rec.get('contributor'))[:60]!r} is not the author of the pull request ({author})")
     return out
 
 
@@ -405,13 +406,22 @@ def check_library(ledger_dir: Path, base: str | None, trusted: bool = False, aut
         specs.append({"path": p, "passed": not failed, "failed": failed})
         if failed:
             problems.append(f"{p}: fails {', '.join(failed)}")
+    if sum(bool(x.strip()) for x in new_lines) > MAX_RECORDS:
+        problems.append(f"more than {MAX_RECORDS} connections in one submission")
     for i, line in enumerate(new_lines, start=1):
         if not line.strip():
+            continue
+        if len(line.encode()) > MAX_LINE:
+            problems.append(f"connection {i}: larger than {MAX_LINE} bytes")
             continue
         try:
             c = json.loads(line)
         except ValueError:
             problems.append(f"connection {i}: not JSON")
+            continue
+        bad = connection_problems(c)
+        if bad:
+            problems += [f"connection {i}: {b}" for b in bad]
             continue
         if c.get("verdict") == "holds":
             v = connect.verify(c, seed=f"{c.get('lhs')}|{c.get('rhs')}")
@@ -421,6 +431,33 @@ def check_library(ledger_dir: Path, base: str | None, trusted: bool = False, aut
                 problems.append(f"connection {i} ({c.get('a')} ~ {c.get('b')}) claims to hold but does not: "
                                 f"{v.get('note') or v.get('largest_difference')}")
     return {"specs": specs, "connections": conns, "problems": problems}
+
+
+CONNECTION_VERDICTS = {"holds", "fails", "unreadable", "trivial"}
+
+
+def connection_problems(c) -> list[str]:
+    """Every way one line of the connections file is malformed, whatever its verdict: not an object, ends that are
+    not library ids, an unknown verdict, or any text in it (at any depth) that breaks the free-text rules."""
+    from .spec import is_name
+    if not isinstance(c, dict):
+        return ["not a JSON object"]
+    out = [f"{k} {str(c.get(k))[:60]!r} must be a library id" for k in ("a", "b") if not is_name(c.get(k))]
+    if c.get("verdict") not in CONNECTION_VERDICTS:
+        out.append(f"verdict {str(c.get('verdict'))[:40]!r} must be one of {sorted(CONNECTION_VERDICTS)}")
+
+    def walk(x, where):
+        if isinstance(x, str):
+            out.extend(free_text_problems(where, x, 4000))
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                walk(str(k), f"{where} key")
+                walk(v, f"{where}.{k}"[:80])
+        elif isinstance(x, list):
+            for j, v in enumerate(x):
+                walk(v, f"{where}[{j}]"[:80])
+    walk(c, "connection")
+    return out
 
 
 def check_reviews(ledger_dir: Path, base: str | None, author: str | None = None) -> dict:
@@ -672,7 +709,9 @@ def _scrutinize_findings(ledger_dir: Path, recs: list[dict], rows: list[dict], o
     problems = json.loads(meta.read_text()).get("problems", {}) if meta.exists() else {}
     in_use: dict[str, tuple[float, int]] = {}
     survivors: dict[str, list[tuple[float, int]]] = {}
-    for r in old + recs:
+    # The formula in use is what the ledger already holds (old). A submitted record is never the baseline it is
+    # compared with: its id is the contributor's own text, so it could claim to be the formula in use.
+    for r in old:
         e = largest_error(r.get("gates") or [])
         if e is not None and r.get("id") in problems.get(r.get("pack"), {}).get("in_use", []):
             k = tuning.count(r["expression"], r.get("params"))
