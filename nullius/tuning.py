@@ -71,6 +71,8 @@ def exact_constant(literal: str) -> str | None:
     if _TABLE is None:
         _TABLE = _exact_table()
     x = float(literal)
+    if not math.isfinite(x) or x == 0.0:                  # 1.234567e400 overflows to inf: no constant is that
+        return None
     tol = 0.6 * 10.0 ** (math.floor(math.log10(abs(x))) - (len(mant) - 1))
     for v, name in SI_EXACT:
         if abs(v - x) <= 0.6 * 10.0 ** (math.floor(math.log10(abs(v))) - (len(mant) - 1)):
