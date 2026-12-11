@@ -359,10 +359,16 @@ def latex(t: dict, parent: int = 0) -> str:
     return f"{name}\\left({', '.join(latex(x) for x in a)}\\right)"
 
 
+def _xml(s) -> str:
+    """Text for an XML element: names are plain identifiers (spec.SYMBOL), escaped all the same."""
+    from html import escape
+    return escape(str(s), quote=True)
+
+
 def mathml(t: dict, lhs: str | None = None) -> str:
     """Presentation MathML, displayed natively by browsers: fractions, minus signs and roots as in print."""
     def mi(s):
-        return f"<mi>{s}</mi>"
+        return f"<mi>{_xml(s)}</mi>"
 
     def row(*xs):
         return "<mrow>" + "".join(xs) + "</mrow>"
@@ -372,9 +378,9 @@ def mathml(t: dict, lhs: str | None = None) -> str:
 
     def sym(name):
         if name.startswith("_b"):
-            return f"<msub><mi>u</mi><mn>{name[2:]}</mn></msub>"
+            return f"<msub><mi>u</mi><mn>{_xml(name[2:])}</mn></msub>"
         base, _, sub = name.partition("_")
-        b = mi(f"&{base};" if base in GREEK else base)
+        b = f"<mi>&{base};</mi>" if base in GREEK else mi(base)
         return f"<msub>{b}{mi(sub)}</msub>" if sub else b
 
     def go(t, parent=0):
@@ -383,7 +389,7 @@ def mathml(t: dict, lhs: str | None = None) -> str:
         if "const" in t:
             if t["const"] == "E":
                 return '<mi mathvariant="normal">e</mi>'
-            return mi({"pi": "&#x3C0;", "euler_gamma": "&#x3B3;", "oo": "&#x221E;"}[t["const"]])
+            return "<mi>" + {"pi": "&#x3C0;", "euler_gamma": "&#x3B3;", "oo": "&#x221E;"}[t["const"]] + "</mi>"
         if "num" in t:
             if "written" in t:
                 return f"<mn>{t['written']}</mn>"

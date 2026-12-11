@@ -94,6 +94,14 @@ NAME = re.compile(r"[a-z0-9-]{3,60}")
 FIELD = re.compile(r"[a-z0-9][a-z0-9 -]{1,59}")
 
 
+# A quantity's name (target, input, parameter) is printed into LaTeX, MathML and Lean: a plain identifier only.
+SYMBOL = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,30}")
+
+
+def is_symbol(x) -> bool:
+    return isinstance(x, str) and SYMBOL.fullmatch(x) is not None
+
+
 def folder_of(field: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", field.lower()).strip("-")
 
@@ -113,6 +121,14 @@ def name_problems(data: dict) -> list[str]:
     else:
         out += [f"field {str(f)[:80]!r} must match ^[a-z0-9][a-z0-9 -]{{1,59}}$" for f in fields
                 if not (isinstance(f, str) and FIELD.fullmatch(f))]
+    target = data.get("target")
+    named = [("target", target.get("name") if isinstance(target, dict) else None)]
+    named += [("input", i.get("name") if isinstance(i, dict) else None) for i in (data.get("inputs") or [])]
+    exact = data.get("exact")
+    if isinstance(exact, dict) and exact.get("form") == "parametric":
+        named.append(("parameter", exact.get("parameter")))
+    out += [f"{kind} name {str(n)[:80]!r} must match ^[A-Za-z][A-Za-z0-9_]{{0,30}}$" for kind, n in named
+            if not is_symbol(n)]
     links = data.get("links", [])
     if not isinstance(links, list):
         out.append("links must be a list")
@@ -196,6 +212,9 @@ class Spec:
             raise SpecError(f"the spec id {str(data['id'])[:80]!r} must match ^[a-z0-9-]{{3,60}}$ (lower-case letters, "
                             "digits and hyphens)")
         self.id = data["id"]
+        bad = [p for p in name_problems(data) if " name " in p]
+        if bad:
+            raise SpecError("; ".join(bad))
         self.inputs = data["inputs"]
         self.constants = [c for c in data.get("constants", [])]
         for c in self.constants:
