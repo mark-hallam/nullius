@@ -131,8 +131,8 @@ def find(specs: dict, proposer, reviewer, out: Path, n: int = 10, log=print) -> 
         rec = {**c, **v, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         if v["verdict"] == "holds" and reviewer is not None:
             try:
-                r = parse_review(reviewer(REVIEW, json.dumps({k: c[k] for k in ("a", "b", "statement", "lhs", "rhs",
-                                                                                 "variables")}), 0))
+                claim = json.dumps({k: c.get(k) for k in ("a", "b", "statement", "lhs", "rhs", "variables")})
+                r = parse_review(reviewer(REVIEW, quoted("connection claim", claim), 0))
                 rec["prior_art"] = r
                 rec["label"] = {"not found": "new connection (candidate)", "found": "known connection",
                                 "partly known": "partly known connection", "trivial": "trivial"}[r["status"]]

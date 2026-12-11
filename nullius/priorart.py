@@ -100,10 +100,12 @@ def review_prompt(pack: Pack, cand: Candidate, error: float | None, reading: dic
     lines = ["Problem:", quoted("problem", f"{pack.title}. {pack.question}"), "",
              f"Formula (Python/SymPy syntax, {pack.target.name} = ...):", quoted("formula", cand.expression)]
     if cand.params:
-        lines.append("Fitted constants: " + ", ".join(f"{p} [{s.get('unit', '1')}]" for p, s in cand.params.items()))
+        lines += ["Fitted constants:", quoted("fitted constants", ", ".join(
+            f"{p} [{s.get('unit', '1') if isinstance(s, dict) else '1'}]" for p, s in cand.params.items()))]
     if error is not None:
         lines.append(f"Largest relative error on the referee's exact test grid: {error:.3g}")
-    lines += ["", "Quantities: " + "; ".join(f"{s.name} [{s.unit}]: {s.meaning}" for s in pack.inputs + pack.constants)]
+    lines += ["", "Quantities:", quoted("quantities", "; ".join(f"{s.name} [{s.unit}]: {s.meaning}"
+                                                                for s in pack.inputs + pack.constants))]
     if reading.get("hits"):
         lines += ["", "A keyword search of open paper indexes returned these; start with them, then search further:"]
         lines.append(quoted("search results", "\n".join(f"- {h['title']} ({h['year']}) {h['url']}"

@@ -193,16 +193,17 @@ def make_backend(kind: str, model: str | None, outdir: Path, tools: list[str] | 
 
 
 def pack_brief(pack: Pack, D: dict) -> list[str]:
-    lines = ["Problem:", quoted("problem", pack.question), "",
-             f"Target quantity: {pack.target.name} [{pack.target.unit}] - {pack.target.meaning}", "",
-             "Input quantities (with the range covered by the measured data):"]
+    # The quantities' meanings come from the problem's spec, which a contributor may have written: quoted as data.
+    qs = [f"Target quantity: {pack.target.name} [{pack.target.unit}] - {pack.target.meaning}", "",
+          "Input quantities (with the range covered by the measured data):"]
     for s in pack.inputs:
         if s.name in D["X"]:
             v = D["X"][s.name]
             rng = f"data range {np.min(v):.4g} .. {np.max(v):.4g}"
         else:
             rng = "fitted from the data"
-        lines.append(f"- {s.name} [{s.unit}]: {s.meaning}; {rng}")
+        qs.append(f"- {s.name} [{s.unit}]: {s.meaning}; {rng}")
+    lines = ["Problem:", quoted("problem", pack.question), "", "Quantities:", quoted("quantities", "\n".join(qs))]
     lines += ["", "Constants available:"]
     lines += [f"- {s.name} = {s.value:.10g} [{s.unit}]: {s.meaning}" for s in pack.constants]
     lines += ["", "Gates:",
