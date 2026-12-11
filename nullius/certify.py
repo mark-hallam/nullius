@@ -925,6 +925,10 @@ def _fitted(best: dict) -> dict:
     return out
 
 
+def _has_fitted(best: dict) -> bool:
+    return any(isinstance(v, dict) and v.get("meaning") == "fitted constant" for v in best.get("symbols", {}).values())
+
+
 def for_library(ledger_dir, log=print, seconds: float = 900, only=None) -> dict:
     """For every pure form with a formula on record: the tightest error bound Nullius can PROVE for its most exact
     formula over the spec's range. Writes <ledger>/library/certified/<id>.json. only: the ids to do (all if None)."""
@@ -948,9 +952,13 @@ def for_library(ledger_dir, log=print, seconds: float = 900, only=None) -> dict:
         sp_ = Spec.load(specs[sid])
         best = entry["formulas_on_record"][0]
         measured = best["largest_error_at_test_points"]
-        if measured < 1e-25:
-            rec = {"id": sid, "formula": best["record"], "proven": True, "bound": 0.0, "note":
-                   "the formula is the exact definition itself"}
+        # Zero error is claimed without a proof search only when there is nothing to prove: the formula's master
+        # tree is the exact definition's own (the same fingerprint) and it has no fitted constant. A small error at
+        # the test points proves nothing about the points between them.
+        if best.get("fingerprint") and best.get("fingerprint") == entry["exact_definition"].get("fingerprint") \
+                and not _has_fitted(best):
+            rec = {"id": sid, "formula": best["record"], "fingerprint": best["fingerprint"], "proven": True,
+                   "bound": 0.0, "note": "the formula is the exact definition itself (the same master tree)"}
         else:
             if sp_.param:
                 sweep = (sp_.param, *sp_.data["exact"]["range"])

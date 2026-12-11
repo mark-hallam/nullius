@@ -15,6 +15,7 @@ goes into the library's map with its source.
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 import time
@@ -23,6 +24,7 @@ from pathlib import Path
 import mpmath as mp
 
 from . import exactlang as X
+from .pure import worse
 from .quote import quoted
 
 HOLDS = 1e-40
@@ -74,15 +76,28 @@ def verify(claim: dict, seed: str, digits: int = 50) -> dict:
         return {"verdict": "unreadable", "note": str(exc)[:300]}
     if str(lhs) == str(rhs):
         return {"verdict": "trivial", "note": "both sides are the same expression"}
+    # Every variable needs a real range: finite ends, low below high. A single point (or no range at all) tests one
+    # coincidence of values, not an identity.
+    ranges = {}
+    for k, r in (claim.get("variables") or {}).items():
+        try:
+            lo, hi = (float(x) for x in r)
+        except (TypeError, ValueError):
+            return {"verdict": "unreadable", "note": f"variable {str(k)[:40]}: the range must be [low, high]"}
+        if not (math.isfinite(lo) and math.isfinite(hi) and lo < hi):
+            return {"verdict": "unreadable", "note": f"variable {str(k)[:40]}: the range must be finite with low < high"}
+        ranges[k] = (lo, hi)
     rng = random.Random(seed)
     worst, pts = 0.0, []
-    for _ in range(POINTS if claim.get("variables") else 1):
-        p = {k: rng.uniform(float(lo), float(hi)) for k, (lo, hi) in (claim.get("variables") or {}).items()}
+    for _ in range(POINTS if ranges else 1):
+        p = {k: rng.uniform(lo, hi) for k, (lo, hi) in ranges.items()}
         try:
             a, b = X.evaluate(lhs, {**consts, **p}, digits), X.evaluate(rhs, {**consts, **p}, digits)
+            if not (mp.isfinite(a) and mp.isfinite(b)):    # NaN or infinity: nothing was compared, so nothing holds
+                return {"verdict": "fails", "note": f"a side is not a finite number at {p}"}
             with mp.workdps(digits + 10):
                 d = abs(a - b) / max(abs(a), abs(b), mp.mpf(10) ** (-digits))
-            worst = max(worst, float(d))
+            worst = worse(worst, d)
             pts.append({"at": p, "lhs": mp.nstr(a, 20), "rhs": mp.nstr(b, 20)})
         except Exception as exc:  # noqa: BLE001
             return {"verdict": "fails", "note": f"does not evaluate at {p}: {str(exc)[:200]}"}

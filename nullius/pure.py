@@ -26,6 +26,7 @@ checked against the original.
 from __future__ import annotations
 
 import hashlib
+import math
 import json
 import re
 from fractions import Fraction
@@ -559,6 +560,16 @@ def _texts(definition):
     return _apply(definition, text)
 
 
+def worse(worst: float, x) -> float:
+    """The larger of a running worst error and a new one, where an error that is not a finite number (NaN, infinity)
+    is the worst possible: max(0.0, nan) is 0.0 in Python, which would turn a failed evaluation into a perfect one."""
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return math.inf
+    return math.inf if not math.isfinite(x) else max(worst, x)
+
+
 def _test_and_check(pure, raws, points, env, names):
     """Test values at the points, and the checks that every generated form agrees with the master."""
     checks = []
@@ -593,8 +604,8 @@ def _test_and_check(pure, raws, points, env, names):
                 c = funcs[k](**{n: e[n] for n in funcs[k].__code__.co_varnames[:funcs[k].__code__.co_argcount]})
                 c = c.real if isinstance(c, mp.mpc) else c
                 scale = max(abs(a), mp.mpf(10) ** -60)
-                worst["canonical vs as written"] = max(worst["canonical vs as written"], float(abs(a - b) / scale))
-                worst["python vs tree"] = max(worst["python vs tree"], float(abs(c - b) / scale))
+                worst["canonical vs as written"] = worse(worst["canonical vs as written"], abs(a - b) / scale)
+                worst["python vs tree"] = worse(worst["python vs tree"], abs(c - b) / scale)
                 vals[k] = b
                 if k.startswith("input:"):
                     e[k.split(":", 1)[1]] = b
@@ -679,7 +690,7 @@ def for_library(specs_dir, ledger_dir, out_dir, log=print) -> dict:
                 worst = 0.0
                 for tv, (_, y) in zip(pf["test_values"], exact_at):
                     with mp.workdps(40):
-                        worst = max(worst, float(abs(mp.mpf(tv["value"]) / y - 1)))
+                        worst = worse(worst, abs(mp.mpf(tv["value"]) / y - 1))
                     tv["exact"] = mp.nstr(y, 30)
                 pf["record"] = {"id": r["id"], "name": r["name"], "fingerprint": r["fingerprint"]}
                 pf["largest_error_at_test_points"] = worst
