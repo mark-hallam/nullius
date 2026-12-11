@@ -85,6 +85,12 @@ def _norm(x: str) -> str:
     return re.sub(r"\s+", "", str(x)).strip("()")
 
 
+def _contains(whole: str, part: str) -> bool:
+    """`part` is a whole number inside `whole`: not a run of digits inside a longer number ('3' is in '3/10', '5' is
+    not in '0.635')."""
+    return bool(part) and re.search(r"(?<![\d.])" + re.escape(part) + r"(?![\d.])", whole) is not None
+
+
 def run(pack: Pack, cand: Candidate, auto: list[str], auditors, name: str = "auditor") -> dict:
     """All tuned numbers found by every layer. auditors: a list of (name, backend) pairs, a single backend
     (named `name`), or None; a backend is (system, prompt, round_no) -> text. The auditors run independently and a
@@ -135,7 +141,7 @@ def run(pack: Pack, cand: Candidate, auto: list[str], auditors, name: str = "aud
         for x in reply["numbers"]:
             if x["verdict"] != "theory":
                 entries.append((_norm(x["text"]), _norm(str(x.get("where", "")).replace("...", "")),
-                                f"{who}: {x['verdict']} ({x.get('reason', '')})".replace(" ()", "")))
+                                f"{who}: {x['verdict']} ({x.get('reason', '')})".replace(" ()", ""), who))
     group = list(range(len(entries)))
 
     def root(i):
@@ -144,10 +150,12 @@ def run(pack: Pack, cand: Candidate, auto: list[str], auditors, name: str = "aud
             i = group[i]
         return i
 
-    for i, (ti, wi, _) in enumerate(entries):
+    for i, (ti, wi, _, ai) in enumerate(entries):
         for j in range(i):
-            tj, wj, _ = entries[j]
-            same_text = ti in tj or tj in ti
+            tj, wj, _, aj = entries[j]
+            if ai == aj and (ti, wi) != (tj, wj):   # one auditor's entries are distinct numbers by its own account
+                continue
+            same_text = _contains(tj, ti) or _contains(ti, tj)
             same_place = not wi or not wj or wi in wj or wj in wi
             if same_text and same_place:
                 group[root(i)] = root(j)
