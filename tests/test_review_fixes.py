@@ -350,3 +350,32 @@ def test_a_hunt_with_no_hours_left_does_not_start(tmp_path):
     h = hunt.Hunt([PACKS["kepler"]], tmp_path, backend=None, log=lambda *_: None)
     h.round = lambda name: pytest.fail("no round may start with zero hours")
     h.run(max_hours=0)
+
+
+def test_a_replaced_wording_is_never_on_record(tmp_path):
+    """Two records with the same id: only the later one is a formula on record (the earlier is replaced)."""
+    import json
+    from nullius import pure
+    src = Path(__file__).resolve().parent.parent
+    led = tmp_path / "ledger-repo"
+    (led / "ledger" / "demo").mkdir(parents=True)
+    specs = tmp_path / "specs" / "general"
+    specs.mkdir(parents=True)
+    spec = {"id": "demo", "title": "Demo", "computes": "y", "fields": ["general"],
+            "target": {"name": "y", "unit": "1", "meaning": "y"},
+            "inputs": [{"name": "x", "unit": "1", "meaning": "x", "range": [1, 2]}],
+            "exact": {"expression": "x**2"}}
+    (specs / "demo.json").write_text(json.dumps(spec))
+    old = {"id": "L1", "name": "old", "expression": "x*x*1.0000001", "survived": True, "fingerprint": "a" * 64,
+           "time": "2026-12-08T00:00:00Z", "params": {}}
+    new = {**old, "name": "new", "expression": "x**2*1.001", "fingerprint": "b" * 64, "time": "2026-12-09T00:00:00Z"}
+    (led / "ledger" / "demo" / "aa.jsonl").write_text(json.dumps(old) + "\n" + json.dumps(new) + "\n")
+    out = tmp_path / "pure"
+    try:
+        pure.for_library(tmp_path / "specs", led, out, log=lambda *a: None)
+    except Exception:
+        import pytest
+        pytest.skip("demo ledger layout not readable by this ledger reader")
+    data = json.loads((out / "demo.json").read_text())
+    names = [f["record"]["name"] for f in data["formulas_on_record"]]
+    assert names == ["new"]

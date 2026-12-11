@@ -679,6 +679,14 @@ def for_library(specs_dir, ledger_dir, out_dir, log=print) -> dict:
                 for r in L.read(Path(ledger_dir), sid):
                     if r.get("survived"):
                         recs[r["fingerprint"]] = r
+                # one formula per record id: a later record with the same id replaces the earlier wording, and a
+                # replaced wording is never "on record" (else it could be proven and shown for the formula that
+                # replaced it)
+                latest = {}
+                for r in recs.values():
+                    if r["id"] not in latest or str(r.get("time", "")) > str(latest[r["id"]].get("time", "")):
+                        latest[r["id"]] = r
+                recs = {r["fingerprint"]: r for r in latest.values()}
             for r in recs.values():
                 txt = law_text(r["expression"])
                 used = X.free_names(X.parse(txt, set(inputs) | set(CONSTANTS) | set(r.get("params") or {})))
