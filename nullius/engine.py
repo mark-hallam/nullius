@@ -355,7 +355,14 @@ def _polish(fun, jac, best, iters: int = 50):
     and a cost cannot resolve changes below 1e-16) leaves the fitted constants good to only about
     1e-8, so they, their covariance and everything computed from them depend on the processor's
     last-digit rounding. The exact Jacobian makes the step itself accurate. Returns (u, Jacobian)."""
-    u, r, J = best.x, best.fun, best.jac
+    u = best.x
+    try:                       # the search ran in float64; the polish starts from the exact residual and Jacobian
+        with np.errstate(all="ignore"):
+            r, J = fun(u), jac(u)
+        if not (np.all(np.isfinite(r)) and np.all(np.isfinite(J))):
+            raise ValueError("not finite")
+    except Exception:
+        r, J = best.fun, best.jac
     cost0, last = float(r @ r), math.inf
     with np.errstate(all="ignore"):
         for _ in range(iters):
