@@ -53,6 +53,7 @@ def _precision(pack: Pack, cand: Candidate, fitted: dict, D: dict) -> dict:
     if pack.nuisance or any(s.name not in D["X"] for s in pack.inputs):
         return {"passed": True, "detail": "not applied: this problem fits one of its inputs from the data"}
     model = Model(pack, cand)
+    model.exact = True                    # the referee's own evaluation path (engine.data_gate / sim_gate)
     theta = [float(fitted[p][0]) if p in fitted else float(cand.params[p].get("guess", 1.0)) for p in cand.params]
     X = D["X"]
     n = len(D["y"])
@@ -66,10 +67,15 @@ def _precision(pack: Pack, cand: Candidate, fitted: dict, D: dict) -> dict:
         for j, i in enumerate(idx):
             vals = [mp.mpf(float(c[i] if c.ndim else c)) for c in cols]
             vals += [mp.mpf(t) for t in theta]
-            ref = mp.re(mp.mpmathify(fn(*vals)))
-            if not mp.isfinite(ref) or not np.isfinite(fast[j]):
+            full = mp.mpmathify(fn(*vals))
+            ref = mp.re(full)
+            if not mp.isfinite(full) or not np.isfinite(fast[j]):
                 return {"passed": False, "detail": f"not finite at row {int(i)}"}
-            worst = max(worst, abs(float(fast[j]) / float(ref) - 1) if ref != 0 else abs(float(fast[j])))
+            if abs(mp.im(full)) > AGREE * abs(ref):
+                return {"passed": False, "detail": f"not a real number at row {int(i)} in 50-digit arithmetic"}
+            # the relative difference in 50 digits: a value below the smallest double is still compared exactly
+            d = abs(mp.mpf(float(fast[j])) / ref - 1) if ref != 0 else abs(mp.mpf(float(fast[j])))
+            worst = max(worst, float(d))
     return {"passed": worst <= AGREE,
             "detail": f"largest difference between the referee's numbers and 50-digit arithmetic over {len(idx)} rows: {worst:.1e}"}
 
