@@ -57,8 +57,13 @@ TWO_ARG = {"polylog": mp.polylog, "besselk": mp.besselk, "besseli": mp.besseli, 
 BINDING = {"integral": 4, "nsum": 4, "root": 3, "nprod": 4}   # functions that bind a variable (their second argument)
 
 # ---------------------------------------------------------------------------- mathematics and statistics (0.18)
-MAX_MAG = 100_000           # no function argument above 2^MAX_MAG, and no exponent above 2^MAX_POWER_MAG (a whole-
-MAX_POWER_MAG = 4096        # number power is computed by squaring, once for every bit of the exponent)
+MAX_POWER_MAG = 20_000      # no exponent above 2^MAX_POWER_MAG, ever: a whole-number power is computed by squaring,
+#                             once for every bit of the exponent, and 9^(9^(9^9)) has more digits than there are atoms
+MAX_MAG = 1_000_000         # inside `limits` (the mathematics kinds): no argument above 2^MAX_MAG to a function whose
+#                             cost or value grows with it (exp, gamma, sin ...). A formula's own checks, outside
+#                             `limits`, compute as they always did: lambertw(exp(400000)) is a number of 560000 bits
+#                             and a perfectly good argument.
+HARMLESS = {"log", "lambertw", "sqrt", "abs", "asinh", "acosh", "atan", "erf", "tanh"}   # cheap however large x is
 MAX_EXACT_BITS = 200_000    # an exact fraction larger than this is computed with digits instead
 MAX_INDEX = 20_000          # largest n of an exact factorial, harmonic or Bernoulli number, k of an exact binomial
 MAX_DIRECT = 100_000        # most terms of a finite sum or product
@@ -331,8 +336,7 @@ def _careful(body, env, v):
 
 
 def _sized(v, cap: int = MAX_MAG):
-    """A function argument or an exponent, refused if it is beyond 2^cap: the value of 9^(9^(9^9)) has more
-    digits than there are atoms, and computing it never ends."""
+    """An exponent, or a function's argument, refused if it is beyond 2^cap: computing with it would never end."""
     if isinstance(v, mp.mpf) and v and mp.isfinite(v) and mp.mag(v) > cap:
         raise ExactError("a value is astronomically large")
     return v
@@ -376,12 +380,12 @@ def _ev(e, env):
                 return mp.mpf(q.numerator) / q.denominator
             except NotExact:
                 pass
-        if name in ONE_ARG:
-            return ONE_ARG[name](_sized(_ev(a[0], env)))
-        if name in TWO_ARG:
-            return TWO_ARG[name](_sized(_ev(a[0], env)), _sized(_ev(a[1], env)))
-        if name in THREE_ARG:
-            return THREE_ARG[name](*[_sized(_ev(x, env)) for x in a])
+        if name in ONE_ARG or name in TWO_ARG or name in THREE_ARG:
+            v = [_ev(x, env) for x in a]
+            if getattr(_WORK, "state", None) is not None and name not in HARMLESS:
+                for x in v:
+                    _sized(x)
+            return (ONE_ARG.get(name) or TWO_ARG.get(name) or THREE_ARG[name])(*v)
         if name == "integral":
             var = a[1].name
             lo, hi = _ev(a[2], env), _ev(a[3], env)

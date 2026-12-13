@@ -135,6 +135,19 @@ def test_the_work_limit_counts_across_nested_evaluations_and_is_off_outside():
             X.exact(e, {})
 
 
+def test_a_formula_s_own_checks_compute_very_large_values_as_they_always_did():
+    # two library specs take lambertw of exp(400000), a number of 560000 bits: outside X.limits nothing caps it
+    w = num("lambertw(exp(x))", x=400000)
+    with mp.workdps(30):
+        assert abs(w + mp.log(w) - 400000) < mp.mpf(10) ** -20
+    with X.limits(terms=1000, seconds=5):
+        assert abs(num("lambertw(exp(x))", x=400000) - w) < 1e-20         # a harmless function: no cap inside either
+        with pytest.raises(X.ExactError, match="astronomically large"):
+            num("exp(exp(x))", x=400000)                                   # but not a tower of exponentials
+    with pytest.raises(X.ExactError, match="astronomically large"):
+        num("2^(2^(2^x))", x=400000)                                       # an exponent beyond 2^20000: never
+
+
 # ------------------------------------------------------------------------------------------- domains
 def test_domains_hold_whole_numbers_probabilities_and_linear_constraints():
     d = Domain([{"name": "n", "domain": "integer", "range": [0, "oo"]}, {"name": "k", "domain": "natural"},
