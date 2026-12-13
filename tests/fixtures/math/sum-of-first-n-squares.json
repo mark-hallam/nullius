@@ -28,7 +28,7 @@
  },
  "closed_form": {
   "expression": "n*(n + 1)*(2*n + 1)/6",
-  "source": "OEIS A000330 (square pyramidal numbers): a(n) = n*(n+1)*(2*n+1)/6; NIST DLMF 24.4.7 (sums of powers), m = 2"
+  "source": "OEIS A000330 (square pyramidal numbers): a(n) = n*(n+1)*(2*n+1)/6; NIST DLMF 24.4.7 (sums of powers; to trace: equation number)"
  },
  "known_values": [
   {

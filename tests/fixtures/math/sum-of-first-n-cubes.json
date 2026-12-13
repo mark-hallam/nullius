@@ -9,7 +9,7 @@
  "inputs": [{"name": "n", "domain": "integer", "range": [0, "oo"], "meaning": "how many cubes are added"}],
  "exact": {"expression": "nsum(k^3, k, 1, n)"},
  "closed_form": {"expression": "(n*(n + 1)/2)^2",
-                 "source": "Nicomachus of Gerasa, Introduction to Arithmetic (c. 100 AD); NIST DLMF 24.4.8 with m = 3; OEIS A000537"},
+                 "source": "Nicomachus of Gerasa, Introduction to Arithmetic (c. 100 AD); NIST DLMF 24.4.7 (sums of powers; to trace: equation number); OEIS A000537"},
  "known_values": [
   {"at": {"n": 10}, "value": 3025, "source": "OEIS A000537: 0, 1, 9, 36, 100, 225, 441, 784, 1296, 2025, 3025"},
   {"at": {"n": 100}, "value": 25502500, "source": "OEIS A000537, a(100) = 5050^2"}],
