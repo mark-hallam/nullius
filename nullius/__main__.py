@@ -317,6 +317,10 @@ def main(argv=None):
             print(f"{f_}: {'PASS' if r['passed'] else 'FAIL'}")
             for c in r["checks"]:
                 print(f"  {'ok ' if c['passed'] else 'NO '} {c['check']}: {c['note']}")
+            if r.get("status"):                            # mathematics and statistics: what was proven or checked
+                print(f"  status ({r['status']['level']}): {r['status']['summary']}")
+                for item in r["status"].get("not_checked", []):
+                    print(f"  not checked: {item}")
             bad += not r["passed"]
         return 1 if bad else 0
     if a.cmd == "library":

@@ -72,7 +72,7 @@ KINDS = ("identity", "inequality", "closed-form", "distribution", "statistic")
 DIGITS = (30, 50)
 EQUAL = mp.mpf(10) ** -40          # two values computed to 50 digits are "equal" within this, of the size of their terms
 STABLE = mp.mpf(10) ** -25         # the same value at 30 and at 50 digits
-POINT_TERMS, POINT_SECONDS, SPEC_SECONDS = 400_000, 30, 150
+POINT_TERMS, POINT_SECONDS, SPEC_SECONDS = 400_000, 30, 120
 MIN_POINTS = 20                    # an infinite domain is not tested on fewer points than this
 NORMALISED = mp.mpf(10) ** -20     # a density's total, a cdf against its integral, a moment against its closed form
 OPPOSITE = {"<=": ">", "<": ">=", ">=": "<", ">": "<="}
@@ -111,9 +111,18 @@ def _direct_sum(term, lo, dps: int):
     return None
 
 
+# "computed from the pmf above" anchors nothing either: spec.SELF_MADE, with the words these kinds use for their own
+# statement
+SELF_MADE_HERE = re.compile(r"(computed|calculated|derived|evaluated|obtained|summed|integrated|follows)\s+(directly\s+)?"
+                            r"(from|with|using|by)\s+(the|this|its|our)?\s*(pmf|pdf|cdf|density|mass function|"
+                            r"expression|identity|inequality|statement|closed form|sum|product|series|entry|"
+                            r"left|right|lhs|rhs|two sides)", re.I)
+
+
 def outside_source(text) -> bool:
     """A source that is given and does not say the value was computed from the spec's own statement."""
-    return bool(text) and isinstance(text, str) and len(text.strip()) >= 8 and not SELF_MADE.search(text)
+    return bool(text) and isinstance(text, str) and len(text.strip()) >= 8 and not SELF_MADE.search(text) \
+        and not SELF_MADE_HERE.search(text)
 
 
 class Value:
@@ -384,7 +393,8 @@ class MathSpec(Spec):
 
     def judge_test(self, test: dict) -> tuple[str, str]:
         """A reviewer's test, computed: ("stands" | "refuted" | "untested", note). {"at", "value" | "form", "of"}: the
-        named part's value there against the reviewer's; kinds with a statement also take {"at"} alone."""
+        named part's value there against the reviewer's; kinds with a statement also take {"at", "fails": true} (a
+        point of the domain where the reviewer says the statement is false)."""
         if "value" not in test and "form" not in test:
             return "untested", "the test gives no value or law"
         _, y = self.value(test["at"], 30, test.get("of"))
@@ -429,6 +439,8 @@ class _Statement(MathSpec):
     def judge_test(self, test: dict) -> tuple[str, str]:
         if "value" in test or "form" in test:
             return super().judge_test(test)
+        if test.get("fails") is not True:
+            return "untested", "the test gives no value, law or claim that the statement fails"
         p = self.exact_point(test["at"])                   # a claimed counterexample must be a point of the domain
         with X.limits(POINT_TERMS, POINT_SECONDS):
             c = self._judge(p)
@@ -447,6 +459,9 @@ class _Statement(MathSpec):
         with X.limits(seconds=SPEC_SECONDS):
             for kind, plist in (("points", pts["points"]), ("probes", pts["probes"])):
                 for i, p in enumerate(plist):
+                    if time.monotonic() >= deadline:       # (a slow special function is not stopped mid-value)
+                        out["not_reached"] += len(plist) - i
+                        break
                     try:
                         with X.limits(POINT_TERMS, POINT_SECONDS if kind == "points" else 5):
                             c = self._judge(p)
@@ -456,12 +471,20 @@ class _Statement(MathSpec):
                             break
                         out["skipped"] += 1                # this one point costs too much: not computed, not counted
                         out["window_skipped"] += kind == "points"
+                        if kind == "points" and out["total"] == 0 and out["skipped"] >= 5:
+                            # not even the first points can be computed: the rest would only burn the same time
+                            out["errors"].append("the statement costs too much to evaluate, even at the first "
+                                                 f"{out['skipped']} points of its domain")
+                            return out
                         continue
                     except (X.ExactError, SpecError) as exc:
                         if kind == "probes":               # a far point this arithmetic cannot reach (a sum of a
                             out["skipped"] += 1            # million terms): not computed, not counted
                         else:
                             out["errors"].append(f"no value at {show(p)}: {str(exc)[:120]}")
+                            if len(out["errors"]) >= 25:   # the entry has failed: the other points add nothing
+                                out["not_reached"] += len(plist) - i - 1
+                                return out
                         continue
                     out["total"] += 1
                     out["probes"] += kind == "probes"
@@ -480,12 +503,22 @@ class _Statement(MathSpec):
                     elif not c["holds"] and out["counterexample"] is None:
                         out["counterexample"] = self._counter(p, c)
                     if self.domain.reals:
-                        out["margins"].append((c["difference"] if self.relation != "=" else -c["difference"], i, kind))
+                        out["margins"].append((self._margin(c["a"].best, c["b"].best), i, kind))
         return out
 
+    def _margin(self, x, y) -> float:
+        """How far the statement is from failing, given its two values: below 0 it fails. Measured against
+        |x| + |y| + 1, so that it still slopes towards a failure when one side is 0 (0 <= f(x))."""
+        with mp.workdps(20):
+            scale = abs(x) + abs(y) + 1
+            if self.relation == "=":
+                return float(-abs(y - x) / scale)
+            return float((-1 if self.relation in (">=", ">") else 1) * (y - x) / scale)
+
     def _counter(self, p: dict, c: dict) -> dict:
-        return {"at": {k: number(v) for k, v in p.items()}, self.a_name: _short(c["a"].best, 25),
-                self.b_name: _short(c["b"].best, 25), "computed": "exactly" if c["exact"] else "to 50 digits"}
+        said = lambda v: _short(v.q) if v.exact else _short(v.hi, 25)
+        return {"at": {k: number(v) for k, v in p.items()}, self.a_name: said(c["a"]), self.b_name: said(c["b"]),
+                "computed": "exactly" if c["exact"] else "to 50 digits"}
 
     def _search(self, sweep: dict) -> int:
         """From the points where the statement came closest to failing, step each real input towards failure. Returns
@@ -496,24 +529,23 @@ class _Statement(MathSpec):
         starts = [(pts["points"] if kind == "points" else pts["probes"])[i]
                   for _, i, kind in sorted(sweep["margins"])[:4]]
         a, b = self.parts[self.a_name], self.parts[self.b_name]
-        flip = -1 if self.relation in (">=", ">") else 1
         tried = 0
 
         def margin(p):
             """How far the statement is from failing at p (below 0: it fails), cheaply, at 20 digits."""
             env = self._env(p)
-            with mp.workdps(20):
-                x, y = X.evaluate(a, env, 20), X.evaluate(b, env, 20)
-                scale = max(abs(x), abs(y), mp.mpf(10) ** -300)
-                return float(-abs(y - x) / scale) if self.relation == "=" else float(flip * (y - x) / scale)
+            return self._margin(X.evaluate(a, env, 20), X.evaluate(b, env, 20))
         try:
             with X.limits(seconds=20):
+                stop = time.monotonic() + 20
                 for start in starts:
+                    if time.monotonic() >= stop:
+                        break
                     cur, best = dict(start), None
                     for n in self.domain.reals:
                         lo, hi = self.domain.lo[n], self.domain.hi[n]
                         step = ((hi - lo) / 8) if lo is not None and hi is not None and hi > lo else max(abs(cur[n]), 1) / 4
-                        for _ in range(6):
+                        for _ in range(14):
                             for cand in (cur[n] + step, cur[n] - step):
                                 q = {**cur, n: Fraction(cand).limit_denominator(10 ** 9)}
                                 if self.domain.why_not(q) is not None:
@@ -526,7 +558,7 @@ class _Statement(MathSpec):
                                             best = margin(cur)
                                         if m < best:
                                             best, cur = m, q
-                                            if (m < -1e-12 and self.relation != "=") or (self.relation == "=" and m < -1e-30):
+                                            if m < (-1e-30 if self.relation == "=" else 0):
                                                 c = self._judge(q)
                                                 if c["holds"] is False:
                                                     sweep["counterexample"] = self._counter(q, c)
@@ -545,7 +577,10 @@ class _Statement(MathSpec):
         tried, fails = 0, []
         try:
             with X.limits(seconds=15):
+                stop = time.monotonic() + 15
                 for p in self.domain.outside(self.seed, self._points()["points"]):
+                    if time.monotonic() >= stop:
+                        break
                     try:
                         with X.limits(50_000, 3):
                             c = self._judge(p)
@@ -650,7 +685,13 @@ class _Statement(MathSpec):
             status.update(level="refuted", counterexample=cx,
                           summary=f"Refuted: at {show(cx['at'])}, {A} = {cx[A]} and {B} = {cx[B]} ({cx['computed']}).")
             return status
-        proof = self._prove(sweep) if enough else None
+        proof = None
+        if enough:
+            try:
+                with X.limits(terms=3_000_000, seconds=25):   # a proof search that does not finish proves nothing
+                    proof = self._prove(sweep)
+            except X.TooMuchWork:
+                proof = None
         whole = ""
         if upto and not sweep["window_skipped"] and not sweep["not_reached"]:
             first = {k: min(p[k] for p in self._points()["points"]) for k in upto}
@@ -659,7 +700,10 @@ class _Statement(MathSpec):
                 + (" allowed by the constraints" if self.domain.constraints else ""))
         checked = (f"{said} holds at all {n} points checked ({sweep['exact']} exactly, in fractions; "
                    f"{sweep['digits']} to 50 digits){whole}"
-                   + (f"; a search of {searched} further points found no counterexample" if searched else ""))
+                   + (f"; a search of {searched} further points found no counterexample" if searched else "")
+                   + (f"; {sweep['skipped'] + sweep['not_reached']} further point(s) of the list could not be "
+                      "computed in the time allowed and are not counted" if sweep["skipped"] + sweep["not_reached"]
+                      else ""))
         if proof and proof["level"] == "proven":
             status.update(level="proven", method=proof["method"], proof=proof,
                           summary=f"Proven by Nullius ({proof['method']}): {proof['text']}.")
@@ -972,7 +1016,10 @@ class Distribution(MathSpec):
         except (SpecError, X.ExactError, ValueError) as exc:
             add("units are consistent", False, str(exc)[:300])
         try:
-            thetas = self.domain.points(self.seed, int_budget=8, real_points=10)["points"][:12] if self.inputs else [{}]
+            thetas = [{}]
+            if self.inputs:                                # spread over the window, and the far ends of the ranges
+                got = self.domain.points(self.seed, int_budget=8, real_points=10)
+                thetas = got["points"][:: max(len(got["points"]) // 9, 1)][:9] + got["probes"][:3]
         except DomainError as exc:
             add("the parameters have a domain", False, str(exc)[:300])
             thetas = []
@@ -1006,7 +1053,11 @@ class Distribution(MathSpec):
                                 f"{_short(wv.best, 22)}")
         try:
             with X.limits(seconds=SPEC_SECONDS):
+                stop = time.monotonic() + SPEC_SECONDS
                 for theta in thetas:
+                    if time.monotonic() >= stop:
+                        res["total"]["bad"].append("the checks did not finish in the time allowed")
+                        break
                     try:
                         lo, hi = self._bounds(theta)
                         with X.limits(POINT_TERMS, POINT_SECONDS):
@@ -1197,18 +1248,25 @@ class Statistic(MathSpec):
                 _dims(e, dims)
         except (SpecError, X.ExactError, ValueError) as exc:
             add("the distribution's parameters have consistent units", False, str(exc)[:300])
-        n = exact = 0
+        n = exact = costly = 0
         unstable, errors, worst = [], [], 0.0
         try:
             pts = self._points()
             with X.limits(seconds=SPEC_SECONDS):
+                stop = time.monotonic() + SPEC_SECONDS
                 for p in pts["points"][:200]:
+                    if time.monotonic() >= stop:
+                        break
                     try:
                         with X.limits(POINT_TERMS, POINT_SECONDS):
                             v = self._value(self.parts["statistic"], p)
                             for e in self.dist_params.values():
                                 self._value(e, p, (20, 20))
                     except X.TooMuchWork:
+                        costly += 1
+                        if n == 0 and costly >= 5:
+                            errors.append("the statistic costs too much to evaluate, even at the first points of its domain")
+                            break
                         continue
                     except X.ExactError as exc:
                         errors.append(f"no value at {show(p)}: {str(exc)[:100]}")

@@ -46,6 +46,8 @@ def propose_prompt(specs: dict, n: int, known: list[dict]) -> str:
     lines = ["Formulas in the library, with their exact definitions:"]
     block = []
     for s in specs.values():
+        if getattr(s, "kind", "formula") != "formula":      # entries of mathematics and statistics state their own
+            continue                                       # relations; connections are sought between formulas
         ex = s.data["exact"]
         block.append(f"- {s.id}: {s.data['computes']}. Exact: "
                      + (ex.get("expression") or f"{ex.get('target')} with {json.dumps(ex.get('inputs'))}, "

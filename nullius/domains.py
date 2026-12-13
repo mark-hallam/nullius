@@ -37,7 +37,7 @@ from . import exactlang as X
 KINDS = {"real": "real", "integer": "integer", "natural": "integer", "probability": "real"}
 RELATIONS = ("<=", ">=", "<", ">")
 INT_BUDGET, MIXED_INT_BUDGET, FINITE_BUDGET = 400, 40, 5000
-REAL_POINTS, PROBES = 24, (500, 1000, 5000, 20000, 100000, 1000000)
+REAL_POINTS, PROBES = 60, (500, 1000, 5000, 20000, 100000, 1000000)
 SIMPLE = [Fraction(x) for x in ("0", "1", "1/2", "-1", "2", "1/3", "1/10", "9/10", "-1/2", "3", "10", "-2", "100",
                                 "1/100", "-10", "1/1000", "1000")]
 
@@ -284,9 +284,12 @@ class Domain:
         probes = []
         if not finite:
             for n in self.integers:
-                for big in PROBES:
-                    v = (self.lo[n] + big) if self.lo[n] is not None else (self.hi[n] - big)
-                    if (self.hi[n] is not None and v > self.hi[n]) or v <= upto.get(n, v - 1):
+                far = [(self.lo[n] + big) if self.lo[n] is not None else (self.hi[n] - big) for big in PROBES]
+                if self.lo[n] is not None and self.hi[n] is not None:      # a bounded range: its middle and its end
+                    far = [(self.lo[n] + self.hi[n]) // 2, self.hi[n]] + far
+                for v in far:
+                    if (self.hi[n] is not None and v > self.hi[n]) or (self.lo[n] is not None and v < self.lo[n]) \
+                            or v <= upto.get(n, v - 1):
                         continue
                     for base in (pts[len(pts) // 2], pts[-1]):
                         p = {**base, n: Fraction(v)}

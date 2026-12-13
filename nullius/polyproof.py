@@ -45,6 +45,7 @@ def degrees(e, variables: set, fixed: dict, valid: dict) -> dict:
     """{variable: degree bound} of e as a polynomial in `variables`; `fixed` gives exact values to every other name.
     valid collects {variable: n0}: the polynomial is the expression only for whole numbers n >= n0 of that variable.
     Raises NotPolynomial."""
+    X._tick()                                             # inside X.limits: a proof search has a budget too
     names = {s.name for s in e.free_symbols}
     if not (names & variables):
         _const(e, fixed)                                  # must be a fraction: the grid check is exact arithmetic
@@ -121,7 +122,9 @@ def prove_equal(lhs, rhs, variables: list[str], kinds: dict, lows: dict, fixed: 
     try:
         dl = degrees(lhs, set(variables), fixed, valid)
         dr = degrees(rhs, set(variables), fixed, valid)
-    except (NotPolynomial, RecursionError):
+    except X.TooMuchWork:
+        raise
+    except (NotPolynomial, RecursionError, X.ExactError):
         return None
     deg = {v: max(dl.get(v, 0), dr.get(v, 0)) for v in variables}
     start = {}
@@ -144,6 +147,8 @@ def prove_equal(lhs, rhs, variables: list[str], kinds: dict, lows: dict, fixed: 
             env = {**fixed, **{v: Fraction(x) for v, x in zip(variables, t)}}
             if X.exact(lhs, env) != X.exact(rhs, env):
                 return None
+    except X.TooMuchWork:
+        raise
     except (X.NotExact, X.ExactError):
         return None
     return {"degrees": deg, "grid_points": size, "valid_from": {v: n for v, n in valid.items() if n is not None}}

@@ -44,16 +44,137 @@ EXAMPLE = {
     "sources": ["F. Bloch, Z. Phys. 59, 208 (1930)"],
 }
 
-AUTHOR = ("You write formula specs for the Nullius formula library, a reference of exact physics and chemistry "
-          "formulas for people and AI agents. Precision and honesty matter more than coverage: give only sources you "
+# One small, correct example of each kind of entry of mathematics and statistics (nullius.kinds), shown to the author.
+KIND_EXAMPLES = {
+    "identity": {
+        "id": "binomial-theorem", "kind": "identity", "title": "The binomial theorem",
+        "computes": "the expansion of (x + y)^n for a whole number n >= 0", "fields": ["combinatorics"],
+        "plain": "How to multiply out (x + y) to a whole-number power.",
+        "inputs": [{"name": "n", "domain": "integer", "range": [0, "oo"], "meaning": "the power"},
+                   {"name": "x", "range": [-3, 3], "meaning": "first term"},
+                   {"name": "y", "range": [-3, 3], "meaning": "second term"}],
+        "identity": {"lhs": "(x + y)^n", "rhs": "nsum(binomial(n, k)*x^k*y^(n - k), k, 0, n)",
+                     "source": "NIST Digital Library of Mathematical Functions, section 1.2(i), equation 1.2.2"},
+        "proof": {"source": "by induction on n; Graham, Knuth and Patashnik, Concrete Mathematics (1994), section 5.1"},
+        "sources": ["NIST DLMF, https://dlmf.nist.gov/1.2"]},
+    "inequality": {
+        "id": "am-gm-two-numbers", "kind": "inequality", "title": "Arithmetic and geometric mean of two numbers",
+        "computes": "the inequality sqrt(a b) <= (a + b)/2 for non-negative real numbers", "fields": ["calculus"],
+        "plain": "The ordinary average of two positive numbers is never smaller than their geometric average.",
+        "inputs": [{"name": "a", "range": [0, "oo"], "meaning": "first number"},
+                   {"name": "b", "range": [0, "oo"], "meaning": "second number"}],
+        "inequality": {"lhs": "sqrt(a*b)", "relation": "<=", "rhs": "(a + b)/2", "equality": [{"at": {"a": 3, "b": 3}}],
+                       "source": "Hardy, Littlewood and Polya, Inequalities (1934), section 2.5"},
+        "sources": ["Hardy, Littlewood and Polya, Inequalities, Cambridge University Press (1934)"]},
+    "closed-form": {
+        "id": "sum-of-first-n-squares", "kind": "closed-form", "title": "Sum of the first n squares",
+        "computes": "the sum 1^2 + 2^2 + ... + n^2", "fields": ["number theory"],
+        "plain": "How many balls are in a square pyramid of n layers.",
+        "target": {"name": "S", "meaning": "sum of the squares of 1 to n"},
+        "inputs": [{"name": "n", "domain": "integer", "range": [0, "oo"], "meaning": "how many squares are added"}],
+        "exact": {"expression": "nsum(k^2, k, 1, n)"},
+        "closed_form": {"expression": "n*(n + 1)*(2*n + 1)/6", "source": "OEIS A000330; NIST DLMF 24.4.7"},
+        "known_values": [{"at": {"n": 10}, "value": 385, "source": "OEIS A000330: 0, 1, 5, 14, 30, 55, 91, 140, 204, 285, 385"}],
+        "sources": ["OEIS Foundation, sequence A000330"]},
+    "distribution": {
+        "id": "binomial-distribution", "kind": "distribution", "title": "The binomial distribution",
+        "computes": "the probability of k successes in n independent trials that each succeed with probability p",
+        "fields": ["probability", "statistics"], "plain": "How many heads to expect in n tosses of a biased coin.",
+        "variate": {"name": "k", "domain": "integer", "support": ["0", "n"], "meaning": "number of successes"},
+        "parameters": [{"name": "n", "domain": "integer", "range": [1, 40], "meaning": "number of trials"},
+                       {"name": "p", "domain": "probability", "meaning": "probability of success in one trial"}],
+        "constraints": ["p > 0", "p < 1"],
+        "pmf": "binomial(n, k)*p^k*(1 - p)^(n - k)", "cdf": "betareg(n - k, k + 1, 1 - p)", "mean": "n*p",
+        "variance": "n*p*(1 - p)",
+        "quantiles": [{"at": {"n": 20, "p": 0.5}, "p": 0.95, "value": 14,
+                       "source": "Lindley and Scott, New Cambridge Statistical Tables (1995), Table 1"}],
+        "known_values": [{"of": "cdf", "at": {"n": 20, "p": 0.5, "k": 10}, "value": 0.5881, "tolerance": 1e-4,
+                          "source": "Lindley and Scott, New Cambridge Statistical Tables (1995), Table 1"}],
+        "sources": ["D. V. Lindley and W. F. Scott, New Cambridge Statistical Tables, 2nd ed. (1995)"]},
+    "statistic": {
+        "id": "one-sample-t-statistic", "kind": "statistic", "title": "One-sample t statistic",
+        "computes": "the t statistic for testing whether the mean of a normal population equals mu0",
+        "fields": ["statistics"], "plain": "How many standard errors a sample average lies from the value tested.",
+        "target": {"name": "t", "meaning": "test statistic"},
+        "inputs": [{"name": "xbar", "range": [-100, 100], "meaning": "sample mean"},
+                   {"name": "mu0", "range": [-100, 100], "meaning": "hypothesised mean"},
+                   {"name": "s", "range": [0.01, 100], "meaning": "sample standard deviation"},
+                   {"name": "n", "domain": "integer", "range": [2, 1000], "meaning": "sample size"}],
+        "exact": {"expression": "(xbar - mu0)/(s/sqrt(n))"},
+        "distribution": {"name": "Student's t", "ref": "student-t-distribution", "parameters": {"nu": "n - 1"},
+                         "under": "independent observations from a normal population whose mean is mu0",
+                         "source": "Student, Biometrika 6 (1908), 1-25"},
+        "critical_values": [{"at": {"n": 10}, "p": 0.975, "value": 2.262, "tolerance": 3e-4,
+                             "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.2"}],
+        "known_values": [{"at": {"xbar": 9.26146, "mu0": 5, "s": 0.022789, "n": 195}, "value": 2611.284,
+                          "tolerance": 1e-4, "source": "NIST/SEMATECH e-Handbook, section 1.3.5.2 (to trace: digits)"}],
+        "sources": ["Student (W. S. Gosset), The probable error of a mean, Biometrika 6, 1 (1908)"]},
+}
+
+AUTHOR = ("You write formula specs for the Nullius formula library, a reference of exact physics, chemistry, "
+          "mathematics and statistics for people and AI agents. Precision and honesty matter more than coverage: give only sources you "
           "are sure of, and write 'to trace' where you are not. Do not use tools. Reply with one JSON object only.")
 REVIEW = ("You review a formula spec for the Nullius formula library. Check that its exact definition is the standard, "
           "correct one (right physics, right factors, right units, right regime), that its limits and published "
-          "values are right, and that its sources are real. Be strict. Do not use tools. Reply with one JSON object "
-          "only.")
+          "values are right, and that its sources are real. Every identity, inequality, closed form and stated "
+          "distribution, and every table value, must name the outside source it is taken from: one without a real "
+          "outside source is a major issue. Be strict. Do not use tools. Reply with one JSON object only.")
+
+
+def kinds_format() -> str:
+    """The format of the mathematics and statistics kinds, as the author is shown it (from nullius.kinds)."""
+    from . import domains, kinds
+    return (kinds.__doc__.split("judged here")[1].split("What a check here guarantees")[0].split(":", 1)[1].strip()
+            + "\n\nDomains of inputs:\n" + domains.__doc__.split("An input of a spec has a domain:")[1]
+            .split("A check cannot visit")[0].strip())
+
+
+KIND_RULES = (
+    "Rules for these kinds. (1) Sources: every identity, inequality, closed form and stated distribution carries "
+    "\"source\": the book, paper, handbook section or table that states it; every table value (known_values, "
+    "quantiles, critical_values) is copied from an outside table, handbook or worked example, with its source, and "
+    "never computed from your own expressions. Write 'to trace' beside any detail of a source you are not sure of. "
+    "(2) The domain is the whole domain on which the source states the result: do not narrow a range or add a "
+    "constraint to make a check pass (Nullius evaluates just outside the domain and reports where the statement "
+    "fails there). A whole number is \"domain\": \"integer\" with a range that may end in \"oo\"; a probability is "
+    "\"domain\": \"probability\"; constraints are linear (k <= n, p + q < 1, x > 0); exclude with a constraint any "
+    "end point where an expression has no value (p > 0 for log(p)). (3) Pure numbers need no \"unit\"; give units "
+    "only to quantities that have them. (4) Exact values: give a whole number as a JSON integer and a fraction as "
+    "the text \"7381/2520\"; they are compared exactly. A finite sum or product over a whole-number index is "
+    "nsum(f, k, a, b) or nprod(f, k, a, b), computed exactly in fractions. (5) Never say a statement is proven: "
+    "Nullius reports what it proved or checked. If a proof is published, cite it in \"proof\": {\"source\": "
+    "\"...\"}. (6) A distribution's \"cdf\" is P(X <= x) for x in the support below its top end; state \"mean\" "
+    "and \"variance\" as expressions in the parameters, or \"undefined\"; give the support's ends as expressions in "
+    "the parameters or oo, and keep parameter ranges where every moment you state exists. (7) Every name in an "
+    "expression is a declared input (or parameter, or the variate), a listed constant or a bound variable; no name "
+    "may be a function or constant name of the language.")
+
+
+def kind_author_prompt(item: dict, existing: list[str], failures: list[str] | None = None) -> str:
+    """The author's prompt for an entry of mathematics or statistics of the kind the catalogue named."""
+    kind = item["kind"]
+    lines = [
+        f"Write the library entry for: {item['title']} ({item.get('why', '')}). Use the id {item['id']!r} and "
+        f"\"kind\": \"{kind}\".",
+        "", "The kinds of entry and their formats (JSON objects):", kinds_format(),
+        "", "Expressions are written in this language, evaluated by Nullius exactly or to any precision:",
+        __import__("nullius.exactlang", fromlist=["x"]).__doc__.split("Functions, beyond")[1].strip(),
+        "", KIND_RULES,
+        f"Every entry also has \"title\", \"computes\" (one line), \"plain\" (one sentence anyone can read), "
+        f"\"fields\": one or more of {', '.join(FIELDS)} (these exact words, most specific first), \"sources\", and "
+        "optional \"links\" ({\"to\": <library id>, \"type\": ..., \"note\": ...}).",
+        f"Ids already in the library (link to them where they relate): {', '.join(existing) or 'none'}",
+        "", f"An example of a good entry of kind {kind}:", json.dumps(KIND_EXAMPLES[kind], indent=1),
+    ]
+    if failures:
+        lines += ["", "Your previous entry failed these checks; fix them:",
+                  quoted("failed checks", "\n".join(f"- {f}" for f in failures))]
+    return "\n".join(lines)
 
 
 def author_prompt(item: dict, existing: list[str], failures: list[str] | None = None) -> str:
+    if item.get("kind") in KIND_EXAMPLES:
+        return kind_author_prompt(item, existing, failures)
     lines = [
         f"Write the spec for: {item['title']} ({item.get('why', '')}). Use the id {item['id']!r}.",
         "",
@@ -88,8 +209,33 @@ def author_prompt(item: dict, existing: list[str], failures: list[str] | None = 
     return "\n".join(lines)
 
 
-def review_prompt(spec: dict, rebuttal: str | None = None) -> str:
+KIND_REVIEW = (
+    "\n\nThis entry is of kind {kind} (mathematics or statistics). Nullius has evaluated it at many points of its "
+    "stated domain, exactly in fractions where it could and to 50 digits elsewhere, and reports: {status} That is "
+    "evidence, not a proof, unless it says proven. Your job: (a) is the statement the standard, correct one, on "
+    "exactly the domain the source states it for (a domain narrowed to hide where it fails is a major issue); "
+    "(b) does EVERY identity, inequality, closed form and stated distribution name an outside source that really "
+    "states it, and is EVERY table value (published value, quantile, critical value) copied from an outside table "
+    "with its source: a missing, invented or self-made source is a major issue; (c) for a distribution: the right "
+    "support, parameters, mean and variance; for a statistic: the right distribution under the right assumptions. "
+    "Tests for this kind, beside the two below: {{\"at\": {{<every input>}}, \"fails\": true}} names a point of the "
+    "domain where the statement is false; \"of\": \"<part>\" beside \"value\" or \"form\" names which expression "
+    "the value is of ({parts}); for a distribution {{\"at\": {{<every parameter>}}, \"p\": <probability>, \"value\": "
+    "<the quantile from a table>, \"source\": \"...\"}} is a quantile.")
+
+
+def review_prompt(spec: dict, rebuttal: str | None = None, status: dict | None = None) -> str:
+    kind_part = ""
+    if spec.get("kind") in KIND_EXAMPLES:
+        try:
+            parts = ", ".join(S.Spec({k: v for k, v in spec.items() if not k.startswith("_")}).parts)
+        except Exception:  # noqa: BLE001 - an unreadable spec is reviewed without the list of its parts
+            parts = "its named expressions"
+        said = (status or ((spec.get("_checked") or {}).get("checks") or {}).get("status") or {}).get("summary")
+        kind_part = KIND_REVIEW.format(kind=spec["kind"], parts=parts,
+                                       status=quoted("Nullius's status", said or "no status was computed."))
     return ("The spec:\n" + quoted("spec", json.dumps({k: v for k, v in spec.items() if not k.startswith("_")}, indent=1))
+            + kind_part
             + ("\n\nThe author's answer to your earlier review:\n" + quoted("author's answer", rebuttal) if rebuttal else "")
             + "\n\nNullius has already checked numerically that the definition evaluates, has consistent units, and "
             "meets its own stated limits and published values; your job is whether those are the RIGHT ones. Reply as "
@@ -127,6 +273,13 @@ def adjudicate(spec_data: dict, review: dict, in_process: bool = False) -> dict:
         if not isinstance(issue, dict) or issue.get("severity") != "major":
             continue
         test = issue.get("test")
+        if sp_ is not None and sp_.kind != "formula" and isinstance(test, dict) and "at" in test:
+            try:                                           # an entry of mathematics or statistics judges its own tests
+                outcome, note = sp_.judge_test(test)
+                out.append({**issue, "outcome": outcome, "note": note[:200]})
+            except Exception as exc:  # noqa: BLE001 - a test Nullius cannot compute decides nothing
+                out.append({**issue, "outcome": "untested", "note": f"the test could not be computed: {exc}"[:200]})
+            continue
         if not isinstance(test, dict) or "at" not in test or ("value" not in test and "form" not in test) or sp_ is None:
             out.append({**issue, "outcome": "untested"})
             continue
@@ -148,6 +301,20 @@ def adjudicate(spec_data: dict, review: dict, in_process: bool = False) -> dict:
 
 
 def catalogue_prompt(field: str, n: int, existing: list[str]) -> str:
+    if field in MATH_FIELDS:
+        return (f"List {n} well-known results of {field} that people look up and compute with, each one of these "
+                "kinds: \"formula\" (a quantity computed from inputs, with an exact definition as a closed form, an "
+                "integral, a sum or an equation to solve), \"identity\" (lhs = rhs for every input in a domain), "
+                "\"inequality\" (a bound lhs <= rhs on a domain), \"closed-form\" (a sequence, finite sum or finite "
+                "product over a whole-number index, with its closed form), \"distribution\" (a probability "
+                "distribution: pmf or pdf, cdf, mean, variance, with published table quantiles), \"statistic\" (an "
+                "estimator or test statistic, with the distribution it follows). Choose results that are stated in a "
+                "handbook, textbook or paper you can name, whose every expression can be written with elementary "
+                "functions, factorial, binomial, gamma, beta, zeta, erf, incomplete gamma and beta, Bernoulli and "
+                "harmonic numbers, floor, ceil, gcd, and finite sums and products. Leave out these, already in the "
+                f"library: {', '.join(existing) or 'none'}. Reply as a JSON array of "
+                '{"id": "short-kebab-case-id", "title": "...", "why": "what it states or computes, in one line", '
+                '"kind": "formula" | "identity" | "inequality" | "closed-form" | "distribution" | "statistic"}.')
     return (f"List {n} well-known formulas of {field} that an engineer or scientist computes with, each with an exact "
             "definition that can be written as a closed form, an integral, a sum, an equation to solve, or a relation "
             "through a parameter. Prefer formulas whose everyday form is an approximation of a more exact one. Leave "
@@ -203,7 +370,13 @@ FIELDS = ("mechanics", "fluids", "thermodynamics", "chemistry", "electrochemistr
           "geophysics", "acoustics", "biophysics", "mathematics",
           # widened 14 December 2026: fields the referee's checks already suit (real inputs, units, limits)
           "circuits", "control", "structures", "chemical engineering", "aerospace", "atmosphere", "oceans",
-          "plasma", "relativity", "cosmology", "pharmacokinetics", "physiology")
+          "plasma", "relativity", "cosmology", "pharmacokinetics", "physiology",
+          # 0.18: mathematics by subarea, and statistics; these may hold the kinds of nullius.kinds (identities,
+          # inequalities, closed forms, distributions, statistics) as well as formulas
+          "number theory", "combinatorics", "geometry", "linear algebra", "calculus", "special functions",
+          "probability", "statistics", "information theory")
+MATH_FIELDS = ("mathematics", "number theory", "combinatorics", "geometry", "linear algebra", "calculus",
+               "special functions", "probability", "statistics", "information theory")
 
 
 def _json(text: str, kind: str):
@@ -236,6 +409,9 @@ class Builder:
                       "array")
         items = [i for i in items if isinstance(i, dict) and re.match(r"^[a-z0-9-]{3,60}$", str(i.get("id", "")))
                  and i["id"] not in self.existing]
+        for i in items:                                    # a kind the engine does not know is written as a formula
+            if i.get("kind") not in KIND_EXAMPLES:
+                i.pop("kind", None)
         self.note({"event": "catalogue", "field": field, "by": name, "items": [i["id"] for i in items]})
         return items[:n]
 
@@ -244,8 +420,14 @@ class Builder:
         try:
             from .pure import build as pure_build
             sp_ = S.Spec(data)
+            if sp_.kind != "formula":                      # the statement's own fingerprint: all its expressions
+                from .pure import _tree_of, fingerprint
+                names = sp_.names | ({sp_.x} if getattr(sp_, "x", None) else set())
+                trees = {k: _tree_of(v, names)[0] for k, v in sp_.texts().items() if k in sp_.parts}
+                return fingerprint({"kind": sp_.kind, "parts": trees, "relation": sp_.texts().get("relation")},
+                                   {i["name"]: {"unit": S.unit_of(i)} for i in sp_.inputs}, list(sp_.constants))
             ex = data["exact"]
-            syms = {i["name"]: {"unit": i["unit"]} for i in data["inputs"]}
+            syms = {i["name"]: {"unit": S.unit_of(i)} for i in data["inputs"]}
             if sp_.param:
                 syms[sp_.param] = {"unit": "1"}
             src = {"target": ex["target"], "inputs": ex["inputs"]} if sp_.param else ex["expression"]
@@ -274,6 +456,8 @@ class Builder:
             try:
                 data = _json(author(AUTHOR, author_prompt(item, self.existing, failures), 0), "object")
                 data["id"] = item["id"]
+                if item.get("kind") in KIND_EXAMPLES and data.get("kind") != item["kind"]:
+                    raise ValueError(f"the entry must have \"kind\": \"{item['kind']}\", as asked")
                 result = validate(data)         # in its own process, with a time limit
             except Exception as exc:  # noqa: BLE001 - an unreadable or unparsable spec is a failed attempt
                 result = {"passed": False, "checks": [{"check": "readable spec", "passed": False,
@@ -295,7 +479,7 @@ class Builder:
                 with self._lock:
                     self.known_fingerprints()[fp] = item["id"]
         if result["passed"]:
-            review = self._review(reviewer, data)
+            review = self._review(reviewer, data, status=result.get("status"))
             if review["verdict"] in ("wrong", "unsure") and review.get("issues"):
                 # once: the author fixes the error or answers it, Nullius checks again, the same reviewer looks again
                 ask = ("A reviewer from another AI maker found these issues in your spec:\n"
@@ -310,7 +494,8 @@ class Builder:
                     res2 = validate(revised)
                     if res2["passed"]:
                         data, result = revised, res2
-                        review = self._review(reviewer, data, str(revised.get("_rebuttal", "")) or None)
+                        review = self._review(reviewer, data, str(revised.get("_rebuttal", "")) or None,
+                                              status=result.get("status"))
                         rec["revised"] = True
                 except Exception as exc:  # noqa: BLE001
                     rec["revision_error"] = str(exc)[:300]
@@ -352,9 +537,9 @@ class Builder:
                  + ("" if accepted else f" ({', '.join(c['check'] for c in result['checks'] if not c['passed']) or 'review: ' + str((rec.get('review') or {}).get('verdict'))})"))
         return rec
 
-    def _review(self, reviewer, data, rebuttal=None) -> dict:
+    def _review(self, reviewer, data, rebuttal=None, status=None) -> dict:
         try:
-            review = _json(reviewer(REVIEW, review_prompt(data, rebuttal), 0), "object")
+            review = _json(reviewer(REVIEW, review_prompt(data, rebuttal, status), 0), "object")
             review["verdict"] = str(review.get("verdict", "")).lower().strip()
         except Exception as exc:  # noqa: BLE001 - a review that did not happen is not a review
             review = {"verdict": "not reviewed", "issues": [], "error": f"{type(exc).__name__}: {exc}"[:300]}

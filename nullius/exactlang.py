@@ -57,7 +57,8 @@ TWO_ARG = {"polylog": mp.polylog, "besselk": mp.besselk, "besseli": mp.besseli, 
 BINDING = {"integral": 4, "nsum": 4, "root": 3, "nprod": 4}   # functions that bind a variable (their second argument)
 
 # ---------------------------------------------------------------------------- mathematics and statistics (0.18)
-MAX_MAG = 1_000_000         # no function argument or exponent above 2^MAX_MAG: the next power would never finish
+MAX_MAG = 100_000           # no function argument above 2^MAX_MAG, and no exponent above 2^MAX_POWER_MAG (a whole-
+MAX_POWER_MAG = 4096        # number power is computed by squaring, once for every bit of the exponent)
 MAX_EXACT_BITS = 200_000    # an exact fraction larger than this is computed with digits instead
 MAX_INDEX = 20_000          # largest n of an exact factorial, harmonic or Bernoulli number, k of an exact binomial
 MAX_DIRECT = 100_000        # most terms of a finite sum or product
@@ -329,10 +330,10 @@ def _careful(body, env, v):
             return +_ev(body, env2)
 
 
-def _sized(v):
-    """A function argument or an exponent, refused if it is beyond 2^MAX_MAG: the value of 9^(9^(9^9)) has more
+def _sized(v, cap: int = MAX_MAG):
+    """A function argument or an exponent, refused if it is beyond 2^cap: the value of 9^(9^(9^9)) has more
     digits than there are atoms, and computing it never ends."""
-    if isinstance(v, mp.mpf) and v and mp.isfinite(v) and mp.mag(v) > MAX_MAG:
+    if isinstance(v, mp.mpf) and v and mp.isfinite(v) and mp.mag(v) > cap:
         raise ExactError("a value is astronomically large")
     return v
 
@@ -366,7 +367,7 @@ def _ev(e, env):
             out *= _ev(a, env)
         return out
     if e.is_Pow:
-        return mp.power(_ev(e.args[0], env), _sized(_ev(e.args[1], env)))
+        return mp.power(_ev(e.args[0], env), _sized(_ev(e.args[1], env), MAX_POWER_MAG))
     if isinstance(e, sp.Function):
         name, a = e.func.__name__, e.args
         if name in STEPPED and env.get(_EXACT) is not None:
@@ -579,7 +580,12 @@ def _ex(e, env) -> Fraction:
                 raise NotExact("binomial with a fractional lower index")
             k = k.numerator
             if n.denominator == 1 and n >= 0:
-                return Fraction(math.comb(n.numerator, k)) if 0 <= k <= n else Fraction(0)
+                if not 0 <= k <= n:
+                    return Fraction(0)
+                small = min(k, n.numerator - k)
+                if small > MAX_INDEX or small * n.numerator.bit_length() > MAX_EXACT_BITS:
+                    raise NotExact("too long")
+                return Fraction(math.comb(n.numerator, k))
             if k < 0:
                 raise NotExact("binomial with a negative lower index")
             if k > MAX_INDEX:

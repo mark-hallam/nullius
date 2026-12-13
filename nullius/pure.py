@@ -241,6 +241,13 @@ def _negate(x: dict) -> dict:
     return {"op": "*", "args": [first] + rest}
 
 
+def _minus(s: str, t: dict) -> str:
+    """-s for a leading term t. A leading minus binds to the first factor alone, and -(a + b)*x would be read as
+    (-a - b)*x, another tree: there the minus is put outside the whole product."""
+    first = t["args"][0] if t.get("op") == "*" else {}
+    return f"-({s})" if first.get("op") == "+" else f"-{s}"
+
+
 def text(t: dict, parent: int = 0) -> str:
     """Nullius's exact language, written the way people write it (a/b, a - b); parses back to the same tree."""
     if "sym" in t:
@@ -254,7 +261,7 @@ def text(t: dict, parent: int = 0) -> str:
         op, a = t["op"], t["args"]
         if op == "+":
             a = sorted(a, key=_negative)                 # a positive term first: exp(x) - 1, not (-1) + exp(x)
-            s = text(a[0], 1) if not _negative(a[0]) else f"-{text(_negate(a[0]), 2)}"
+            s = text(a[0], 1) if not _negative(a[0]) else _minus(text(_negate(a[0]), 2), _negate(a[0]))
             for x in a[1:]:
                 s += f" - {text(_negate(x), 2)}" if _negative(x) else f" + {text(x, 1)}"
             return f"({s})" if parent >= 1 else s
@@ -272,7 +279,7 @@ def text(t: dict, parent: int = 0) -> str:
                 s = f"{sign}{top}/{bottom if len(den) == 1 and 'op' not in den[0] or len(den) == 1 and den[0].get('op') == '^' or len(den) == 1 and 'fn' in den[0] else '(' + bottom + ')'}"
             else:
                 s = sign + top
-            if sign and num and num[0].get("op") == "+":
+            if sign and num and num[0].get("op") == "+" and len(num) + len(den) >= 2:
                 # -(a + b)*x would be read as (-a - b)*x, another tree: the minus is put outside the whole product
                 s = f"-({s[1:]})"
             return f"({s})" if parent >= 3 or (sign and parent >= 1) else s

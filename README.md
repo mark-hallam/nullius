@@ -183,6 +183,18 @@ every published value; anchored to an outside source, never to its own arithmeti
 an AI from a different maker. Accepted specs go to the shared ledger's `library/specs/`, where every pull request
 checks them again, and each spec without a closed form becomes a problem the hunt works on (`nullius hunt --specs`).
 
+**Mathematics and statistics.** A spec may also be an entry of another kind (`nullius/kinds.py`, design note in
+`docs/design/math-stats.md`): an **identity** (lhs = rhs on a domain), an **inequality** (with the points where it is
+tight), a **closed form** for a sum, product or sequence, a probability **distribution** (its density must total 1, its
+cdf must be the summed or integrated density, its mean and variance must match their closed forms, and published
+table quantiles must be reproduced) or a **statistic** with the distribution it is stated to follow. Inputs carry
+domains (whole numbers, probabilities, ranges to infinity, linear constraints such as `k <= n`), whole numbers and
+fractions are computed exactly, and pure numbers need no unit. Each entry reports what was actually done: "proven"
+only where Nullius holds a proof of its own (a finite domain checked exhaustively, or a polynomial identity checked
+at enough points to force it), otherwise "checked at N points, including every whole number up to M; no
+counterexample", and a check that was not performed is listed as not checked, never as passed. `nullius spec FILE`
+prints the status; worked examples are in `tests/fixtures/math/`.
+
 **The pure form.** Every formula in the library has one exact master (`nullius/pure.py`): an expression tree
 in JSON whose numbers are exact fractions and named constants (pi, euler_gamma, zeta values; a decimal is a tuned
 number, kept as written and flagged, never merged into an exact one), whose symbols carry units, meanings and ranges,

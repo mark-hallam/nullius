@@ -163,8 +163,14 @@ def _clean_test(t) -> dict | None:
         out["value"] = _num(t["value"])
     elif isinstance(t.get("form"), str) and t["form"].strip():
         out["form"] = clean_text(t["form"], FORM_TEXT)
+    elif t.get("fails") is True:                     # mathematics kinds: a point where the statement is said to fail
+        out["fails"] = True
     else:
         return None
+    if isinstance(t.get("of"), str) and PART.fullmatch(t["of"]) and "fails" not in out:
+        out["of"] = t["of"]                          # which expression of the entry the value is of
+    if "value" in out and _num(t.get("p")) is not None and 0 < _num(t["p"]) < 1:
+        out["p"] = _num(t["p"])                      # a quantile of a distribution
     if t.get("source"):
         out["source"] = clean_text(t["source"], SOURCE_TEXT)
     return out
@@ -184,15 +190,34 @@ def _point_problems(at, where: str) -> list[str]:
     return out
 
 
+PART = re.compile(r"[A-Za-z][A-Za-z0-9_:-]{0,40}")      # a named expression of an entry: lhs, closed_form, cdf ...
+
+
+def _part_problems(t: dict, where: str) -> list[str]:
+    """'of' (which expression of a mathematics entry a value is of) and 'p' (a quantile's probability)."""
+    out = []
+    if "of" in t and not (isinstance(t["of"], str) and PART.fullmatch(t["of"])):
+        out.append(f"{where}: 'of' names one expression of the entry (lhs, rhs, definition, closed_form, cdf, pmf ...)")
+    if "p" in t and (isinstance(t["p"], bool) or not isinstance(t["p"], (int, float)) or not 0 < t["p"] < 1
+                     or "value" not in t):
+        out.append(f"{where}: 'p' is a probability strictly between 0 and 1, beside the quantile's 'value'")
+    return out
+
+
 def _test_problems(t, where: str) -> list[str]:
     from .ledger import free_text_problems
     if not isinstance(t, dict):
         return [f"{where}: a test must be an object"]
-    extra = set(t) - {"at", "value", "form", "source"}
+    extra = set(t) - {"at", "value", "form", "source", "fails", "of", "p"}
     out = [f"{where}: unknown key(s) {sorted(map(str, extra))[:5]}"] if extra else []
     out += _point_problems(t.get("at"), where)
-    if ("value" in t) == ("form" in t):
+    if "fails" in t:
+        # mathematics kinds (nullius.kinds): a point of the domain at which the reviewer says the statement is false
+        if t["fails"] is not True or "value" in t or "form" in t or "of" in t or "p" in t:
+            out.append(f"{where}: 'fails' is true and stands alone beside 'at' (and 'source')")
+    elif ("value" in t) == ("form" in t):
         out.append(f"{where}: a test gives exactly one of 'value' (a number) or 'form' (a law)")
+    out += _part_problems(t, where)
     if "value" in t and (isinstance(t["value"], bool) or not isinstance(t["value"], (int, float))
                          or not math.isfinite(t["value"])):
         out.append(f"{where}: 'value' must be a finite number")
@@ -262,10 +287,11 @@ def shape_problems(rec) -> list[str]:
             if not isinstance(c, dict):
                 out.append(f"{w}: must be an object")
                 continue
-            extra = set(c) - {"at", "value", "source", "outcome"}
+            extra = set(c) - {"at", "value", "source", "outcome", "of", "p"}
             if extra:
                 out.append(f"{w}: unknown key(s) {sorted(map(str, extra))[:5]}")
             out += _point_problems(c.get("at"), w)
+            out += _part_problems(c, w)
             if isinstance(c.get("value"), bool) or not isinstance(c.get("value"), (int, float)) \
                     or not math.isfinite(c["value"]):
                 out.append(f"{w}: 'value' must be a finite number")
@@ -291,7 +317,8 @@ def compute_outcomes(spec_data: dict, rec: dict, isolated: bool | None = None) -
     isolated = ISOLATED if isolated is None else isolated
     issues = [i for i in rec.get("issues") or [] if isinstance(i, dict)]
     tests = [i["test"] for i in issues if "test" in i]
-    tests += [{"at": c.get("at"), "value": c.get("value")} for c in rec.get("checks") or [] if isinstance(c, dict)]
+    tests += [{"at": c.get("at"), "value": c.get("value"), **{k: c[k] for k in ("of", "p") if k in c}}
+              for c in rec.get("checks") or [] if isinstance(c, dict)]
     n_issue = sum("test" in i for i in issues)
     if tests:
         res = adjudicate(spec_data, {"issues": [{"severity": "major", "test": t, "k": k} for k, t in enumerate(tests)]},
@@ -387,7 +414,8 @@ def make_review(spec_bytes: bytes, reply: dict, reviewer: str, model: str, via: 
     for c in (reply.get("checks") or [])[:MAX_CHECKS]:
         t = _clean_test(c)
         if t and "value" in t and t.get("source"):
-            checks.append({"at": t["at"], "value": t["value"], "source": t["source"]})
+            checks.append({"at": t["at"], "value": t["value"], "source": t["source"],
+                           **{k: t[k] for k in ("of", "p") if k in t}})
     rec = {"format": FORMAT, "kind": "review", "spec": spec_data["id"],
            "spec_sha256": hashlib.sha256(spec_bytes).hexdigest(), "reviewer": reviewer,
            "model": clean_text(model, TEXT["model"]) or "unknown", "via": clean_text(via, TEXT["via"]) or "unknown",
@@ -547,7 +575,9 @@ def do_spec(job: dict, backend, library_ids: set[str], login: str, model: str, v
         item = items[0]
     if not is_name(item.get("id")) or item["id"] in library_ids:
         raise ContributeError(f"{str(item.get('id'))[:60]!r} is not a new library id")
-    item = {"id": item["id"], "title": clean_text(item.get("title", ""), 200), "why": clean_text(item.get("why", ""), 300)}
+    from .library_build import KIND_EXAMPLES
+    item = {"id": item["id"], "title": clean_text(item.get("title", ""), 200), "why": clean_text(item.get("why", ""), 300),
+            **({"kind": item["kind"]} if item.get("kind") in KIND_EXAMPLES else {})}
     log(f"  writing a spec for {item['id']}: {item['title']}")
     failures, data, result = None, {}, {"passed": False, "checks": []}
     for attempt in (1, 2, 3):
@@ -555,6 +585,8 @@ def do_spec(job: dict, backend, library_ids: set[str], login: str, model: str, v
             data = _json_reply(backend(AUTHOR, author_prompt(item, sorted(library_ids), failures), attempt), "object")
             data = {k: v for k, v in data.items() if not str(k).startswith("_")}     # never a '_checked' block
             data["id"] = item["id"]
+            if item.get("kind") and data.get("kind") != item["kind"]:
+                raise ValueError(f"the entry must have \"kind\": \"{item['kind']}\", as asked")
             data["contributor"] = {"login": login, "model": clean_text(model, TEXT["model"]) or "unknown",
                                    "via": clean_text(via, TEXT["via"]) or "unknown"}
             result = validate(data)
