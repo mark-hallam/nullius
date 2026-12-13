@@ -41,6 +41,11 @@ An input may declare `"domain"`: `real` (the default), `integer`, `natural` (who
   low end (one input: the first 400 values), or the whole domain when it is finite and small; plus a few far
   larger probes. For real inputs: the ends of the range, simple values, and fractions drawn from the range.
 - Every coordinate is an exact fraction.
+- A check's budget is counted in terms of sums and in processor time, never in time on the wall, so a busy
+  machine does the same work and gives the same result. An entry whose points cannot all be reached within the
+  budget **fails** ("write the expressions in a form that evaluates faster"), as a formula too slow to evaluate
+  already does; it is never reported on fewer points. Only the far probes may be skipped as too costly, and the
+  status counts them as skipped.
 - Formulas (the old kind) may use domains too: their grid then lands on whole numbers and inside the constraints,
   and every stated point (of a limit or a published value) must be one the inputs can take (n = 23.5 is refused).
 - **Limits for whole-number inputs.** A limit may be written along a sequence: `"as": {"n": "oo"}`. The form

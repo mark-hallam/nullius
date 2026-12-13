@@ -110,7 +110,7 @@ def test_a_declared_quantity_named_like_a_new_function_is_still_that_quantity():
                                   "nprod(nprod(k + j, j, 1, 10^5), k, 1, 10^5)", "binomial(10^30, 10^29)",
                                   "factorial(10^7)^factorial(10^7)", "nprod(k, k, 1, oo)"])
 def test_huge_integers_and_exponent_bombs_are_refused_quickly(bomb):
-    start = time.monotonic()
+    start = time.process_time()
     try:
         e = X.parse(bomb, {"x"})
         with X.limits(terms=200_000, seconds=5):
@@ -119,7 +119,7 @@ def test_huge_integers_and_exponent_bombs_are_refused_quickly(bomb):
             X.evaluate(e, {"x": 9}, 30)                       # a value (even a very large one), or a refusal
     except X.ExactError:
         pass                                                  # refused: at parsing, by size, or by the work limit
-    assert time.monotonic() - start < 8
+    assert time.process_time() - start < 8
 
 
 def test_the_work_limit_counts_across_nested_evaluations_and_is_off_outside():
@@ -609,7 +609,7 @@ def test_a_contributed_review_of_a_new_kind_is_recomputed_by_the_referee():
 def test_a_hostile_entry_is_judged_quickly_and_never_passes(hostile):
     data = {"id": "hostile-entry", "kind": "identity", "title": "t", "computes": "c", "fields": ["number theory"],
             "inputs": [{"name": "n", "domain": "integer", "range": [3, "oo"]}], **hostile}
-    start = time.monotonic()
+    start = time.process_time()
     try:
         r = Spec(data).validate()
         # none of these can be evaluated over its domain; the one that can (a factorial of a factorial, which is a
@@ -618,4 +618,4 @@ def test_a_hostile_entry_is_judged_quickly_and_never_passes(hostile):
         assert r["status"]["level"] in ("not established", "refuted", "checked")
     except (SpecError, X.ExactError):
         pass                                                  # refused when read
-    assert time.monotonic() - start < 60
+    assert time.process_time() - start < 60

@@ -56,7 +56,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import time
 from fractions import Fraction
 from pathlib import Path
 
@@ -468,18 +467,20 @@ class _Statement(MathSpec):
                "undecided": [], "errors": [], "counterexample": None, "margins": [], "largest_difference": 0.0,
                "finite": pts["finite"], "integers_up_to": pts["integers_up_to"], "probes": 0, "not_reached": 0,
                "window_skipped": 0}
-        deadline = time.monotonic() + SPEC_SECONDS
+        deadline = X.clock() + SPEC_SECONDS
         with X.limits(seconds=SPEC_SECONDS):
             for kind, plist in (("points", pts["points"]), ("probes", pts["probes"])):
                 for i, p in enumerate(plist):
-                    if time.monotonic() >= deadline:       # (a slow special function is not stopped mid-value)
+                    if X.clock() >= deadline:       # (a slow special function is not stopped mid-value)
                         out["not_reached"] += len(plist) - i
                         break
                     try:
                         with X.limits(POINT_TERMS, POINT_SECONDS if kind == "points" else 5):
                             c = self._judge(p)
-                    except X.TooMuchWork:
-                        if time.monotonic() >= deadline:   # the whole check is out of time: the rest is not reached
+                    except X.TooMuchWork as exc:
+                        # out of time, for the whole check or for one point of the window: the rest is not reached,
+                        # and the entry fails (a result must not depend on how fast the machine is)
+                        if X.clock() >= deadline or (exc.out_of_time and kind == "points"):
                             out["not_reached"] += len(plist) - i
                             break
                         out["skipped"] += 1                # this one point costs too much: not computed, not counted
@@ -550,9 +551,9 @@ class _Statement(MathSpec):
             return self._margin(X.evaluate(a, env, 20), X.evaluate(b, env, 20))
         try:
             with X.limits(seconds=20):
-                stop = time.monotonic() + 20
+                stop = X.clock() + 20
                 for start in starts:
-                    if time.monotonic() >= stop:
+                    if X.clock() >= stop:
                         break
                     cur, best = dict(start), None
                     for n in self.domain.reals:
@@ -590,9 +591,9 @@ class _Statement(MathSpec):
         tried, fails = 0, []
         try:
             with X.limits(seconds=15):
-                stop = time.monotonic() + 15
+                stop = X.clock() + 15
                 for p in self.domain.outside(self.seed, self._points()["points"]):
-                    if time.monotonic() >= stop:
+                    if X.clock() >= stop:
                         break
                     try:
                         with X.limits(50_000, 3):
@@ -672,6 +673,10 @@ class _Statement(MathSpec):
         elif sweep["errors"]:
             add(f"{said} at every point checked", False, "; ".join(sweep["errors"][:3])
                 + " (a point of the domain where a side has no value: correct the domain or the expression)")
+        elif sweep["not_reached"]:
+            add(f"{said} at every point checked", False,
+                f"the check ran out of computing time before every point was reached ({counted}): write the "
+                "expressions in a form that evaluates faster")
         elif sweep["undecided"]:
             add(f"{said} at every point checked", False,
                 f"at {sweep['undecided'][0]} the two sides are equal to 40 digits: a strict inequality is not decided there")
@@ -1066,9 +1071,9 @@ class Distribution(MathSpec):
                                 f"{_short(wv.best, 22)}")
         try:
             with X.limits(seconds=SPEC_SECONDS):
-                stop = time.monotonic() + SPEC_SECONDS
+                stop = X.clock() + SPEC_SECONDS
                 for theta in thetas:
-                    if time.monotonic() >= stop:
+                    if X.clock() >= stop:
                         res["total"]["bad"].append("the checks did not finish in the time allowed")
                         break
                     try:
@@ -1265,9 +1270,10 @@ class Statistic(MathSpec):
         try:
             pts = self._points()
             with X.limits(seconds=SPEC_SECONDS):
-                stop = time.monotonic() + SPEC_SECONDS
+                stop = X.clock() + SPEC_SECONDS
                 for p in pts["points"][:200]:
-                    if time.monotonic() >= stop:
+                    if X.clock() >= stop:
+                        errors.append("the check ran out of computing time before every point was reached")
                         break
                     try:
                         with X.limits(POINT_TERMS, POINT_SECONDS):

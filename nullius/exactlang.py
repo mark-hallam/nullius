@@ -123,13 +123,16 @@ FUNCTIONS = set(ONE_ARG) | set(TWO_ARG) | set(THREE_ARG) | set(BINDING)
 # sums and products and values of integrands are counted, and the clock is read at each. Outside `limits` nothing
 # is counted, as before 0.18.
 _WORK = threading.local()
+# The clock of `limits` is the processor time this process has used, not the time on the wall: a check then does the
+# same work, and gives the same result, on a machine that is busy with other things.
+clock = time.process_time
 
 
 @contextlib.contextmanager
 def limits(terms: int | None = None, seconds: float | None = None):
     """Inside: an evaluation that needs more than `terms` terms, or runs past `seconds`, raises ExactError."""
     old = getattr(_WORK, "state", None)
-    _WORK.state = [terms, time.monotonic() + seconds if seconds is not None else None]
+    _WORK.state = [terms, clock() + seconds if seconds is not None else None]
     if old is not None:                                  # nested: never looser than the outer limit
         if old[0] is not None:
             _WORK.state[0] = old[0] if terms is None else min(terms, old[0])
@@ -145,7 +148,9 @@ def limits(terms: int | None = None, seconds: float | None = None):
 
 
 class TooMuchWork(ExactError):
-    """An evaluation stopped by `limits`: not a wrong value, a value not computed."""
+    """An evaluation stopped by `limits`: not a wrong value, a value not computed. out_of_time: stopped by the clock
+    (which depends on the machine) and not by the count of terms (which does not)."""
+    out_of_time = False
 
 
 def _tick(n: int = 1):
@@ -156,8 +161,10 @@ def _tick(n: int = 1):
         st[0] -= n
         if st[0] < 0:
             raise TooMuchWork("the evaluation needs more terms than a check may spend on one point")
-    if st[1] is not None and time.monotonic() > st[1]:
-        raise TooMuchWork("the evaluation ran out of time")
+    if st[1] is not None and clock() > st[1]:
+        exc = TooMuchWork("the evaluation ran out of time")
+        exc.out_of_time = True
+        raise exc
 CONSTANTS = {"pi": sp.pi, "E": sp.E, "oo": sp.oo, "inf": sp.oo, "euler_gamma": sp.EulerGamma}
 
 _BOUND = re.compile(r"^(?:[A-Za-z][A-Za-z0-9]{0,11}|_b\d{1,3})$")   # _b1, _b2 ...: the pure form's bound variables
