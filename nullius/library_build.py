@@ -200,7 +200,10 @@ def validate(data) -> dict:
     return out
 FIELDS = ("mechanics", "fluids", "thermodynamics", "chemistry", "electrochemistry", "materials", "transport",
           "thermoelectrics", "superconductivity", "electromagnetism", "optics", "quantum", "nuclear", "astrophysics",
-          "geophysics", "acoustics", "biophysics", "mathematics")
+          "geophysics", "acoustics", "biophysics", "mathematics",
+          # widened 14 December 2026: fields the referee's checks already suit (real inputs, units, limits)
+          "circuits", "control", "structures", "chemical engineering", "aerospace", "atmosphere", "oceans",
+          "plasma", "relativity", "cosmology", "pharmacokinetics", "physiology")
 
 
 def _json(text: str, kind: str):
