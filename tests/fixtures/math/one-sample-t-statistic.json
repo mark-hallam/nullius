@@ -1,0 +1,88 @@
+{
+ "id": "one-sample-t-statistic",
+ "kind": "statistic",
+ "title": "One-sample t statistic",
+ "computes": "the t statistic for testing whether the mean of a normal population equals mu0, from a sample's mean, standard deviation and size",
+ "plain": "How many standard errors a sample average lies from the value being tested.",
+ "fields": [
+  "statistics"
+ ],
+ "target": {
+  "name": "t",
+  "meaning": "test statistic"
+ },
+ "inputs": [
+  {
+   "name": "xbar",
+   "range": [
+    -100,
+    100
+   ],
+   "meaning": "sample mean"
+  },
+  {
+   "name": "mu0",
+   "range": [
+    -100,
+    100
+   ],
+   "meaning": "hypothesised mean"
+  },
+  {
+   "name": "s",
+   "range": [
+    0.01,
+    100
+   ],
+   "meaning": "sample standard deviation (n - 1 in the denominator)"
+  },
+  {
+   "name": "n",
+   "domain": "integer",
+   "range": [
+    2,
+    1000
+   ],
+   "meaning": "sample size"
+  }
+ ],
+ "exact": {
+  "expression": "(xbar - mu0)/(s/sqrt(n))"
+ },
+ "distribution": {
+  "name": "Student's t",
+  "ref": "student-t-distribution",
+  "parameters": {
+   "nu": "n - 1"
+  },
+  "under": "independent observations from a normal population whose mean is mu0",
+  "source": "Student (W. S. Gosset), The probable error of a mean, Biometrika 6 (1908), 1-25; NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.2"
+ },
+ "critical_values": [
+  {
+   "at": {
+    "n": 10
+   },
+   "p": 0.975,
+   "value": 2.262,
+   "tolerance": 0.0003,
+   "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.2, nu = 9, upper 0.025"
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "xbar": 9.26146,
+    "mu0": 5,
+    "s": 0.022789,
+    "n": 195
+   },
+   "value": 2611.284,
+   "tolerance": 0.0001,
+   "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.2 (confidence limits for the mean), ZARR13.DAT: n = 195, mean 9.261460, standard deviation 0.022789, test of mu = 5 gives T = 2611.284 (to trace: the digits as printed)"
+  }
+ ],
+ "sources": [
+  "Student, Biometrika 6, 1 (1908)"
+ ]
+}

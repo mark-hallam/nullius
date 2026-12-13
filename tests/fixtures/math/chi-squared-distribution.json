@@ -1,0 +1,67 @@
+{
+ "id": "chi-squared-distribution",
+ "kind": "distribution",
+ "title": "The chi-squared distribution",
+ "computes": "the density, distribution function, mean and variance of the sum of the squares of nu independent standard normal variables",
+ "plain": "The yardstick for goodness-of-fit tests: how large a sum of squared standardised errors gets by chance.",
+ "fields": [
+  "statistics",
+  "probability"
+ ],
+ "variate": {
+  "name": "x",
+  "domain": "real",
+  "support": [
+   "0",
+   "oo"
+  ],
+  "meaning": "value"
+ },
+ "parameters": [
+  {
+   "name": "nu",
+   "domain": "integer",
+   "range": [
+    1,
+    30
+   ],
+   "meaning": "degrees of freedom"
+  }
+ ],
+ "pdf": "x^(nu/2 - 1)*exp(-x/2)/(2^(nu/2)*gamma(nu/2))",
+ "cdf": "gammap(nu/2, x/2)",
+ "mean": "nu",
+ "variance": "2*nu",
+ "quantiles": [
+  {
+   "at": {
+    "nu": 1
+   },
+   "p": 0.95,
+   "value": 3.841,
+   "tolerance": 0.0002,
+   "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4 (critical values of the chi-square distribution), nu = 1, upper 0.05"
+  },
+  {
+   "at": {
+    "nu": 10
+   },
+   "p": 0.95,
+   "value": 18.307,
+   "tolerance": 5e-05,
+   "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4, nu = 10, upper 0.05"
+  },
+  {
+   "at": {
+    "nu": 5
+   },
+   "p": 0.99,
+   "value": 15.086,
+   "tolerance": 5e-05,
+   "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4, nu = 5, upper 0.01"
+  }
+ ],
+ "sources": [
+  "NIST/SEMATECH e-Handbook of Statistical Methods, https://www.itl.nist.gov/div898/handbook/eda/section3/eda3674.htm"
+ ]
+}

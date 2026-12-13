@@ -52,6 +52,21 @@ FUNCTION_DEFINITIONS = {
     "lambertw": "lambertw(x): the principal branch W_0 of the Lambert W function",
     "log": "log(x): the natural logarithm", "erf": "erf(x): the error function", "erfc": "erfc(x) = 1 - erf(x)",
     "abs": "abs(x): the absolute value",
+    "factorial": "factorial(n) = n! = gamma(n + 1)", "binomial": "binomial(n, k): the binomial coefficient n choose k",
+    "floor": "floor(x): the largest whole number not above x", "ceil": "ceil(x): the smallest whole number not below x",
+    "gcd": "gcd(a, b): the greatest common divisor of two whole numbers",
+    "lcm": "lcm(a, b): the least common multiple of two whole numbers",
+    "mod": "mod(a, b) = a - b*floor(a/b)", "bernoulli": "bernoulli(n): the Bernoulli number B_n, with B_1 = -1/2",
+    "harmonic": "harmonic(n): the harmonic number H_n = 1 + 1/2 + ... + 1/n (digamma(n + 1) + euler_gamma)",
+    "digamma": "digamma(x): the logarithmic derivative of the gamma function",
+    "beta": "beta(a, b) = gamma(a)*gamma(b)/gamma(a + b)",
+    "lowergamma": "lowergamma(a, x): integral from 0 to x of t^(a-1)*exp(-t) dt",
+    "uppergamma": "uppergamma(a, x): integral from x to oo of t^(a-1)*exp(-t) dt",
+    "gammap": "gammap(a, x) = lowergamma(a, x)/gamma(a) (regularised)",
+    "gammaq": "gammaq(a, x) = uppergamma(a, x)/gamma(a) (regularised)",
+    "betainc": "betainc(a, b, x): integral from 0 to x of t^(a-1)*(1-t)^(b-1) dt",
+    "betareg": "betareg(a, b, x) = betainc(a, b, x)/beta(a, b) (regularised)",
+    "nprod": "nprod(f, n, a, b): the product of f over the integers n from a to b (1 if there are none)",
 }
 _DECIMAL = re.compile(r"(?<![A-Za-z_\d.])(\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?")
 
@@ -257,6 +272,9 @@ def text(t: dict, parent: int = 0) -> str:
                 s = f"{sign}{top}/{bottom if len(den) == 1 and 'op' not in den[0] or len(den) == 1 and den[0].get('op') == '^' or len(den) == 1 and 'fn' in den[0] else '(' + bottom + ')'}"
             else:
                 s = sign + top
+            if sign and num and num[0].get("op") == "+":
+                # -(a + b)*x would be read as (-a - b)*x, another tree: the minus is put outside the whole product
+                s = f"-({s[1:]})"
             return f"({s})" if parent >= 3 or (sign and parent >= 1) else s
         b, ex = a
         if ex.get("num") == "1/2":
@@ -339,6 +357,17 @@ def latex(t: dict, parent: int = 0) -> str:
         return f"\\int_{{{latex(a[1])}}}^{{{latex(a[2])}}} {latex(a[0])} \\, d{var()}"
     if f == "nsum":
         return f"\\sum_{{{var()}={latex(a[1])}}}^{{{latex(a[2])}}} \\left[{latex(a[0])}\\right]"
+    if f == "nprod":
+        return f"\\prod_{{{var()}={latex(a[1])}}}^{{{latex(a[2])}}} \\left[{latex(a[0])}\\right]"
+    if f == "factorial":
+        simple = "sym" in a[0] or ("num" in a[0] and a[0]["num"].isdigit() and "written" not in a[0])
+        return f"{latex(a[0])}!" if simple else f"\\left({latex(a[0])}\\right)!"
+    if f == "binomial":
+        return f"\\binom{{{latex(a[0])}}}{{{latex(a[1])}}}"
+    if f in ("floor", "ceil"):
+        return f"\\left\\l{f} {latex(a[0])} \\right\\r{f}"
+    if f == "beta":
+        return f"\\mathrm{{B}}\\left({latex(a[0])}, {latex(a[1])}\\right)"
     if f == "root":
         return f"\\operatorname{{root}}_{{{var()} \\approx {latex(a[1])}}}\\left[{latex(a[0])} = 0\\right]"
     if f == "fermi":
@@ -430,6 +459,17 @@ def mathml(t: dict, lhs: str | None = None) -> str:
         if f == "nsum":
             return row(f"<munderover><mo>&#x2211;</mo>{row(sym(t['var']), '<mo>=</mo>', go(a[1]))}{go(a[2])}"
                        "</munderover>", go(a[0], 2))
+        if f == "nprod":
+            return row(f"<munderover><mo>&#x220F;</mo>{row(sym(t['var']), '<mo>=</mo>', go(a[1]))}{go(a[2])}"
+                       "</munderover>", go(a[0], 2))
+        if f == "factorial":
+            simple = "sym" in a[0] or ("num" in a[0] and a[0]["num"].isdigit() and "written" not in a[0])
+            return row(go(a[0]) if simple else par(go(a[0])), "<mo>!</mo>")
+        if f == "binomial":
+            return par(f'<mfrac linethickness="0">{go(a[0])}{go(a[1])}</mfrac>')
+        if f in ("floor", "ceil"):
+            lo, hi = ("&#x230A;", "&#x230B;") if f == "floor" else ("&#x2308;", "&#x2309;")
+            return row(f"<mo>{lo}</mo>", go(a[0]), f"<mo>{hi}</mo>")
         if f == "exp":
             return f'<msup><mi mathvariant="normal">e</mi>{go(a[0])}</msup>'
         if f in ("besselk", "besseli", "besselj", "bessely"):
@@ -475,9 +515,31 @@ def python(t: dict, args: list[str]) -> str:
             return f"mp.findroot(lambda {t['var']}: {go(a[0])}, {go(a[1])})"
         if f == "fermi":
             return f"mp.re(-mp.gamma({go(a[0])} + 1) * mp.polylog({go(a[0])} + 1, -mp.exp({go(a[1])})))"
+        if f == "nprod":
+            return f"mp.nprod(lambda {t['var']}: {go(a[0])}, [{go(a[1])}, {go(a[2])}])"
+        if f in _PY_FORMS:
+            used.add(f)
+            return _PY_FORMS[f].format(*[go(x) for x in a])
         name = {"abs": "fabs"}.get(f, f)
         return f"mp.{name}({', '.join(go(x) for x in a)})"
-    return f"def f({', '.join(args)}):\n    return {go(t)}\n"
+    used: set = set()
+    body = go(t)
+    helpers = "".join(_PY_HELPERS[h] for h in ("gcd", "lcm") if h in used or (h == "gcd" and "lcm" in used))
+    return f"{helpers}def f({', '.join(args)}):\n    return {body}\n"
+
+
+# The functions that are not one mpmath call of the same name. gcd and lcm get a helper printed with the function
+# (Euclid's algorithm on mpmath numbers), so the code stays self-contained: mpmath and nothing else.
+_PY_FORMS = {"mod": "({0} - {1} * mp.floor({0} / {1}))", "gcd": "_gcd({0}, {1})", "lcm": "_lcm({0}, {1})",
+             "bernoulli": "mp.bernoulli(int({0}))",
+             "lowergamma": "mp.gammainc({0}, 0, {1})", "uppergamma": "mp.gammainc({0}, {1}, mp.inf)",
+             "gammap": "mp.gammainc({0}, 0, {1}, regularized=True)",
+             "gammaq": "mp.gammainc({0}, {1}, mp.inf, regularized=True)",
+             "betainc": "mp.betainc({0}, {1}, 0, {2})", "betareg": "mp.betainc({0}, {1}, 0, {2}, regularized=True)"}
+_PY_HELPERS = {
+    "gcd": "def _gcd(a, b):\n    a, b = mp.fabs(a), mp.fabs(b)\n    while b:\n        a, b = b, a - b * mp.floor(a / b)\n"
+           "    return a\n\n\n",
+    "lcm": "def _lcm(a, b):\n    return mp.fabs(a * b) / _gcd(a, b) if a and b else mp.mpf(0)\n\n\n"}
 
 
 # ---------------------------------------------------------------------------------------------- the pure form
@@ -586,12 +648,13 @@ def _test_and_check(pure, raws, points, env, names):
             ok, note = False, f"{type(exc).__name__}: {str(exc)[:160]}"
         checks.append({"check": f"{label} form reads back to the same tree", "passed": ok, **({"note": note} if note else {})})
     values = []
-    ns = {"mp": mp, "__builtins__": {}}
     funcs = {}
     for k, code in pure["python"].items():
-        loc = {}
-        exec(compile(code, f"<nullius pure {k}>", "exec"), ns, loc)   # code Nullius printed from the whitelisted tree
-        funcs[k] = loc["f"]
+        # code Nullius printed from the whitelisted tree; its own namespace, so that a helper it defines (_gcd) is
+        # visible to it, with mpmath and int() and nothing else
+        ns = {"mp": mp, "__builtins__": {"int": int}}
+        exec(compile(code, f"<nullius pure {k}>", "exec"), ns)
+        funcs[k] = ns["f"]
     for p in points:
         e = {**env, **{k: mp.mpf(v) if not isinstance(v, mp.mpf) else v for k, v in p.items()}}
         with mp.workdps(50):
@@ -619,12 +682,97 @@ def _test_and_check(pure, raws, points, env, names):
     return values, checks
 
 
+def from_math_spec(spec, n_points: int = 20) -> dict:
+    """The pure form of an entry of mathematics or statistics (nullius.kinds): one master tree for each expression of
+    its statement ("parts": lhs and rhs, definition and closed form, pmf, cdf, mean ...), each printed as text, LaTeX,
+    MathML and Python and read back, exactly as a formula's definition is. Test values are exact fractions wherever
+    the expression is exact at the point."""
+    from fractions import Fraction
+    from .spec import CONSTANTS, constant_values, unit_of
+    d = spec.data
+    symbols = {i["name"]: {"unit": unit_of(i), **{k: i[k] for k in ("meaning", "range", "domain") if k in i}}
+               for i in spec.inputs}
+    variate = getattr(spec, "x", None)
+    if variate:
+        v = d["variate"]
+        symbols[variate] = {"unit": unit_of(v), "role": "variate", **{k: v[k] for k in ("meaning", "domain", "support")
+                                                                     if k in v}}
+    target = d.get("target") if isinstance(d.get("target"), dict) else None
+    texts = {k: v for k, v in spec.texts().items() if k in spec.parts or k.startswith("parameter:")}
+    exprs = {**spec.parts, **{f"parameter:{k}": e for k, e in getattr(spec, "dist_params", {}).items()}}
+    vals = constant_values(60)
+    env = {c: vals[c] for c in spec.constants}
+    grid = spec.grid(n_points)
+    with mp.workdps(60):
+        pts = [{k: mp.mpf(q.numerator) / q.denominator for k, q in
+                ((k, X.as_fraction(v)) for k, v in p.items())} for p in grid]
+    parts, checks = {}, {}
+    for name, src in texts.items():
+        used = {s_.name for s_ in exprs[name].free_symbols}
+        b = build(src, symbols, list(spec.constants), points=[p for p in pts if used <= set(p) | set(env)], env=env,
+                  target_name=None)
+        parts[name] = b
+        for c in b["checks"]:
+            got = checks.setdefault(c["check"], {"check": c["check"], "passed": True})
+            got["passed"] = got["passed"] and c["passed"]
+            if "largest_difference" in c:
+                got["largest_difference"] = worse(got.get("largest_difference", 0.0), c["largest_difference"])
+            if c.get("note"):
+                got["note"] = f"{name}: {c['note']}"
+    definition = {"parts": {k: b["definition"] for k, b in parts.items()}}
+    relation = spec.texts().get("relation")
+    if relation:
+        definition["relation"] = relation
+    if variate:
+        ends = []
+        for k, e in enumerate(spec.support):
+            if e.has(sp.oo) or e.has(sp.S.NegativeInfinity):
+                ends.append({"const": "oo"} if k else {"op": "*", "args": [{"num": "-1"}, {"const": "oo"}]})
+            else:
+                ends.append(_tree_of(str(d["variate"]["support"][k]), set(symbols) | set(spec.constants))[0])
+        definition["support"] = ends
+    functions = {}
+    for b in parts.values():
+        functions.update(b["functions"])
+    values = []
+    for p in grid:
+        point = {k: X.as_fraction(v) for k, v in p.items()}
+        row = {"at": {k: str(q) for k, q in point.items()}, "values": {}}
+        for name, e in exprs.items():
+            if not {s_.name for s_ in e.free_symbols} <= set(point) | set(env):
+                continue
+            try:
+                with X.limits(400_000, 20):
+                    v = spec._value(e, {k: point[k] for k in point}, (30, 30))
+                row["values"][name] = {"exact": str(v.q)} if v.exact else {"digits": mp.nstr(v.hi, 30)}
+            except X.ExactError as exc:
+                row["values"][name] = {"no_value": str(exc)[:120]}
+        values.append(row)
+    pure = {"format": FORMAT, "kind": spec.kind, "symbols": symbols, "constants": list(spec.constants),
+            "functions": dict(sorted(functions.items())), "definition": definition,
+            "fingerprint": fingerprint(definition, symbols, list(spec.constants)),
+            "text": {k: b["text"]["target"] for k, b in parts.items()},
+            "latex": {k: b["latex"]["target"] for k, b in parts.items()},
+            "mathml": {k: b["mathml"]["target"] for k, b in parts.items()},
+            "python": {k: b["python"]["target"] for k, b in parts.items()},
+            "test_values": values, "checks": list(checks.values()),
+            "constant_values": {c: CONSTANTS[c][0] for c in spec.constants}}
+    if relation:
+        pure["relation"] = relation
+    if target:
+        pure["target"] = {"name": target["name"], "unit": unit_of(target), "meaning": target.get("meaning", ""),
+                          "role": "target"}
+    return pure
+
+
 def from_spec(spec, n_points: int = 20) -> dict:
     """The pure form of a library spec's exact definition."""
-    from .spec import CONSTANTS, constant_values
+    from .spec import CONSTANTS, constant_values, unit_of
+    if spec.kind != "formula":
+        return from_math_spec(spec, n_points)
     d = spec.data
     symbols = {i["name"]: {k: i[k] for k in ("unit", "meaning", "range") if k in i} for i in d["inputs"]}
-    symbols[d["target"]["name"]] = {"unit": d["target"]["unit"], "meaning": d["target"].get("meaning", ""),
+    symbols[d["target"]["name"]] = {"unit": unit_of(d["target"]), "meaning": d["target"].get("meaning", ""),
                                     "role": "target"}
     ex = d["exact"]
     src = {"target": ex["target"], "inputs": ex["inputs"]} if spec.param else ex["expression"]
@@ -670,6 +818,18 @@ def for_library(specs_dir, ledger_dir, out_dir, log=print) -> dict:
     done, failed = 0, []
     for sid, sp_ in sorted(load_dir(specs_dir).items()):
         try:
+            if sp_.kind != "formula":
+                # an entry of mathematics or statistics: its statement's pure form, and its status as validate() words
+                # it ("proven", "checked at N points ...", "refuted"): the wording the library shows
+                result = sp_.validate()
+                entry = {"id": sid, "kind": sp_.kind, "statement": from_spec(sp_), "status": result["status"],
+                         "validated": result["passed"], "formulas_on_record": []}
+                entry["all_checks_passed"] = all(c["passed"] for c in entry["statement"]["checks"])
+                (out_dir / f"{sid}.json").write_text(json.dumps(entry, indent=1, ensure_ascii=False) + "\n")
+                done += 1
+                log(f"  {sid}: {'all checks passed' if entry['all_checks_passed'] else 'A CHECK FAILED'}; "
+                    f"{result['status']['level']}")
+                continue
             entry = {"id": sid, "exact_definition": from_spec(sp_), "formulas_on_record": []}
             pts = sp_.grid(20)
             inputs = {i["name"]: {k: i[k] for k in ("unit", "meaning") if k in i} for i in sp_.inputs}
@@ -826,6 +986,9 @@ class _LatexReader:
 
     def factor(self):
         base = self.atom()
+        while self.peek() == "!":
+            self.take()
+            base = f"factorial({base})"
         if self.peek() == "^":
             self.take()
             base = f"({base})^({self.group()})"
@@ -868,8 +1031,25 @@ class _LatexReader:
             d = self.take()
             e = self.expr()
             self.take("\\right")
-            self.take({"(": ")", "|": "|", "[": "]"}[d])
-            return f"abs({e})" if d == "|" else f"({e})"
+            self.take({"(": ")", "|": "|", "[": "]", "\\lfloor": "\\rfloor", "\\lceil": "\\rceil"}[d])
+            return {"|": f"abs({e})", "\\lfloor": f"floor({e})", "\\lceil": f"ceil({e})"}.get(d, f"({e})")
+        if p == "\\binom":
+            self.take()
+            a = self.group()
+            b = self.group()
+            return f"binomial({a}, {b})"
+        if p == "\\mathrm" and self.peek(1) == "{" and self.peek(2) == "B" and self.peek(3) == "}" \
+                and self.peek(4) == "\\left":
+            for _ in range(4):
+                self.take()
+            self.take("\\left")
+            self.take("(")
+            a = self.expr()
+            self.take(",")
+            b = self.expr()
+            self.take("\\right")
+            self.take(")")
+            return f"beta({a}, {b})"
         if p == "{":
             return f"({self.group()})"
         if p == "\\mathrm" and self.peek(1) == "{" and self.peek(2) == "e" and self.peek(3) == "}":
@@ -941,7 +1121,7 @@ class _LatexReader:
             self.take("d")
             v = self.bound()
             return f"integral({body}, {v}, {lo}, {hi})"
-        if p == "\\sum":
+        if p in ("\\sum", "\\prod"):
             self.take()
             self.take("_")
             self.take("{")
@@ -956,7 +1136,7 @@ class _LatexReader:
             body = self.expr()
             self.take("\\right")
             self.take("]")
-            return f"nsum({body}, {v}, {lo}, {hi})"
+            return f"{'nsum' if p == chr(92) + 'sum' else 'nprod'}({body}, {v}, {lo}, {hi})"
         if p == "\\pi":
             self.take()
             return "pi"
@@ -1063,6 +1243,16 @@ def mathml_read(s: str, names) -> str:
                 cur[-1] = ("v", f"{head}{', '.join(args)})" if head.endswith(", ") else f"{head}({', '.join(args)})")
                 i += 1
                 continue
+            elif is_mo(x, "!"):
+                cur[-1] = ("v", f"factorial({cur[-1][1]})")
+            elif x.tag == "mo" and x.text in ("⌊", "⌈"):
+                close, depth, j = {"⌊": "⌋", "⌈": "⌉"}[x.text], 1, i + 1
+                while depth:
+                    depth += 1 if is_mo(items[j], x.text) else -1 if is_mo(items[j], close) else 0
+                    j += 1
+                cur.append(("v", f"{'floor' if x.text == '⌊' else 'ceil'}({seq(items[i + 1:j - 1])})"))
+                i = j
+                continue
             elif is_mo(x, "|"):
                 j = i + 1
                 while not is_mo(items[j], "|"):
@@ -1078,10 +1268,11 @@ def mathml_read(s: str, names) -> str:
                 cur.append(("v", f"integral({seq(items[i + 1:j])}, {v}, {node(x[1])}, {node(x[2])})"))
                 i = j + 2
                 continue
-            elif x.tag == "munderover" and is_mo(x[0], "∑"):
+            elif x.tag == "munderover" and (is_mo(x[0], "∑") or is_mo(x[0], "∏")):
                 under = list(x[1])
                 v, lo = sym(under[0]), seq(under[2:])
-                cur.append(("v", f"nsum({node(items[i + 1])}, {v}, {lo}, {node(x[2])})"))
+                cur.append(("v", f"{'nsum' if is_mo(x[0], '∑') else 'nprod'}({node(items[i + 1])}, {v}, {lo}, "
+                                 f"{node(x[2])})"))
                 i += 2
                 continue
             else:
@@ -1127,6 +1318,8 @@ def mathml_read(s: str, names) -> str:
             if k[0] == "fn":
                 raise PureError("MathML: a function without its argument")
             return k[1]
+        if tag == "mfrac" and e.get("linethickness") == "0":
+            return f"binomial({node(e[0])}, {node(e[1])})"
         if tag == "mfrac":
             return f"({node(e[0])})/({node(e[1])})"
         if tag == "msqrt":

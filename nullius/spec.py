@@ -20,6 +20,14 @@ hunt can work on with no hand-written code: its exact points are computed from t
      "links": [{"to": "<library id>", "type": "uses | built on | limit of | same structure | ...", "note": "..."}],
      "sources": ["..."]}
 
+An input may carry a domain (nullius.domains): {"name": "n", "domain": "integer", "range": [1, 200]} is a whole
+number, "natural" a whole number >= 0, "probability" a real number in [0, 1]; "constraints": ["k <= n"] ties inputs
+together. The points a check evaluates then respect them. A quantity without a "unit" is a pure number. A limit may be
+given along a sequence instead of at one point: {"name": "large n", "as": {"n": "oo"}, "at": {<the other inputs>},
+"form": "...", "tolerance": 1e-3}; the form must then approach the definition steadily along n = 16, 32, 64 ...
+A spec with "kind": "identity" | "inequality" | "closed-form" | "distribution" | "statistic" is an entry of
+mathematics or statistics, with its own format and checks: see nullius.kinds.
+
 The six checks (validate): it parses with only the declared names; its units are consistent; it evaluates to the
 same value at 30 and 50 digits; every stated limit holds; every published value is reproduced; and at least one
 limit and one published value with its source are given, so the definition is anchored outside the spec itself.
@@ -102,6 +110,12 @@ def is_symbol(x) -> bool:
     return isinstance(x, str) and SYMBOL.fullmatch(x) is not None
 
 
+def unit_of(quantity: dict) -> str:
+    """A quantity's unit; one declared without a unit is a pure number (no unit has to be invented for a count, a
+    probability or an index)."""
+    return quantity.get("unit", "1") if isinstance(quantity, dict) else "1"
+
+
 def folder_of(field: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", field.lower()).strip("-")
 
@@ -122,8 +136,14 @@ def name_problems(data: dict) -> list[str]:
         out += [f"field {str(f)[:80]!r} must match ^[a-z0-9][a-z0-9 -]{{1,59}}$" for f in fields
                 if not (isinstance(f, str) and FIELD.fullmatch(f))]
     target = data.get("target")
-    named = [("target", target.get("name") if isinstance(target, dict) else None)]
+    named = [("target", target.get("name") if isinstance(target, dict) else None)] \
+        if "target" in data or data.get("kind") in (None, "formula") else []
     named += [("input", i.get("name") if isinstance(i, dict) else None) for i in (data.get("inputs") or [])]
+    if data.get("kind") == "distribution":
+        variate = data.get("variate")
+        named.append(("variate", variate.get("name") if isinstance(variate, dict) else None))
+        named += [("parameter", i.get("name") if isinstance(i, dict) else None) for i in (data.get("parameters") or [])
+                  if isinstance(data.get("parameters"), list)]
     exact = data.get("exact")
     if isinstance(exact, dict) and exact.get("form") == "parametric":
         named.append(("parameter", exact.get("parameter")))
@@ -215,6 +235,19 @@ def _tolerance(x, cap: float) -> float:
 
 # ------------------------------------------------------------------------------------------------- the spec
 class Spec:
+    kind = "formula"
+
+    def __new__(cls, data=None, path=None):
+        # An entry of mathematics or statistics ("kind": "identity" ...) is judged by its own class (nullius.kinds):
+        # Spec(data) gives that class, so the builder and the referee judge every kind through the same call.
+        if cls is Spec and isinstance(data, dict) and data.get("kind") not in (None, "formula"):
+            from .kinds import CLASSES
+            if data["kind"] not in CLASSES:
+                raise SpecError(f"unknown kind {str(data['kind'])[:40]!r}; a spec is a formula (no kind) or one of "
+                                f"{', '.join(CLASSES)}")
+            return object.__new__(CLASSES[data["kind"]])
+        return object.__new__(cls)
+
     def __init__(self, data: dict, path: Path | None = None):
         self.data, self.path = data, path
         for key in ("id", "title", "computes", "fields", "target", "inputs", "exact"):
@@ -242,6 +275,21 @@ class Spec:
             if k not in {i["name"] for i in self.inputs}:
                 raise SpecError(f"parametric input {k!r} is not a declared input")
         self.independent = [i for i in self.inputs if i["name"] not in self.dependent]
+        # Domains (0.18): only a spec that declares one (an input's "domain", or "constraints") is read with them;
+        # every other spec is read exactly as before.
+        self.domain = None
+        if "constraints" in data or any("domain" in i for i in self.inputs):
+            from .domains import Domain, DomainError
+            if self.param and any("domain" in i for i in self.inputs if i["name"] in self.dependent):
+                raise SpecError("a parametric input takes the values its expression gives: it has no domain of its own")
+            try:
+                self.domain = Domain(self.independent, data.get("constraints"))
+            except DomainError as exc:
+                raise SpecError(str(exc)) from None
+            for i in self.independent:
+                if self.domain.lo[i["name"]] is None or self.domain.hi[i["name"]] is None:
+                    raise SpecError(f"input {i['name']!r} of a formula needs a finite range to draw its points from")
+            return
         for i in self.independent:
             if not (isinstance(i.get("range"), list) and len(i["range"]) == 2):
                 raise SpecError(f"input {i['name']!r} needs a range [low, high]")
@@ -275,6 +323,8 @@ class Spec:
         """n points: the first independent input (or the parameter) swept, the others cycled over CYCLE values."""
         def sweep(lo, hi, scale, m):
             return (np.geomspace(lo, hi, m) if scale == "log" else np.linspace(lo, hi, m)).tolist()
+        if self.domain is not None:
+            return self._domain_grid(n, sweep)
         if self.param:
             ex = self.data["exact"]
             main, rest = (self.param, *ex["range"], ex.get("scale", "linear")), self.independent
@@ -284,6 +334,91 @@ class Spec:
         xs = sweep(main[1], main[2], main[3], n)
         cyc = {i["name"]: sweep(*i["range"], i.get("scale", "linear"), CYCLE) for i in rest}
         return [{main[0]: x, **{k: v[j % CYCLE] for k, v in cyc.items()}} for j, x in enumerate(xs)]
+
+    def _domain_grid(self, n: int, sweep) -> list[dict]:
+        """grid() for a spec with domains: the same sweep, with whole-number inputs on whole numbers (each once) and
+        every point inside the constraints."""
+        dom = self.domain
+
+        def values(i, m):
+            name = i["name"]
+            xs = sweep(float(dom.lo[name]), float(dom.hi[name]), i.get("scale", "linear"), m)
+            if dom.kind[name] == "integer":
+                xs = sorted({int(round(x)) for x in xs})
+            return xs
+        if self.param:
+            ex = self.data["exact"]
+            main, rest = (self.param, sweep(*ex["range"], ex.get("scale", "linear"), n)), self.independent
+        else:
+            main, rest = (self.independent[0]["name"], values(self.independent[0], n)), self.independent[1:]
+        cyc = {i["name"]: values(i, CYCLE) for i in rest}
+        out = []
+        for j, x in enumerate(main[1]):
+            for shift in range(CYCLE):                     # the cycled inputs, moved on until the constraints hold
+                p = {main[0]: x, **{k: v[(j + shift) % len(v)] for k, v in cyc.items()}}
+                if dom.why_not({k: v for k, v in p.items() if k != self.param}) is None:
+                    out.append(p)
+                    break
+        if not out:
+            raise SpecError(f"no point of the grid lies in the domain ({dom.describe()})")
+        return out
+
+    def _in_domain(self, at: dict) -> str | None:
+        """Why a stated point (of a limit or a published value) is not one the inputs can take: a whole-number input
+        that is not whole, a probability outside [0, 1], a broken constraint. The sampled range is not a bound here."""
+        if self.domain is None:
+            return None
+        if not all(k in at for k in self.domain.names):
+            return "it does not give every independent input"
+        return self.domain.why_not(at, ranges=False)
+
+    def _sequence_limit(self, lim: dict, digits: int) -> tuple[bool, str]:
+        """A limit along a sequence: "as": {"n": "oo"} (or "-oo", or a number approached from above or "from":
+        "below"). The form must come within the tolerance of the definition at the far end AND get steadily closer
+        on the way: one far point within tolerance shows nothing about a limit. Measured, never called a proof."""
+        from .domains import bound
+        (name, to), = lim["as"].items()
+        if name not in {i["name"] for i in self.independent} and name != self.param:
+            raise SpecError(f"'as' names {name!r}, which is not an independent input")
+        whole = self.domain is not None and self.domain.kind.get(name) == "integer"
+        target = bound(to)
+        start = Fraction(str(lim.get("start", 16)))
+        if target is None:
+            sign = -1 if str(to).strip().startswith("-") else 1
+            seq = [sign * start * 2 ** j for j in range(9)]
+        else:
+            if whole:
+                raise SpecError(f"{name} is a whole number: it can only run to oo or -oo")
+            sign = -1 if lim.get("from") == "below" else 1
+            seq = [target + sign * (1 / start) / 2 ** j for j in range(9)]
+        if whole and any(x.denominator != 1 for x in seq):
+            raise SpecError("'start' must be a whole number for a whole-number input")
+        form = X.parse(lim["form"], self.names)
+        rels, used = [], []
+        try:
+            with X.limits(terms=2_000_000, seconds=60):
+                for x in seq:
+                    at = {**lim.get("at", {}), name: int(x) if x.denominator == 1 else x}
+                    why = self._in_domain({k: v for k, v in at.items() if k != self.param})
+                    if why:
+                        raise SpecError(f"the point {name} = {x} of the sequence is not in the domain: {why}")
+                    xs, y = self.value(at, digits)
+                    f = X.evaluate(form, self.env({**at, **xs}), digits)
+                    with mp.workdps(40):
+                        rels.append(float(abs(f / y - 1)) if y != 0 else float(abs(f)))
+                    used.append(x)
+        except X.TooMuchWork:
+            pass                                             # the sequence stops where a term costs too much
+        if len(rels) < 5:
+            raise SpecError(f"only {len(rels)} term(s) of the sequence could be computed; at least 5 are needed")
+        tol = _tolerance(lim.get("tolerance", 1e-3), MAX_LIMIT_TOLERANCE)
+        floor = 10.0 ** (5 - digits)                         # below this a difference is rounding, not approach
+        steady = all(b <= a or b <= floor for a, b in zip(rels[-5:], rels[-4:]))
+        return rels[-1] <= tol and steady, (
+            f"along {name} = {', '.join(str(x) for x in used[:2])} ... {used[-1]} the form's relative difference from "
+            f"the definition went {rels[0]:.1e} -> {rels[-1]:.1e} (allowed {tol:g} at the end; "
+            f"{'falling steadily' if steady else 'NOT falling steadily: ' + ', '.join(f'{r:.1e}' for r in rels[-5:])}); "
+            "measured along the sequence, not a proof of the limit")
 
     # -------------------------------------------------------------------------- the six checks
     def validate(self, digits=(30, 50), samples: int = 5) -> dict:
@@ -297,22 +432,31 @@ class Spec:
         add("id, fields and link targets are well-formed names", not bad,
             "; ".join(bad)[:300] if bad else "lower-case letters, digits and hyphens, 3 to 60 characters")
         try:
-            d = {i["name"]: _unit(i["unit"]) for i in self.inputs}
+            d = {i["name"]: _unit(unit_of(i)) for i in self.inputs}
             d.update({c: _unit(CONSTANTS[c][1]) for c in self.constants})
             if self.param:
                 d[self.param] = ZERO
             for k, e in self.dependent.items():
                 if _dims(e, d) != d[k]:
                     raise SpecError(f"the parametric expression for {k} does not have the units of {k}")
-            got, want = _dims(self.target, d), _unit(self.data["target"]["unit"])
+            got, want = _dims(self.target, d), _unit(unit_of(self.data["target"]))
             if got != want:
-                raise SpecError(f"the exact definition has units {got}, the target {self.data['target']['unit']}")
+                raise SpecError(f"the exact definition has units {got}, the target {unit_of(self.data['target'])}")
             for lim in self.data.get("limits", []):
                 if _dims(X.parse(lim["form"], self.names), d) != want:
                     raise SpecError(f"limit {lim.get('name')!r} does not have the target's units")
             add("units are consistent", True, "target, parametric inputs and limits")
         except (SpecError, X.ExactError, ValueError) as exc:
             add("units are consistent", False, str(exc)[:300])
+        if self.domain is not None:
+            stated = [(f"limit {lim.get('name', '')!r}", lim["at"]) for lim in self.data.get("limits", [])
+                      if "as" not in lim and isinstance(lim.get("at"), dict)]
+            stated += [("a published value", kv["at"]) for kv in self.data.get("known_values", [])
+                       if isinstance(kv.get("at"), dict)]
+            out_ = [f"{what} at {at}: {why}" for what, at in stated
+                    for why in [self._in_domain({k: v for k, v in at.items() if k != self.param})] if why]
+            add("every stated point is one the inputs can take", not out_,
+                "; ".join(out_)[:300] if out_ else f"{len(stated)} point(s) within: {self.domain.describe()}")
         pts = self.grid(samples)
         worst, bad = 0.0, None
         for p in pts:
@@ -330,6 +474,13 @@ class Spec:
             bad or f"largest difference {worst:.1e} over {samples} points")
         lims = self.data.get("limits", [])
         for lim in lims:
+            if isinstance(lim, dict) and "as" in lim:
+                try:
+                    ok, note = self._sequence_limit(lim, digits[0])
+                    add(f"limit: {lim.get('name', '')}", ok, note)
+                except Exception as exc:  # noqa: BLE001
+                    add(f"limit: {lim.get('name', '')}", False, str(exc)[:200])
+                continue
             try:
                 _, y = self.value(lim["at"], digits[0])
                 f = X.evaluate(X.parse(lim["form"], self.names), self.env({**lim["at"], **self.value(lim["at"])[0]}))
@@ -398,6 +549,8 @@ class Spec:
         def far():
             out = []
             for lim in self.data.get("limits", []):
+                if "as" in lim:                            # a limit along a sequence has no single far point
+                    continue
                 xs, y = self.value(lim["at"], 30)
                 f = X.evaluate(X.parse(lim["form"], self.names), self.env({**lim["at"], **xs}))
                 with mp.workdps(40):
@@ -415,8 +568,8 @@ class Spec:
                          f"{self.param} running over {self.data['exact']['range']}" if self.param else "")
                       + (f". The formula in use ({use.get('name')}): {use.get('expression')}" if use else "")
                       + ". Wanted: the most exact closed form, good to 0.1% or better everywhere."),
-            target=Sym(tname, self.data["target"]["unit"], self.data["target"].get("meaning", "")),
-            inputs=[Sym(i["name"], i["unit"], i.get("meaning", "")) for i in self.inputs],
+            target=Sym(tname, unit_of(self.data["target"]), self.data["target"].get("meaning", "")),
+            inputs=[Sym(i["name"], unit_of(i), i.get("meaning", "")) for i in self.inputs],
             constants=[Sym(c, CONSTANTS[c][1], CONSTANTS[c][2], float(constant(c))) for c in self.constants],
             load=load, simulate=simulate_exact(lambda: rows("dense"), far), floor=FLOOR,
             reference=use.get("expression", ""),

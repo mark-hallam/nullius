@@ -1,0 +1,45 @@
+{
+ "id": "sum-of-first-n-squares",
+ "kind": "closed-form",
+ "title": "Sum of the first n squares (square pyramidal numbers)",
+ "computes": "the sum 1^2 + 2^2 + ... + n^2",
+ "plain": "How many balls are in a square pyramid of n layers.",
+ "fields": [
+  "number theory",
+  "combinatorics"
+ ],
+ "target": {
+  "name": "S",
+  "meaning": "sum of the squares of 1 to n"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "domain": "integer",
+   "range": [
+    0,
+    "oo"
+   ],
+   "meaning": "how many squares are added"
+  }
+ ],
+ "exact": {
+  "expression": "nsum(k^2, k, 1, n)"
+ },
+ "closed_form": {
+  "expression": "n*(n + 1)*(2*n + 1)/6",
+  "source": "OEIS A000330 (square pyramidal numbers): a(n) = n*(n+1)*(2*n+1)/6; NIST DLMF 24.4.7 (sums of powers), m = 2"
+ },
+ "known_values": [
+  {
+   "at": {
+    "n": 10
+   },
+   "value": 385,
+   "source": "OEIS A000330: 0, 1, 5, 14, 30, 55, 91, 140, 204, 285, 385"
+  }
+ ],
+ "sources": [
+  "OEIS Foundation, sequence A000330, https://oeis.org/A000330"
+ ]
+}

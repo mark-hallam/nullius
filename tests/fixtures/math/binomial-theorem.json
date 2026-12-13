@@ -1,0 +1,49 @@
+{
+ "id": "binomial-theorem",
+ "kind": "identity",
+ "title": "The binomial theorem",
+ "computes": "the expansion of (x + y)^n for a whole number n >= 0, as a family of identities in x and y, one for each n",
+ "plain": "How to multiply out (x + y) to a whole-number power: the coefficients are the rows of Pascal's triangle.",
+ "fields": [
+  "combinatorics",
+  "calculus"
+ ],
+ "inputs": [
+  {
+   "name": "n",
+   "domain": "integer",
+   "range": [
+    0,
+    "oo"
+   ],
+   "meaning": "the power"
+  },
+  {
+   "name": "x",
+   "range": [
+    -3,
+    3
+   ],
+   "meaning": "first term"
+  },
+  {
+   "name": "y",
+   "range": [
+    -3,
+    3
+   ],
+   "meaning": "second term"
+  }
+ ],
+ "identity": {
+  "lhs": "(x + y)^n",
+  "rhs": "nsum(binomial(n, k)*x^k*y^(n - k), k, 0, n)",
+  "source": "NIST Digital Library of Mathematical Functions, section 1.2(i), equation 1.2.2 (binomial theorem)"
+ },
+ "proof": {
+  "source": "by induction on n, in any algebra text; e.g. Graham, Knuth and Patashnik, Concrete Mathematics, 2nd ed. (1994), section 5.1"
+ },
+ "sources": [
+  "NIST DLMF, https://dlmf.nist.gov/1.2"
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "central-binomial-sum-of-squares",
+ "kind": "closed-form",
+ "title": "Sum of the squares of a row of Pascal's triangle",
+ "computes": "the sum of binomial(n, k)^2 over k = 0..n, which is the central binomial coefficient binomial(2n, n)",
+ "plain": "Square every number in a row of Pascal's triangle and add them: you get the middle number of the row twice as far down.",
+ "fields": [
+  "combinatorics"
+ ],
+ "target": {
+  "name": "C",
+  "meaning": "central binomial coefficient"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "domain": "integer",
+   "range": [
+    0,
+    "oo"
+   ],
+   "meaning": "row of Pascal's triangle"
+  }
+ ],
+ "exact": {
+  "expression": "nsum(binomial(n, k)^2, k, 0, n)"
+ },
+ "closed_form": {
+  "expression": "binomial(2*n, n)",
+  "source": "Vandermonde's convolution with m = n = r; NIST DLMF 26.3.10 (to trace: equation number); OEIS A000984"
+ },
+ "known_values": [
+  {
+   "at": {
+    "n": 10
+   },
+   "value": 184756,
+   "source": "OEIS A000984 (central binomial coefficients): 1, 2, 6, 20, 70, 252, 924, 3432, 12870, 48620, 184756"
+  }
+ ],
+ "sources": [
+  "OEIS Foundation, sequence A000984, https://oeis.org/A000984"
+ ]
+}

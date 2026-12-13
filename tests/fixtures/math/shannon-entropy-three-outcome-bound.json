@@ -1,0 +1,45 @@
+{
+ "id": "shannon-entropy-three-outcome-bound",
+ "kind": "inequality",
+ "title": "Entropy of three outcomes is at most ln 3",
+ "computes": "the bound H(p, q, 1 - p - q) <= ln 3 on the entropy of a three-outcome source, with equality when all three are equally likely",
+ "plain": "A three-way choice carries the most information when all three options are equally likely.",
+ "fields": [
+  "information theory",
+  "probability"
+ ],
+ "inputs": [
+  {
+   "name": "p",
+   "domain": "probability",
+   "meaning": "probability of the first outcome"
+  },
+  {
+   "name": "q",
+   "domain": "probability",
+   "meaning": "probability of the second outcome"
+  }
+ ],
+ "constraints": [
+  "p > 0",
+  "q > 0",
+  "p + q < 1"
+ ],
+ "inequality": {
+  "lhs": "-p*log(p) - q*log(q) - (1 - p - q)*log(1 - p - q)",
+  "relation": "<=",
+  "rhs": "log(3)",
+  "equality": [
+   {
+    "at": {
+     "p": "1/3",
+     "q": "1/3"
+    }
+   }
+  ],
+  "source": "C. E. Shannon, A mathematical theory of communication, Bell System Technical Journal 27 (1948), 379-423, section 6, property 2; T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed. (2006), Theorem 2.6.4"
+ },
+ "sources": [
+  "C. E. Shannon, Bell Syst. Tech. J. 27, 379 (1948)"
+ ]
+}

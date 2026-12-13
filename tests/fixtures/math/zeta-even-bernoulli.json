@@ -1,0 +1,30 @@
+{
+ "id": "zeta-even-bernoulli",
+ "kind": "identity",
+ "title": "Euler's formula for the zeta function at even whole numbers",
+ "computes": "the identity zeta(2n) = (-1)^(n+1) B_2n (2 pi)^(2n) / (2 (2n)!) for whole numbers n >= 1",
+ "plain": "The sums 1 + 1/2^s + 1/3^s + ... for even s are rational multiples of powers of pi, given by the Bernoulli numbers.",
+ "fields": [
+  "special functions",
+  "number theory"
+ ],
+ "inputs": [
+  {
+   "name": "n",
+   "domain": "integer",
+   "range": [
+    1,
+    "oo"
+   ],
+   "meaning": "half the argument of zeta"
+  }
+ ],
+ "identity": {
+  "lhs": "zeta(2*n)",
+  "rhs": "(-1)^(n + 1)*bernoulli(2*n)*(2*pi)^(2*n)/(2*factorial(2*n))",
+  "source": "NIST Digital Library of Mathematical Functions, section 25.6(i), equation 25.6.2"
+ },
+ "sources": [
+  "NIST DLMF, https://dlmf.nist.gov/25.6"
+ ]
+}

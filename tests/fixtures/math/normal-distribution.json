@@ -1,0 +1,81 @@
+{
+ "id": "normal-distribution",
+ "kind": "distribution",
+ "title": "The normal (Gaussian) distribution",
+ "computes": "the density, distribution function, mean and variance of a normal random variable",
+ "plain": "The bell curve.",
+ "fields": [
+  "probability",
+  "statistics"
+ ],
+ "variate": {
+  "name": "x",
+  "domain": "real",
+  "support": [
+   "-oo",
+   "oo"
+  ],
+  "meaning": "value"
+ },
+ "parameters": [
+  {
+   "name": "mu",
+   "range": [
+    -5,
+    5
+   ],
+   "meaning": "mean"
+  },
+  {
+   "name": "sigma",
+   "range": [
+    0.1,
+    10
+   ],
+   "meaning": "standard deviation"
+  }
+ ],
+ "pdf": "exp(-(x - mu)^2/(2*sigma^2))/(sigma*sqrt(2*pi))",
+ "cdf": "erfc(-(x - mu)/(sigma*sqrt(2)))/2",
+ "mean": "mu",
+ "variance": "sigma^2",
+ "quantiles": [
+  {
+   "at": {
+    "mu": 0,
+    "sigma": 1
+   },
+   "p": 0.975,
+   "value": 1.959964,
+   "tolerance": 1e-06,
+   "source": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 26.5 (to trace: the table row; the 97.5% point 1.95996 is in every table of the normal distribution)"
+  }
+ ],
+ "known_values": [
+  {
+   "of": "cdf",
+   "at": {
+    "mu": 0,
+    "sigma": 1,
+    "x": 1
+   },
+   "value": 0.841344746068543,
+   "tolerance": 1e-12,
+   "source": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 26.1: P(1) = 0.84134 47460 68543"
+  },
+  {
+   "of": "cdf",
+   "at": {
+    "mu": 0,
+    "sigma": 1,
+    "x": 2
+   },
+   "value": 0.977249868051821,
+   "tolerance": 1e-12,
+   "source": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 26.1: P(2) = 0.97724 98680 51821"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), chapter 26"
+ ]
+}

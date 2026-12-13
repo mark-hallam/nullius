@@ -1,0 +1,82 @@
+{
+ "id": "binomial-distribution",
+ "kind": "distribution",
+ "title": "The binomial distribution",
+ "computes": "the probability of k successes in n independent trials that each succeed with probability p, with its distribution function, mean and variance",
+ "plain": "How many heads to expect in n tosses of a coin that lands heads with probability p.",
+ "fields": [
+  "probability",
+  "statistics"
+ ],
+ "variate": {
+  "name": "k",
+  "domain": "integer",
+  "support": [
+   "0",
+   "n"
+  ],
+  "meaning": "number of successes"
+ },
+ "parameters": [
+  {
+   "name": "n",
+   "domain": "integer",
+   "range": [
+    1,
+    40
+   ],
+   "meaning": "number of trials"
+  },
+  {
+   "name": "p",
+   "domain": "probability",
+   "meaning": "probability of success in one trial"
+  }
+ ],
+ "constraints": [
+  "p > 0",
+  "p < 1"
+ ],
+ "pmf": "binomial(n, k)*p^k*(1 - p)^(n - k)",
+ "cdf": "betareg(n - k, k + 1, 1 - p)",
+ "mean": "n*p",
+ "variance": "n*p*(1 - p)",
+ "quantiles": [
+  {
+   "at": {
+    "n": 20,
+    "p": 0.5
+   },
+   "p": 0.95,
+   "value": 14,
+   "source": "D. V. Lindley and W. F. Scott, New Cambridge Statistical Tables, 2nd ed. (1995), Table 1 (the binomial distribution function), n = 20, p = 0.5: F(13) = 0.9423, F(14) = 0.9793"
+  }
+ ],
+ "known_values": [
+  {
+   "of": "cdf",
+   "at": {
+    "n": 20,
+    "p": 0.5,
+    "k": 10
+   },
+   "value": 0.5881,
+   "tolerance": 0.0001,
+   "source": "D. V. Lindley and W. F. Scott, New Cambridge Statistical Tables, 2nd ed. (1995), Table 1, n = 20, p = 0.5, r = 10"
+  },
+  {
+   "of": "cdf",
+   "at": {
+    "n": 10,
+    "p": 0.5,
+    "k": 5
+   },
+   "value": 0.623,
+   "tolerance": 0.0001,
+   "source": "D. V. Lindley and W. F. Scott, New Cambridge Statistical Tables, 2nd ed. (1995), Table 1, n = 10, p = 0.5, r = 5"
+  }
+ ],
+ "sources": [
+  "D. V. Lindley and W. F. Scott, New Cambridge Statistical Tables, 2nd ed. (1995)"
+ ]
+}

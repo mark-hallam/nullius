@@ -1,0 +1,38 @@
+{
+ "id": "euclid-gcd-step",
+ "kind": "identity",
+ "title": "The step of Euclid's algorithm",
+ "computes": "the identity gcd(a, b) = gcd(b, a mod b) for whole numbers a, b >= 1, on which Euclid's algorithm rests",
+ "plain": "The largest number dividing both a and b also divides the remainder when a is divided by b, and nothing larger does.",
+ "fields": [
+  "number theory"
+ ],
+ "inputs": [
+  {
+   "name": "a",
+   "domain": "integer",
+   "range": [
+    1,
+    "oo"
+   ],
+   "meaning": "first number"
+  },
+  {
+   "name": "b",
+   "domain": "integer",
+   "range": [
+    1,
+    "oo"
+   ],
+   "meaning": "second number"
+  }
+ ],
+ "identity": {
+  "lhs": "gcd(a, b)",
+  "rhs": "gcd(b, mod(a, b))",
+  "source": "Euclid, Elements, Book VII, Propositions 1 and 2"
+ },
+ "sources": [
+  "Euclid, Elements, Book VII"
+ ]
+}

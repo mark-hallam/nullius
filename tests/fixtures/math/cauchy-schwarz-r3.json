@@ -1,0 +1,82 @@
+{
+ "id": "cauchy-schwarz-r3",
+ "kind": "inequality",
+ "title": "Cauchy-Schwarz inequality in three dimensions",
+ "computes": "the inequality (a . b)^2 <= |a|^2 |b|^2 for vectors a, b of R^3, with equality when one is a multiple of the other",
+ "plain": "The dot product of two arrows is never larger than the product of their lengths.",
+ "fields": [
+  "linear algebra",
+  "geometry"
+ ],
+ "inputs": [
+  {
+   "name": "a1",
+   "range": [
+    -10,
+    10
+   ],
+   "meaning": "component 1 of a"
+  },
+  {
+   "name": "a2",
+   "range": [
+    -10,
+    10
+   ],
+   "meaning": "component 2 of a"
+  },
+  {
+   "name": "a3",
+   "range": [
+    -10,
+    10
+   ],
+   "meaning": "component 3 of a"
+  },
+  {
+   "name": "b1",
+   "range": [
+    -10,
+    10
+   ],
+   "meaning": "component 1 of b"
+  },
+  {
+   "name": "b2",
+   "range": [
+    -10,
+    10
+   ],
+   "meaning": "component 2 of b"
+  },
+  {
+   "name": "b3",
+   "range": [
+    -10,
+    10
+   ],
+   "meaning": "component 3 of b"
+  }
+ ],
+ "inequality": {
+  "lhs": "(a1*b1 + a2*b2 + a3*b3)^2",
+  "relation": "<=",
+  "rhs": "(a1^2 + a2^2 + a3^2)*(b1^2 + b2^2 + b3^2)",
+  "equality": [
+   {
+    "at": {
+     "a1": 1,
+     "a2": 2,
+     "a3": 3,
+     "b1": 2,
+     "b2": 4,
+     "b3": 6
+    }
+   }
+  ],
+  "source": "NIST Digital Library of Mathematical Functions, section 1.7(i), equation 1.7.1 (Cauchy-Schwarz inequality), with n = 3"
+ },
+ "sources": [
+  "NIST DLMF, https://dlmf.nist.gov/1.7"
+ ]
+}

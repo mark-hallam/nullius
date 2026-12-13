@@ -1,0 +1,37 @@
+{
+ "id": "beta-integral",
+ "kind": "identity",
+ "title": "Euler's beta integral",
+ "computes": "the identity integral of t^(a-1) (1-t)^(b-1) over [0, 1] = Gamma(a) Gamma(b) / Gamma(a + b)",
+ "plain": "A standard integral, written with the gamma function.",
+ "fields": [
+  "calculus",
+  "special functions"
+ ],
+ "inputs": [
+  {
+   "name": "a",
+   "range": [
+    1,
+    6
+   ],
+   "meaning": "first exponent plus one"
+  },
+  {
+   "name": "b",
+   "range": [
+    1,
+    6
+   ],
+   "meaning": "second exponent plus one"
+  }
+ ],
+ "identity": {
+  "lhs": "integral(t^(a - 1)*(1 - t)^(b - 1), t, 0, 1)",
+  "rhs": "gamma(a)*gamma(b)/gamma(a + b)",
+  "source": "NIST Digital Library of Mathematical Functions, section 5.12, equation 5.12.1"
+ },
+ "sources": [
+  "NIST DLMF, https://dlmf.nist.gov/5.12"
+ ]
+}
