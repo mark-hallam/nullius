@@ -64,9 +64,12 @@ were already there.
 - `gcd` and `lcm` take whole numbers only.
 - A quantity that a spec declares under the name of a new function (33 library specs have an input called
   `beta`) is still that quantity; the functions that existed before keep their precedence.
-- Safety: exact values are capped in size and fall back to digits; an exponent or function argument beyond
-  2^1000000 is refused (this also closes a hang that `x^x^x^x` could cause before); `limits(terms, seconds)`
-  puts a budget on one evaluation, and the new kinds use it for every point.
+- Safety: exact values are capped in size and fall back to digits. An exponent beyond 2^20000 is refused
+  everywhere (this closes a hang that `x^x^x^x` could cause before). `limits(terms, seconds)` puts a budget on
+  one evaluation (terms of sums and products, values of integrands, the clock), and the new kinds use it for
+  every point; inside it, an argument beyond 2^1000000 to a function whose cost grows with its argument is
+  refused too. A formula's own checks run outside `limits` and compute as they always did (two library specs
+  take `lambertw` of `exp(400000)`).
 - Every new function has a text, LaTeX, MathML and Python form that reads back to the same tree
   (`n!`, `\binom{n}{k}`, `\lfloor x \rfloor`, `\prod`).
 
