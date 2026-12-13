@@ -89,6 +89,19 @@ def _short(v, n: int = 12) -> str:
     return mp.nstr(v, n)
 
 
+def _within(diff: float) -> str:
+    """A largest difference in words: 0.0 means no difference in the 50 digits computed, not an exact equality."""
+    return "equal in all 50 digits computed" if diff < 1e-45 else f"within {diff:.1e}"
+
+
+def _how(r: dict) -> str:
+    """How a distribution's totals were decided over its parameter points: exactly, or to what difference."""
+    if r["exact"] == r["n"]:
+        return "all exactly, in fractions"
+    return (f"{r['exact']} exactly, in fractions; the rest {_within(r['worst'])} "
+            f"(allowed {float(NORMALISED):.0e})")
+
+
 def _infinite(e) -> bool:
     import sympy as sp
     return e.has(sp.oo) or e.has(sp.S.NegativeInfinity)
@@ -1099,8 +1112,7 @@ class Distribution(MathSpec):
             r = res[key]
             if r["bad"]:
                 return "; ".join(r["bad"])
-            return (f"{what} at {r['n']} point(s): {r['exact']} exactly, in fractions; the rest within "
-                    f"{r['worst']:.1e} (allowed {float(NORMALISED):.0e})")
+            return f"{what} at {r['n']} point(s): {_how(r)}"
         add(f"the {dens} {how} to 1 over its support", res["total"]["n"] >= 1 and not res["total"]["bad"],
             told("total", f"total 1 at every parameter point checked,"))
         add(f"the {dens} is never negative on its support", res["sign"]["n"] >= 1 and not res["sign"]["bad"],
@@ -1132,7 +1144,7 @@ class Distribution(MathSpec):
         status = {"level": "checked", "method": "numerical check",
                   "points": {"parameter_points": r["n"], "normalised_exactly_at": r["exact"]},
                   "summary": (f"Checked, not proven: at {r['n']} choice(s) of the parameters the {dens} {how} to 1 "
-                              f"({r['exact']} exactly, in fractions; the rest to within {r['worst']:.0e})"
+                              f"({_how(r)})"
                               + (", the cdf matches the summed or integrated density" if "cdf" in self.parts else "")
                               + "".join(f", the {m} matches its closed form" for m in ("mean", "variance")
                                         if m in self.parts)

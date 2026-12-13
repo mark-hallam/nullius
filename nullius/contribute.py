@@ -470,9 +470,16 @@ REVIEW_CHECKS = (
     "and its source. Add a one-sentence \"summary\" of your review.")
 
 
+KIND_CHECKS = (
+    " For this entry of mathematics or statistics a check may also say which expression its value is of (\"of\": "
+    "\"lhs\", \"closed_form\", \"cdf\", \"mean\" ...; the variate goes in \"at\" beside the parameters), or be a "
+    "quantile from a table: {\"at\": {<every parameter>}, \"p\": <probability>, \"value\": <the quantile>, "
+    "\"source\": \"...\"}.")
+
+
 def review_prompt(spec_data: dict) -> str:
-    from .library_build import review_prompt as base
-    return base(spec_data) + REVIEW_CHECKS
+    from .library_build import KIND_EXAMPLES, review_prompt as base
+    return base(spec_data) + REVIEW_CHECKS + (KIND_CHECKS if spec_data.get("kind") in KIND_EXAMPLES else "")
 
 
 # ------------------------------------------------------------------------------------------------ jobs and specs
