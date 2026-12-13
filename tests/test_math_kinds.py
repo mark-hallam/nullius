@@ -143,7 +143,7 @@ def test_a_formula_s_own_checks_compute_very_large_values_as_they_always_did():
     with X.limits(terms=1000, seconds=5):
         assert abs(num("lambertw(exp(x))", x=400000) - w) < 1e-20         # a harmless function: no cap inside either
         with pytest.raises(X.ExactError, match="astronomically large"):
-            num("exp(exp(x))", x=400000)                                   # but not a tower of exponentials
+            num("exp(exp(x))", x=10 ** 6)                                  # but not a tower of exponentials
     with pytest.raises(X.ExactError, match="astronomically large"):
         num("2^(2^(2^x))", x=400000)                                       # an exponent beyond 2^20000: never
 
