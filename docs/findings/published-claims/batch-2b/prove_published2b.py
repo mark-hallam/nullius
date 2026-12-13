@@ -34,11 +34,22 @@ def pct(x, d=4):
     return f"{100 * x:.{d}g}%"
 
 
+def pct_down(x, d=4):
+    """A proven LOWER bound as a percentage, rounded DOWN to d significant figures: the printed figure is never
+    above what was proven."""
+    from decimal import Decimal, ROUND_FLOOR
+    v = Decimal(repr(float(x))) * 100
+    if v == 0:
+        return "0%"
+    q = Decimal(1).scaleb(v.adjusted() - d + 1)
+    return format(v.quantize(q, rounding=ROUND_FLOOR).normalize(), "f") + "%"
+
+
 def two_sided(r, *lemmas):
     """The whole-range ceiling (box bound and lemma bounds) and the witness."""
     B = max([r["bound"], *lemmas])
     return {"proven_upper_bound": B, "proven_upper_bound_pct": pct(B), "witness_lower_bound": r["error_at_least"],
-            "witness_lower_bound_pct": pct(r["error_at_least"]), "witness_point": r["witness"],
+            "witness_lower_bound_pct": pct_down(r["error_at_least"]), "witness_point": r["witness"],
             "box_bound": r["bound"], "lemma_bounds": list(lemmas)}
 
 

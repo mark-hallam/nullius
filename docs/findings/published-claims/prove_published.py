@@ -32,6 +32,17 @@ def pct(x):
     return f"{100 * x:.4g}%"
 
 
+def pct_down(x, d=4):
+    """A proven LOWER bound as a percentage, rounded DOWN to d significant figures: the printed figure is never
+    above what was proven."""
+    from decimal import Decimal, ROUND_FLOOR
+    v = Decimal(repr(float(x))) * 100
+    if v == 0:
+        return "0%"
+    q = Decimal(1).scaleb(v.adjusted() - d + 1)
+    return format(v.quantize(q, rounding=ROUND_FLOOR).normalize(), "f") + "%"
+
+
 out = {"_about": "Proven two-sided error bounds of published approximations against exact definitions, "
        "10 December 2026. 'proven_upper_bound': |approx/exact - 1| is at most this everywhere in the stated range "
        "(a theorem: Arb ball arithmetic with the mean-value form and bisection, nullius.certify.prove_ratio, plus "
@@ -60,7 +71,7 @@ out["formulas"].append({
         {"wording": "A better approximation with an accuracy of 0.02% is given by Olivero and Longbothum (originally found by Kielkopf)",
          "source": "Wikipedia, 'Voigt profile' (secondary, attributing the claim to the 1977 paper)", "claimed_error": 2e-4},
         {"wording": "its estimation error is less than 0.01%",
-         "source": "Wang, Zhou, Zhao and Wang, 'Super-Accuracy Calculation for the Half Width of a Voigt Profile', "
+         "source": "Wang, Zhou, Zhao, Wang, Liu and Dai, 'Super-Accuracy Calculation for the Half Width of a Voigt Profile', "
                    "Mathematics 10(2), 210 (2022), doi:10.3390/math10020210 (their own Table measures 2.37e-4)",
          "claimed_error": 1e-4},
         {"wording": "It has an accuracy of about 0.01 per cent.",
@@ -70,7 +81,7 @@ out["formulas"].append({
     "stated_range": "all ratios f_L/f_G from 0 (pure Gaussian) to infinity (pure Lorentzian); no narrower range is stated",
     "proven_range": "f_L/f_G in [0, infinity): [0, 0.05] and [0.05, 1e4] by the box prover, [1e4, infinity) by a lemma",
     "proven_upper_bound": vb, "proven_upper_bound_pct": pct(vb),
-    "witness_lower_bound": w["error_at_least"], "witness_lower_bound_pct": pct(w["error_at_least"]),
+    "witness_lower_bound": w["error_at_least"], "witness_lower_bound_pct": pct_down(w["error_at_least"]),
     "witness_point": {"f_L/f_G": w["witness"]["q"]},
     "lemmas": [{"range": "f_L/f_G >= 1e4", "bound": v_tail,
                 "statement": "From |w(z) - i/(sqrt(pi) z)| <= 1/(2 sqrt(pi) |z|^2 Im z), the half width lies within "
@@ -98,7 +109,7 @@ for U in (0.01, 0.02, 0.05, 0.1):
     g = run(f"u in ({DELTA:g}, {U}] (Euler's constant exactly)", P.theis_w, P.cooper_jacob_exact_gamma,
             {"u": (DELTA, U)}, ["u"])
     rows.append({"u_max": U, "proven_upper_bound": max(r["bound"], cj_tail), "proven_upper_bound_pct": pct(r["bound"]),
-                 "witness_lower_bound": r["error_at_least"], "witness_lower_bound_pct": pct(r["error_at_least"]),
+                 "witness_lower_bound": r["error_at_least"], "witness_lower_bound_pct": pct_down(r["error_at_least"]),
                  "witness_point": {"u": r["witness"]["u"]},
                  "with_exact_euler_constant": {"bound": g["bound"], "error_at_least": g["error_at_least"],
                                                "witness": g["witness"]},
@@ -206,10 +217,10 @@ out["formulas"].append({
     "positions": {
         "centre (x = 0)": {"proven_upper_bound": centre["bound"], "proven_upper_bound_pct": pct(centre["bound"]),
                            "witness_lower_bound": centre["error_at_least"],
-                           "witness_lower_bound_pct": pct(centre["error_at_least"]), "witness_point": centre["witness"]},
+                           "witness_lower_bound_pct": pct_down(centre["error_at_least"]), "witness_point": centre["witness"]},
         "surface (x = L)": {"proven_upper_bound": surface["bound"], "proven_upper_bound_pct": pct(surface["bound"]),
                             "witness_lower_bound": surface["error_at_least"],
-                            "witness_lower_bound_pct": pct(surface["error_at_least"]),
+                            "witness_lower_bound_pct": pct_down(surface["error_at_least"]),
                             "witness_point": surface["witness"]}},
     "lemmas": [{"range": "Fo >= 10", "bound": {"centre": t_c, "surface": t_s},
                 "statement": "|R/theta_1| <= s/(1 - s)/(C_1 cos zeta_1 x), s = exp(-3 pi^2 Fo/4), C_1 >= 1 "
@@ -271,7 +282,7 @@ ha = run("Haaland, Re 4e3-1e8, r 1e-6-0.05", P.colebrook, P.haaland, HA, ["Re", 
 
 def entry(r):
     return {"proven_upper_bound": r["bound"], "proven_upper_bound_pct": pct(r["bound"]),
-            "witness_lower_bound": r["error_at_least"], "witness_lower_bound_pct": pct(r["error_at_least"]),
+            "witness_lower_bound": r["error_at_least"], "witness_lower_bound_pct": pct_down(r["error_at_least"]),
             "witness_point": r["witness"]}
 
 
@@ -319,7 +330,7 @@ out["formulas"].append({
     "original_wording": "NOT FOUND in the body of the paper (the abstract, seen, gives no figure).",
     "stated_range": "Re 4e3 to 1e8, e/D 1e-6 to 0.05 (as attributed by Genic et al. 2011)",
     "proven_upper_bound": ha["bound"], "proven_upper_bound_pct": pct(ha["bound"]),
-    "witness_lower_bound": ha["error_at_least"], "witness_lower_bound_pct": pct(ha["error_at_least"]),
+    "witness_lower_bound": ha["error_at_least"], "witness_lower_bound_pct": pct_down(ha["error_at_least"]),
     "witness_point": ha["witness"], "runs": [ha],
     "verdicts": [{"claim": "up to 1.5% (Praks and Brkic, citing Haaland and Wood-Haaland 1983)", "verdict": "claim holds",
                   "why": f"proven at most {pct(ha['bound'])}, and at least {pct(ha['error_at_least'])} at "
