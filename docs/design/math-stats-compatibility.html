@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nullius mathematics and statistics: compatibility report</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--card:#f5f5f7;--accent:#0071e3;--ok:#1a7f37;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--card:#1c1c1e;--accent:#2997ff;--ok:#30d158;--bad:#ff453a}}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;background:var(--bg);color:var(--fg);margin:0}
+main{max-width:880px;margin:0 auto;padding:48px 24px 80px}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em} h2{font-size:22px;margin:40px 0 12px}
+p.lead{color:var(--mute);font-size:19px;margin:0 0 28px}
+.verdict{background:var(--card);border-radius:16px;padding:20px 24px;font-size:19px} .verdict b{color:var(--ok)} .verdict.bad b{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--card);border-radius:14px;padding:16px 18px} .tile .n{font-size:28px;font-weight:600} .tile .l{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0} th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word} th{color:var(--mute);font-weight:500}
+small,.mute{color:var(--mute)} code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);padding:1px 5px;border-radius:5px}
+</style></head><body><main>
+<h1>Compatibility report</h1>
+<p class="lead">Nullius with mathematics and statistics (branch <code>math-stats</code>) against the engine it started from (<code>f8b279e, origin/main</code>), over the live formula library and ledger. 14 December 2026.</p>
+<div class="verdict"><b>No existing entry is judged differently.</b> Every one of the 1,410 library specs (a spec is the file that defines one formula) gets the same verdict, the same checks and the same notes from the new engine as from the old one, and every one of the 154 ledger records (a record is one judged formula) is re-judged identically.</div>
+<h2>The six checks, spec by spec</h2>
+<p>Each spec was validated twice, once by the old engine and once by the new one, and the two results were compared check by check, including the wording of every note.</p>
+<div class="grid">
+<div class="tile"><div class="n">1,410</div><div class="l">specs compared</div></div>
+<div class="tile"><div class="n">1,410 / 1,410</div><div class="l">passing: old engine / new engine</div></div>
+<div class="tile"><div class="n">1,410</div><div class="l">identical in every check, outcome and note</div></div>
+<div class="tile"><div class="n">0</div><div class="l">specs with any difference</div></div></div>
+<p class="mute">No differences.</p>
+<h2>The pure forms</h2>
+<p>The pure form is the one exact master of a formula, from which its text, LaTeX (print notation), MathML (web notation) and Python forms are generated. For each spec the fingerprint (the identity of the master), the four generated forms and the read-back checks were compared.</p>
+<div class="grid">
+<div class="tile"><div class="n">1,360</div><div class="l">specs compared</div></div>
+<div class="tile"><div class="n">1,358</div><div class="l">identical in every form</div></div>
+<div class="tile"><div class="n">0</div><div class="l">fingerprints changed</div></div>
+<div class="tile"><div class="n">2</div><div class="l">specs with any difference</div></div></div>
+<table><thead><tr><th>Spec</th><th>Difference</th><th>Detail</th></tr></thead><tbody><tr><td>hot-plasma-dispersion-root</td><td>differs in: checks, text</td><td>the fingerprint, LaTeX, MathML and Python forms are unchanged; read-back checks failing before: 1; now: 0</td></tr><tr><td>thermoelectric-quality-factor-optimal-zt</td><td>differs in: checks, text</td><td>the fingerprint, LaTeX, MathML and Python forms are unchanged; read-back checks failing before: 1; now: 0</td></tr></tbody></table>
+<p class="mute">The two specs that differ are improvements: their text form failed its own read-back check in the old engine (a leading minus in front of a bracketed product was read back as a different expression) and passes in the new one. Their fingerprints, LaTeX, MathML and Python forms are unchanged. Four slow specs ran past the comparison&#x27;s own time limit on a busy machine and were computed again without it; all four are identical. The 38 entries whose pure form cannot be built are the same 38, with the same reason, in both engines.</p>
+<h2>The ledger's records</h2>
+<p>Every record in the ledger was judged again from scratch by both engines.</p>
+<div class="grid">
+<div class="tile"><div class="n">154</div><div class="l">records re-judged</div></div>
+<div class="tile"><div class="n">154</div><div class="l">identical result, old engine and new</div></div>
+<div class="tile"><div class="n">0</div><div class="l">records with a problem reading them</div></div></div>
+<p class="mute">Both engines report the same single difference from every stored record, on 154 of 154: the hash of the Lean certificate. That hash covers the certificate together with the full version text of the Lean program on the judging machine and the kernel&#x27;s source; why it differs from the stored one on this machine was not traced. It is the same on the old engine and the new, so it does not come from this change. Verdicts, gates, fitted constants and fingerprints all reproduce.</p>
+<h2>The pure forms already published</h2>
+<p>For the 14 specs that have judged formulas on record, the full pure-form files (exact definition, every formula on record, test values) were built again and compared with the files already published in the ledger. Twelve are identical to the published files. Two (bcs-gap, hall-factor) differ in the list of formulas on record, and differ in exactly the same way when built by the old engine: the two engines&#x27; files are byte for byte the same. So the difference is between the published files and the engine as it already was, not something this change brings; it is consistent with the published files having been written before version 0.17.1 changed which record of a formula counts as on record, which was not traced further.</p>
+<h2>Tests</h2>
+<table><tbody>
+<tr><td>Test suite, old engine</td><td>505 passed, 2 skipped</td></tr>
+<tr><td>Test suite, new engine</td><td>604 passed, 2 skipped (the same 505 as before, and 99 new ones for the mathematics and statistics kinds)</td></tr>
+<tr><td>Verification campaign, quick scale (<code>nullius verify --scale quick</code>)</td><td>PASS (all ten parts, on the final commit)</td></tr>
+</tbody></table>
+<h2>How this was done</h2>
+<p class="mute">The old engine is the unmodified commit the branch started from, in its own folder; the new engine is the branch math-stats. The full run of the six checks used the branch as it stood two small commits before its end; the 50 specs added to the library during the run, and a sample of 153 of the others, were then run with the final commit, with the same result. Both ran with the same Python environment on the same machine, over the same list of spec files, read only. Each spec&#x27;s validation result was compared check by check, including every note. Pure forms were compared by fingerprint, by the text form, by a hash of the LaTeX, MathML and Python forms, and by the outcome of every read-back check, at two test points per spec. Ledger records were judged again from scratch by both engines. Nothing in the ledger or the live checkout was written to.</p>
+</main></body></html>
