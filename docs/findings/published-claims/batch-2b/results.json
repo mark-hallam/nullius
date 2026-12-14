@@ -5,6 +5,7 @@
   "exact_references": "nullius.published2b",
   "script": "docs/findings/published-claims/batch-2b/prove_published2b.py"
  },
+ "labels": "One labelling rule, applied by code to every entry that quotes or bounds an error (14 December 2026): the rule is 'label_rule' in batch-4/results.json. Each entry's 'category' is its label, 'judged' holds the numbers behind each claim's label, and every verdict sentence is written from the stored numbers, a lower bound rounded down and a ceiling rounded up. No proven ceiling changed; the stored lower bounds of these batches were lowered by one unit in the last binary place, to the value the engine now computes with downward rounding, and no printed figure changed with them.",
  "formulas": [
   {
    "id": "water-waves-fenton-mckee",
@@ -33,7 +34,7 @@
    "proven_range": "k0h in (0, infinity): [1e-10, 30] by the box prover, the two ends by lemmas",
    "proven_upper_bound": 0.0166,
    "proven_upper_bound_pct": "1.66%",
-   "witness_lower_bound": 0.01658481997306527,
+   "witness_lower_bound": 0.016584819973065268,
    "witness_lower_bound_pct": "1.658%",
    "witness_point": {
     "k0h": 0.34009721454820663,
@@ -83,7 +84,7 @@
      "bound": 0.0166,
      "largest_enclosed_error": 0.016599136847669716,
      "boxes": 668,
-     "error_at_least": 0.01658481997306527,
+     "error_at_least": 0.016584819973065268,
      "witness": {
       "y": 0.34009721454820663
      },
@@ -137,17 +138,50 @@
    ],
    "verdicts": [
     {
-     "claim": "accuracy always better than 1.7% (Fenton and McKee 1990), on L",
+     "claim": "an accuracy always better than 1.7% (Fenton and McKee 1990, abstract and p. 507), on the wavelength [original]",
      "verdict": "claim holds",
-     "why": "proven at most 1.66% on L over all depths; at least 1.658% at h/L0 = 0.0541"
+     "why": "quoted 1.7%; proven between 1.6584% and 1.66%: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "the same 1.7%, read as an error in k (or kh)",
+     "claim": "the same 1.7%, read as an error in the wavenumber k [original]",
      "verdict": "claim holds",
-     "why": "on k: between 1.631% and 1.633%"
+     "why": "quoted 1.7%; proven between 1.6314% and 1.633%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "holds (original wording found)"
+   "verdict": "holds: quoted 1.7%; proven between 1.6584% and 1.66%: the ceiling is at or below the quoted figure",
+   "title": "Fenton-McKee wavelength",
+   "area": "coastal",
+   "range_text": "all depths",
+   "claim_text": "an accuracy always better than 1.7% (Fenton and McKee 1990)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "an accuracy always better than 1.7% (Fenton and McKee 1990, abstract and p. 507), on the wavelength",
+     "quoted": "1.7%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.017,
+     "unit": 0.001,
+     "W": 0.016584819973065268,
+     "B": 0.0166,
+     "label": "claim holds"
+    },
+    {
+     "claim": "the same 1.7%, read as an error in the wavenumber k",
+     "quoted": "1.7%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "better than 1.7%",
+     "q": 0.017,
+     "unit": 0.001,
+     "W": 0.016314251056301125,
+     "B": 0.01633,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "water-waves-hunt",
@@ -173,7 +207,7 @@
      "on_wavelength_L": {
       "proven_upper_bound": 0.001856,
       "proven_upper_bound_pct": "0.1856%",
-      "witness_lower_bound": 0.0018549084411837206,
+      "witness_lower_bound": 0.0018549084411837204,
       "witness_lower_bound_pct": "0.1854%",
       "witness_point": {
        "k0h": 2.4821807635758435,
@@ -232,7 +266,7 @@
      "on_wavenumber_k": {
       "proven_upper_bound": 0.0007842,
       "proven_upper_bound_pct": "0.07842%",
-      "witness_lower_bound": 0.0007837797827123421,
+      "witness_lower_bound": 0.000783779782712342,
       "witness_lower_bound_pct": "0.07837%",
       "witness_point": {
        "k0h": 1.8098641384750969,
@@ -258,13 +292,13 @@
      }
     }
    },
-   "proven_upper_bound": 0.001856,
-   "proven_upper_bound_pct": "0.1856%",
-   "witness_lower_bound": 0.0018549084411837206,
-   "witness_lower_bound_pct": "0.1854%",
+   "proven_upper_bound": 0.0007848,
+   "proven_upper_bound_pct": "0.07848%",
+   "witness_lower_bound": 0.0007843945753221488,
+   "witness_lower_bound_pct": "0.07843%",
    "witness_point": {
-    "k0h": 2.4821807635758435,
-    "h/L0": 0.3950513381707107
+    "k0h": 1.8098641384750969,
+    "h/L0": 0.28804882396306625
    },
    "box_bound": 0.001856,
    "lemma_bounds": [
@@ -287,7 +321,7 @@
      "bound": 0.001856,
      "largest_enclosed_error": 0.0018558724576882243,
      "boxes": 1356,
-     "error_at_least": 0.0018549084411837206,
+     "error_at_least": 0.0018549084411837204,
      "witness": {
       "y": 2.4821807635758435
      },
@@ -371,7 +405,7 @@
      "bound": 0.0007842,
      "largest_enclosed_error": 0.0007841665175253729,
      "boxes": 1401,
-     "error_at_least": 0.0007837797827123421,
+     "error_at_least": 0.000783779782712342,
      "witness": {
       "y": 1.8098641384750969
      },
@@ -397,17 +431,49 @@
    ],
    "verdicts": [
     {
-     "claim": "remarkably accurate over all wave lengths (Fenton and McKee), six coefficients",
-     "verdict": "no error claimed: proven errors supplied",
-     "why": "on L between 0.1855% and 0.1856% (at k0h = 2.482); on k between 0.1858% and 0.186%"
+     "claim": "maximum error around 0.1% (Yamaguchi and Nonaka 2007, a measured figure), for the fitted fifth-order form, on the wavelength [later source]",
+     "verdict": "claim holds",
+     "why": "quoted 0.1%; proven between 0.078439% and 0.07848%: the ceiling is at or below the quoted figure. On the wavenumber k: 0.078377% to 0.07842%"
     },
     {
-     "claim": "around 0.1% (Yamaguchi and Nonaka), fitted 5th-order form",
-     "verdict": "claim holds",
-     "why": "on L between 0.07844% and 0.07848%"
+     "claim": "'a remarkably accurate approximation ... over all wave lengths' (Fenton and McKee 1990, about the six-coefficient form; no figure) [later source]",
+     "verdict": "proven error supplied",
+     "why": "On the wavelength between 0.18549% and 0.1856%; on the wavenumber k between 0.18583% and 0.186%"
     }
    ],
-   "verdict": "original wording not found"
+   "verdict": "holds: quoted 0.1%; proven between 0.078439% and 0.07848%: the ceiling is at or below the quoted figure. On the wavenumber k: 0.078377% to 0.07842%",
+   "title": "Hunt wavelength formulas (fitted fifth-order form and six-coefficient form)",
+   "area": "coastal",
+   "range_text": "all depths (fitted fifth-order form, the one a figure is quoted for)",
+   "claim_text": "around 0.1% for the fitted fifth-order form (Yamaguchi and Nonaka, measured); 'remarkably accurate' for the six-coefficient form (Fenton and McKee; no figure)",
+   "error_kind": "relative",
+   "headline_result": "results/fitted 5th order (Yamaguchi-Nonaka reprint)/on_wavelength_L",
+   "judged": [
+    {
+     "claim": "maximum error around 0.1% (Yamaguchi and Nonaka 2007, a measured figure), for the fitted fifth-order form, on the wavelength",
+     "quoted": "0.1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "measured": true,
+     "detail": "On the wavenumber k: 0.078377% to 0.07842%",
+     "q": 0.001,
+     "unit": 0.001,
+     "W": 0.0007843945753221488,
+     "B": 0.0007848,
+     "label": "claim holds"
+    },
+    {
+     "claim": "'a remarkably accurate approximation ... over all wave lengths' (Fenton and McKee 1990, about the six-coefficient form; no figure)",
+     "quoted": null,
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "On the wavelength between 0.18549% and 0.1856%; on the wavenumber k between 0.18583% and 0.186%",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "water-waves-guo",
@@ -433,7 +499,7 @@
      "on_wavelength_L": {
       "proven_upper_bound": 0.007575,
       "proven_upper_bound_pct": "0.7575%",
-      "witness_lower_bound": 0.007571151129186396,
+      "witness_lower_bound": 0.007571151129186395,
       "witness_lower_bound_pct": "0.7571%",
       "witness_point": {
        "k0h": 0.2716905089736694,
@@ -448,7 +514,7 @@
      "on_wavenumber_k": {
       "proven_upper_bound": 0.007536,
       "proven_upper_bound_pct": "0.7536%",
-      "witness_lower_bound": 0.007531612585195429,
+      "witness_lower_bound": 0.007531612585195428,
       "witness_lower_bound_pct": "0.7531%",
       "witness_point": {
        "k0h": 1.783754167188929,
@@ -477,7 +543,7 @@
      "on_wavelength_L": {
       "proven_upper_bound": 0.007547,
       "proven_upper_bound_pct": "0.7547%",
-      "witness_lower_bound": 0.007542532975526675,
+      "witness_lower_bound": 0.007542532975526674,
       "witness_lower_bound_pct": "0.7542%",
       "witness_point": {
        "k0h": 0.2709097584863738,
@@ -492,7 +558,7 @@
      "on_wavenumber_k": {
       "proven_upper_bound": 0.007576,
       "proven_upper_bound_pct": "0.7576%",
-      "witness_lower_bound": 0.00757193445665348,
+      "witness_lower_bound": 0.007571934456653479,
       "witness_lower_bound_pct": "0.7571%",
       "witness_point": {
        "k0h": 1.7820573531647148,
@@ -520,7 +586,7 @@
    },
    "proven_upper_bound": 0.007575,
    "proven_upper_bound_pct": "0.7575%",
-   "witness_lower_bound": 0.007571151129186396,
+   "witness_lower_bound": 0.007571151129186395,
    "witness_lower_bound_pct": "0.7571%",
    "witness_point": {
     "k0h": 0.2716905089736694,
@@ -547,7 +613,7 @@
      "bound": 0.007575,
      "largest_enclosed_error": 0.007574975680948313,
      "boxes": 877,
-     "error_at_least": 0.007571151129186396,
+     "error_at_least": 0.007571151129186395,
      "witness": {
       "y": 0.2716905089736694
      },
@@ -575,7 +641,7 @@
      "bound": 0.007536,
      "largest_enclosed_error": 0.007535926448245337,
      "boxes": 771,
-     "error_at_least": 0.007531612585195429,
+     "error_at_least": 0.007531612585195428,
      "witness": {
       "y": 1.783754167188929
      },
@@ -603,7 +669,7 @@
      "bound": 0.007547,
      "largest_enclosed_error": 0.007546943951908146,
      "boxes": 889,
-     "error_at_least": 0.007542532975526675,
+     "error_at_least": 0.007542532975526674,
      "witness": {
       "y": 0.2709097584863738
      },
@@ -631,7 +697,7 @@
      "bound": 0.007576,
      "largest_enclosed_error": 0.007575909069443188,
      "boxes": 734,
-     "error_at_least": 0.00757193445665348,
+     "error_at_least": 0.007571934456653479,
      "witness": {
       "y": 1.7820573531647148
      },
@@ -657,27 +723,89 @@
    ],
    "verdicts": [
     {
-     "claim": "0.75% (m = 2.4908), on L",
-     "verdict": "claim too optimistic (slightly)",
-     "why": "proven between 0.7571% and 0.7575%: above 0.75% at the two significant figures it is stated to"
+     "claim": "maximum relative error of 0.75% for any water depth (a summary of Guo 2002; not verified in the original), with m = 2.4908, on the wavelength [later source]",
+     "verdict": "slightly too optimistic",
+     "why": "quoted 0.75%; proven between 0.75711% and 0.7575%: above the quoted figure by 0.94% of it at least, and not equal to it at the digits quoted"
     },
     {
-     "claim": "0.75% (m = 2.4901), on L",
-     "verdict": "claim holds only to rounding",
-     "why": "proven between 0.7543% and 0.7547%"
+     "claim": "the same, read as an error in the wavenumber k [later source]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 0.75%; proven between 0.75316% and 0.7536%: above the quoted figure by 0.42% of it at least, and equal to it at the digits quoted"
     },
     {
-     "claim": "0.75% (m = 2.4908), read as an error in k",
-     "verdict": "claim holds only to rounding",
-     "why": "proven between 0.7532% and 0.7536%"
+     "claim": "-0.75% to +0.75% with m = 2.4901 (Yamaguchi and Nonaka 2007, a measured figure), on the wavelength [later source]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 0.75%; proven between 0.75425% and 0.7547%: above the quoted figure by 0.56% of it at least, and equal to it at the digits quoted"
     },
     {
-     "claim": "0.75% (m = 2.4901), read as an error in k",
-     "verdict": "claim too optimistic (slightly)",
-     "why": "proven between 0.7572% and 0.7576%"
+     "claim": "the same, read as an error in the wavenumber k [later source]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 0.75%; proven between 0.75719% and 0.7576%: above the quoted figure by 0.95% of it at least, and equal to it at the digits quoted (within one unit of the last quoted digit of a measured or tabulated figure)"
     }
    ],
-   "verdict": "original wording not found"
+   "verdict": "slightly too optimistic (one claim or reading; another holds): quoted 0.75%; proven between 0.75711% and 0.7575%: above the quoted figure by 0.94% of it at least, and not equal to it at the digits quoted",
+   "title": "Guo wavelength (m = 2.4908)",
+   "area": "coastal",
+   "range_text": "all depths",
+   "claim_text": "maximum relative error of 0.75% for any water depth (a summary of Guo 2002; not verified in the original)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "maximum relative error of 0.75% for any water depth (a summary of Guo 2002; not verified in the original), with m = 2.4908, on the wavelength",
+     "quoted": "0.75%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "0.75%",
+     "q": 0.0075,
+     "unit": 0.0001,
+     "W": 0.007571151129186395,
+     "B": 0.007575,
+     "label": "slightly too optimistic"
+    },
+    {
+     "claim": "the same, read as an error in the wavenumber k",
+     "quoted": "0.75%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "0.75%",
+     "q": 0.0075,
+     "unit": 0.0001,
+     "W": 0.007531612585195428,
+     "B": 0.007536,
+     "label": "holds only to rounding"
+    },
+    {
+     "claim": "-0.75% to +0.75% with m = 2.4901 (Yamaguchi and Nonaka 2007, a measured figure), on the wavelength",
+     "quoted": "0.75%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "measured": true,
+     "reading_of": "0.75% with m = 2.4901",
+     "q": 0.0075,
+     "unit": 0.0001,
+     "W": 0.007542532975526674,
+     "B": 0.007547,
+     "label": "holds only to rounding"
+    },
+    {
+     "claim": "the same, read as an error in the wavenumber k",
+     "quoted": "0.75%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "measured": true,
+     "reading_of": "0.75% with m = 2.4901",
+     "q": 0.0075,
+     "unit": 0.0001,
+     "W": 0.007571934456653479,
+     "B": 0.007576,
+     "label": "holds only to rounding"
+    }
+   ],
+   "category": "slightly too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "sersic-ciotti-bertin",
@@ -741,7 +869,7 @@
     "to n^-2, n >= 1": {
      "proven_upper_bound": 3.854e-06,
      "proven_upper_bound_pct": "0.0003854%",
-     "witness_lower_bound": 3.851174052029613e-06,
+     "witness_lower_bound": 3.851174052029612e-06,
      "witness_lower_bound_pct": "0.0003851%",
      "witness_point": {
       "n": 1.2327025246018772
@@ -754,7 +882,7 @@
     "printed series to n^-4, n >= 1": {
      "proven_upper_bound": 2.484e-05,
      "proven_upper_bound_pct": "0.002484%",
-     "witness_lower_bound": 2.482496477513134e-05,
+     "witness_lower_bound": 2.4824964775131338e-05,
      "witness_lower_bound_pct": "0.002482%",
      "witness_point": {
       "n": 1.0
@@ -767,7 +895,7 @@
     "with Choi's n^-3, n^-4 coefficients, n >= 1 (comparison only)": {
      "proven_upper_bound": 1.937e-06,
      "proven_upper_bound_pct": "0.0001937%",
-     "witness_lower_bound": 1.935594410287313e-06,
+     "witness_lower_bound": 1.9355944102873127e-06,
      "witness_lower_bound_pct": "0.0001935%",
      "witness_point": {
       "n": 1.0
@@ -780,7 +908,7 @@
    },
    "proven_upper_bound": 3.854e-06,
    "proven_upper_bound_pct": "0.0003854%",
-   "witness_lower_bound": 3.851174052029613e-06,
+   "witness_lower_bound": 3.851174052029612e-06,
    "witness_lower_bound_pct": "0.0003851%",
    "witness_point": {
     "n": 1.2327025246018772
@@ -995,7 +1123,7 @@
      "bound": 3.854e-06,
      "largest_enclosed_error": 3.853995440685599e-06,
      "boxes": 10280,
-     "error_at_least": 3.851174052029613e-06,
+     "error_at_least": 3.851174052029612e-06,
      "witness": {
       "n": 1.2327025246018772
      },
@@ -1023,7 +1151,7 @@
      "bound": 2.484e-05,
      "largest_enclosed_error": 2.4836176431550888e-05,
      "boxes": 2238,
-     "error_at_least": 2.482496477513134e-05,
+     "error_at_least": 2.4824964775131338e-05,
      "witness": {
       "n": 1.0
      },
@@ -1051,7 +1179,7 @@
      "bound": 1.937e-06,
      "largest_enclosed_error": 1.9369925165187393e-06,
      "boxes": 8761,
-     "error_at_least": 1.935594410287313e-06,
+     "error_at_least": 1.9355944102873127e-06,
      "witness": {
       "n": 1.0
      },
@@ -1077,37 +1205,120 @@
    ],
    "verdicts": [
     {
-     "claim": "6e-7 at m = 1 and 4e-9 at m = 10 (Ciotti and Bertin)",
+     "claim": "relative errors smaller than about 1e-6, even for m as low as unity (Ciotti and Bertin 1999, conclusions), series to the 1/m^2 term, m >= 1 [original]",
+     "verdict": "claim too optimistic",
+     "why": "quoted 1e-6; proven between 3.8511e-6 and 3.854e-6: at least 3.85 times the quoted figure, and not equal to it at the digits quoted. Largest between the integers 1 and 2 that the paper's table samples"
+    },
+    {
+     "claim": "a relative error of 6e-7 at m = 1 (Ciotti and Bertin 1999, section 3): a single point [original]",
      "verdict": "claim holds",
-     "why": "proven point values -5.48e-07 at m = 1 and -3.75e-09 at m = 10 (relative, series to n^-2); every integer entry of their Table 1 is reproduced to about its one significant figure"
+     "why": "quoted 6e-7; proven between 5.476e-7 and 5.4761e-7: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "relative errors smaller than ~1e-6 for m as low as unity (Ciotti and Bertin)",
+     "claim": "a relative error of 4e-9 at m = 10 (Ciotti and Bertin 1999, section 3): a single point [original]",
+     "verdict": "claim holds",
+     "why": "quoted 4e-9; proven between 3.7476e-9 and 3.7477e-9: the ceiling is at or below the quoted figure"
+    },
+    {
+     "claim": "accurate to better than 1e-4 for n > 0.36 (Graham and Driver 2005; which truncation is not said), printed series to the n^-4 term [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven between 0.000385% and 0.000385% over m >= 1, worst at m = 1.233: 3.9 times the claim, between the integers 1 and 2 that the table samples"
+     "why": "quoted 1e-4; proven between 0.052972% and 0.053%: at least 5.29 times the quoted figure, and not equal to it at the digits quoted"
     },
     {
-     "claim": "better than 1e-4 for n > 0.36 (Graham and Driver), printed series to n^-4",
+     "claim": "the same, series to the n^-2 term [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 0.053% at n = 0.4075 (at most 0.053%)"
+     "why": "quoted 1e-4; proven between 0.45775% and 0.458%: at least 45.7 times the quoted figure, and not equal to it at the digits quoted"
     },
     {
-     "claim": "better than 1e-4 for n > 0.36 (Graham and Driver), series to n^-2",
+     "claim": "good to better than one part in about 1e4 for n > 0.36 (MacArthur et al. 2003), series through the n^-4 term as printed [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 0.458% at n = 0.36"
-    },
-    {
-     "claim": "better than one part in ~1e4 for n > 0.36 (MacArthur et al.), series to n^-4",
-     "verdict": "claim too optimistic",
-     "why": "proven between 0.053% and 0.053%"
-    },
-    {
-     "claim": "the printed n^-3 and n^-4 coefficients (Eq. 17-18)",
-     "verdict": "printed coefficients inconsistent with the proven values",
-     "why": "PROVEN: at n = 1000, n^3 times the remainder after the n^-2 term is the interval given (8.1501e-5). The next two terms as printed by Ciotti and Bertin predict 131/1148175 - (2194697/30690717750)/1000 = 1.1402e-4 there, 40% too large; Choi's coefficients predict 8.1579e-5 - 0.0077e-5 = 8.1501e-5, matching to five digits. That the printed n^-3 coefficient is wrong is a deduction from this (an asymptotic coefficient is a limit, not a proven point value), consistent with Choi 1994 and Lyon (arXiv:2011.04060). With the printed terms the error at m = 1 is 2.48e-05, 45 times that of the shorter series."
+     "why": "quoted 1e-4; proven between 0.052972% and 0.053%: at least 5.29 times the quoted figure, and not equal to it at the digits quoted"
     }
    ],
-   "verdict": "original wording found; the 'm as low as unity' and 'n > 0.36' accuracy statements are too optimistic"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 1e-6; proven between 3.8511e-6 and 3.854e-6: at least 3.85 times the quoted figure, and not equal to it at the digits quoted. Largest between the integers 1 and 2 that the paper's table samples",
+   "title": "Ciotti-Bertin Sersic b_n (asymptotic series)",
+   "area": "astronomy",
+   "range_text": "n >= 1 (series to the n^-2 term)",
+   "claim_text": "relative errors smaller than about 1e-6 for m as low as unity (Ciotti and Bertin 1999); better than 1e-4 for n > 0.36 (Graham and Driver; MacArthur et al.)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "relative errors smaller than about 1e-6, even for m as low as unity (Ciotti and Bertin 1999, conclusions), series to the 1/m^2 term, m >= 1",
+     "quoted": "1e-6",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest between the integers 1 and 2 that the paper's table samples",
+     "q": 1e-06,
+     "unit": 1e-06,
+     "W": 3.851174052029612e-06,
+     "B": 3.854e-06,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "a relative error of 6e-7 at m = 1 (Ciotti and Bertin 1999, section 3): a single point",
+     "quoted": "6e-7",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 6e-07,
+     "unit": 1e-07,
+     "W": 5.476090478245105e-07,
+     "B": 5.476090478245105e-07,
+     "label": "claim holds"
+    },
+    {
+     "claim": "a relative error of 4e-9 at m = 10 (Ciotti and Bertin 1999, section 3): a single point",
+     "quoted": "4e-9",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 4e-09,
+     "unit": 1e-09,
+     "W": 3.74764182665922e-09,
+     "B": 3.74764182665922e-09,
+     "label": "claim holds"
+    },
+    {
+     "claim": "accurate to better than 1e-4 for n > 0.36 (Graham and Driver 2005; which truncation is not said), printed series to the n^-4 term",
+     "quoted": "1e-4",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "better than 1e-4 for n > 0.36",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 0.000529723335830925,
+     "B": 0.00053,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "the same, series to the n^-2 term",
+     "quoted": "1e-4",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "better than 1e-4 for n > 0.36",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 0.0045775177124768585,
+     "B": 0.00458,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "good to better than one part in about 1e4 for n > 0.36 (MacArthur et al. 2003), series through the n^-4 term as printed",
+     "quoted": "1e-4",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 0.000529723335830925,
+     "B": 0.00053,
+     "label": "claim too optimistic"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "sersic-capaccioli",
@@ -1174,12 +1385,29 @@
    ],
    "verdicts": [
     {
-     "claim": "an accurate fit for 0.5 < n < 10 (no figure)",
-     "verdict": "no error claimed: proven errors supplied",
-     "why": "between 2.979% and 2.981%, worst at n = 0.5 (where b = ln 2 exactly); about 0.4% at n = 1"
+     "claim": "an accurate fit for 0.5 < n < 10 (Graham and Driver 2005; Ciotti and Bertin 1999; no figure) [later source]",
+     "verdict": "proven error supplied",
+     "why": "Between 2.9787% and 2.981%, largest at n = 0.5"
     }
    ],
-   "verdict": "no figure claimed"
+   "verdict": "proven error supplied: Between 2.9787% and 2.981%, largest at n = 0.5",
+   "title": "Capaccioli Sersic b_n (linear fit)",
+   "area": "astronomy",
+   "range_text": "0.5 <= n <= 10",
+   "claim_text": "'an accurate fit' for 0.5 < n < 10 (no figure)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "an accurate fit for 0.5 < n < 10 (Graham and Driver 2005; Ciotti and Bertin 1999; no figure)",
+     "quoted": null,
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Between 2.9787% and 2.981%, largest at n = 0.5",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "proven error supplied"
   },
   {
    "id": "sersic-macarthur",
@@ -1288,22 +1516,69 @@
    ],
    "verdicts": [
     {
-     "claim": "better than two parts in 10^3, as a relative error",
+     "claim": "accurate to better than two parts in 10^3 (MacArthur et al. 2003, appendix A), read as a relative error [original]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 4.129% at n = 0.1 (at most 4.132%)"
+     "why": "quoted 0.2%; proven between 4.1292% and 4.132%: at least 20.6 times the quoted figure, and not equal to it at the digits quoted"
     },
     {
-     "claim": "better than two parts in 10^3, as an absolute error in b",
+     "claim": "the same, read as an absolute error in b [original]",
      "verdict": "claim holds",
-     "why": "|b_approx - b| proven at most 0.00156, at least 0.001559 at n = 0.207"
+     "why": "quoted 0.002; proven between 0.0015591 and 0.00156: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "one part in 10^3 (main text), as an absolute error",
+     "claim": "accurate to one part in 10^3 (MacArthur et al. 2003, section 3), read as an absolute error in b [original]",
      "verdict": "claim too optimistic",
-     "why": "|b_approx - b| proven at least 0.001559"
+     "why": "quoted 0.001; proven between 0.0015591 and 0.00156: above the quoted figure by 55% of it at least, and not equal to it at the digits quoted"
     }
    ],
-   "verdict": "holds as an absolute error of 2e-3; too optimistic as a relative error"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 0.2%; proven between 4.1292% and 4.132%: at least 20.6 times the quoted figure, and not equal to it at the digits quoted",
+   "title": "MacArthur Sersic b_n (fourth-order polynomial)",
+   "area": "astronomy",
+   "range_text": "0.1 <= n <= 0.36",
+   "claim_text": "accurate to better than two parts in 10^3 (MacArthur et al. 2003)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "accurate to better than two parts in 10^3 (MacArthur et al. 2003, appendix A), read as a relative error",
+     "quoted": "0.2%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "two parts in 10^3",
+     "q": 0.002,
+     "unit": 0.001,
+     "W": 0.04129214312043242,
+     "B": 0.04132,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "the same, read as an absolute error in b",
+     "quoted": "0.002",
+     "origin": "original",
+     "status": "proven",
+     "kind": "absolute",
+     "reading_of": "two parts in 10^3",
+     "q": 0.002,
+     "unit": 0.001,
+     "W": 0.001559134179780885,
+     "B": 0.00156,
+     "label": "claim holds"
+    },
+    {
+     "claim": "accurate to one part in 10^3 (MacArthur et al. 2003, section 3), read as an absolute error in b",
+     "quoted": "0.001",
+     "origin": "original",
+     "status": "proven",
+     "kind": "absolute",
+     "reading_of": "one part in 10^3",
+     "q": 0.001,
+     "unit": 0.001,
+     "W": 0.001559134179780885,
+     "B": 0.00156,
+     "label": "claim too optimistic"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "henry-ohshima",
@@ -1326,7 +1601,7 @@
    "proven_range": "ka in (0, infinity): [1e-08, 10000] by the box prover, the ends by lemmas",
    "proven_upper_bound": 0.009662,
    "proven_upper_bound_pct": "0.9662%",
-   "witness_lower_bound": 0.009656830718369997,
+   "witness_lower_bound": 0.009656830718369995,
    "witness_lower_bound_pct": "0.9656%",
    "witness_point": {
     "x": 3.877995795634835
@@ -1358,7 +1633,7 @@
      "bound": 0.009662,
      "largest_enclosed_error": 0.009661477005471009,
      "boxes": 455,
-     "error_at_least": 0.009656830718369997,
+     "error_at_least": 0.009656830718369995,
      "witness": {
       "x": 3.877995795634835
      },
@@ -1384,12 +1659,32 @@
    ],
    "verdicts": [
     {
-     "claim": "relative errors of less than 1% (as quoted)",
+     "claim": "relative errors of less than 1% (Taylor and Francis encyclopedia chapter, seen as a search snippet; not verified in Ohshima's paper) [later source]",
      "verdict": "claim holds",
-     "why": "proven between 0.9657% and 0.9662%, worst at ka = 3.8780"
+     "why": "quoted 1%; proven between 0.96568% and 0.9662%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "the quoted 1% holds (original wording not found)"
+   "verdict": "holds: quoted 1%; proven between 0.96568% and 0.9662%: the ceiling is at or below the quoted figure",
+   "title": "Ohshima's Henry function",
+   "area": "colloids",
+   "range_text": "all ka",
+   "claim_text": "relative errors of less than 1% (as quoted in an encyclopedia chapter)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "relative errors of less than 1% (Taylor and Francis encyclopedia chapter, seen as a search snippet; not verified in Ohshima's paper)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.009656830718369995,
+     "B": 0.009662,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "lmtd-approximations",
@@ -1422,7 +1717,7 @@
      "ratio up to 10": {
       "proven_upper_bound": 0.008414,
       "proven_upper_bound_pct": "0.8414%",
-      "witness_lower_bound": 0.008409067107068638,
+      "witness_lower_bound": 0.008409067107068636,
       "witness_lower_bound_pct": "0.8409%",
       "witness_point": {
        "ratio dT1/dT2": 10.000000000000002
@@ -1448,7 +1743,7 @@
      "ratio up to 100": {
       "proven_upper_bound": 0.0932,
       "proven_upper_bound_pct": "9.32%",
-      "witness_lower_bound": 0.09314645829010254,
+      "witness_lower_bound": 0.09314645829010253,
       "witness_lower_bound_pct": "9.314%",
       "witness_point": {
        "ratio dT1/dT2": 100.00000000000004
@@ -1476,7 +1771,7 @@
      "ratio up to 27": {
       "proven_upper_bound": 0.01412,
       "proven_upper_bound_pct": "1.412%",
-      "witness_lower_bound": 0.014103651078255102,
+      "witness_lower_bound": 0.0141036510782551,
       "witness_lower_bound_pct": "1.41%",
       "witness_point": {
        "ratio dT1/dT2": 27.0
@@ -1517,7 +1812,7 @@
      "ratio up to 27": {
       "proven_upper_bound": 0.0835,
       "proven_upper_bound_pct": "8.35%",
-      "witness_lower_bound": 0.08344972385570758,
+      "witness_lower_bound": 0.08344972385570756,
       "witness_lower_bound_pct": "8.344%",
       "witness_point": {
        "ratio dT1/dT2": 27.0
@@ -1530,7 +1825,7 @@
      "ratio up to 100": {
       "proven_upper_bound": 0.2021,
       "proven_upper_bound_pct": "20.21%",
-      "witness_lower_bound": 0.20193006716213008,
+      "witness_lower_bound": 0.20193006716213005,
       "witness_lower_bound_pct": "20.19%",
       "witness_point": {
        "ratio dT1/dT2": 100.00000000000004
@@ -1545,7 +1840,7 @@
      "ratio up to 10": {
       "proven_upper_bound": 0.0008592,
       "proven_upper_bound_pct": "0.08592%",
-      "witness_lower_bound": 0.0008587371636371214,
+      "witness_lower_bound": 0.0008587371636371213,
       "witness_lower_bound_pct": "0.08587%",
       "witness_point": {
        "ratio dT1/dT2": 4.754845575454684
@@ -1558,7 +1853,7 @@
      "ratio up to 27": {
       "proven_upper_bound": 0.007151,
       "proven_upper_bound_pct": "0.7151%",
-      "witness_lower_bound": 0.007146728869608865,
+      "witness_lower_bound": 0.007146728869608864,
       "witness_lower_bound_pct": "0.7146%",
       "witness_point": {
        "ratio dT1/dT2": 27.0
@@ -1611,7 +1906,7 @@
      "bound": 0.008414,
      "largest_enclosed_error": 0.008411401266406665,
      "boxes": 274,
-     "error_at_least": 0.008409067107068638,
+     "error_at_least": 0.008409067107068636,
      "witness": {
       "t": 1.151292546497023
      },
@@ -1667,7 +1962,7 @@
      "bound": 0.0932,
      "largest_enclosed_error": 0.09319034951747186,
      "boxes": 140,
-     "error_at_least": 0.09314645829010254,
+     "error_at_least": 0.09314645829010253,
      "witness": {
       "t": 2.302585092994046
      },
@@ -1723,7 +2018,7 @@
      "bound": 0.01412,
      "largest_enclosed_error": 0.014119463186516714,
      "boxes": 271,
-     "error_at_least": 0.014103651078255102,
+     "error_at_least": 0.0141036510782551,
      "witness": {
       "t": 1.6479184330021646
      },
@@ -1807,7 +2102,7 @@
      "bound": 0.0835,
      "largest_enclosed_error": 0.08346290799888763,
      "boxes": 137,
-     "error_at_least": 0.08344972385570758,
+     "error_at_least": 0.08344972385570756,
      "witness": {
       "t": 1.6479184330021646
      },
@@ -1835,7 +2130,7 @@
      "bound": 0.2021,
      "largest_enclosed_error": 0.20201020780245788,
      "boxes": 76,
-     "error_at_least": 0.20193006716213008,
+     "error_at_least": 0.20193006716213005,
      "witness": {
       "t": 2.302585092994046
      },
@@ -1863,7 +2158,7 @@
      "bound": 0.0008592,
      "largest_enclosed_error": 0.0008591784151846301,
      "boxes": 1291,
-     "error_at_least": 0.0008587371636371214,
+     "error_at_least": 0.0008587371636371213,
      "witness": {
       "t": 0.7795821096124587
      },
@@ -1891,7 +2186,7 @@
      "bound": 0.007151,
      "largest_enclosed_error": 0.007150635303738519,
      "boxes": 287,
-     "error_at_least": 0.007146728869608865,
+     "error_at_least": 0.007146728869608864,
      "witness": {
       "t": 1.6479184330021646
      },
@@ -1945,22 +2240,73 @@
    ],
    "verdicts": [
     {
-     "claim": "Underwood: accurate to about 1% for ratios up to 27",
-     "verdict": "claim holds only to rounding",
-     "why": "proven between 1.41% and 1.412%, worst at the ratio 27: 'about 1%' at one significant figure"
+     "claim": "Underwood: accurate to about 1% even when the ratio is as large as 27 (as reported by Fraser et al. 2016; Underwood was not read) [later source]",
+     "verdict": "claim too optimistic",
+     "why": "quoted 1%; proven between 1.4103% and 1.412%: above the quoted figure by 41% of it at least. Rounded to the digits quoted it gives the quoted figure, but an overshoot of more than a tenth is not called rounding. Largest at the ratio 27"
     },
     {
-     "claim": "Paterson: within 1% for ratios up to 10",
+     "claim": "Paterson: within 1% for a ratio of 10 (as reported by Fraser et al. 2016; Paterson was not read) [later source]",
      "verdict": "claim holds",
-     "why": "proven between 0.8409% and 0.8414%, worst at the ratio 10"
+     "why": "quoted 1%; proven between 0.8409% and 0.8414%: the ceiling is at or below the quoted figure. Largest at the ratio 10"
     },
     {
-     "claim": "Chen: no accuracy claimed",
-     "verdict": "no error claimed: proven errors supplied",
-     "why": "ratio up to 10: 2.704% to 2.706%; to 27: 8.35%; to 100: 20.21%"
+     "claim": "Chen: no accuracy given (Fraser et al. 2016) [later source]",
+     "verdict": "proven error supplied",
+     "why": "Ratio up to 10: 2.7042% to 2.706%; up to 27: 8.3449% to 8.35%; up to 100: 20.193% to 20.21%"
     }
    ],
-   "verdict": "Paterson's 1% holds; Underwood's 'about 1%' holds only to rounding (claims as reported second-hand)"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 1%; proven between 1.4103% and 1.412%: above the quoted figure by 41% of it at least. Rounded to the digits quoted it gives the quoted figure, but an overshoot of more than a tenth is not called rounding. Largest at the ratio 27",
+   "title": "Paterson, Underwood and Chen log-mean temperature difference",
+   "area": "heat-exchangers",
+   "range_text": "end-gap ratio 1-27 (Underwood)",
+   "claim_text": "about 1% up to a ratio of 27 (Underwood) and within 1% at a ratio of 10 (Paterson), both as reported by Fraser et al. 2016",
+   "error_kind": "relative",
+   "witness_lower_bound": 0.0141036510782551,
+   "proven_upper_bound": 0.01412,
+   "witness_point": {
+    "ratio dT1/dT2": 27.0
+   },
+   "headline_result": "results/Underwood/ratio up to 27",
+   "witness_lower_bound_pct": "1.41%",
+   "proven_upper_bound_pct": "1.412%",
+   "judged": [
+    {
+     "claim": "Underwood: accurate to about 1% even when the ratio is as large as 27 (as reported by Fraser et al. 2016; Underwood was not read)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest at the ratio 27",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.0141036510782551,
+     "B": 0.01412,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "Paterson: within 1% for a ratio of 10 (as reported by Fraser et al. 2016; Paterson was not read)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest at the ratio 10",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.008409067107068636,
+     "B": 0.008414,
+     "label": "claim holds"
+    },
+    {
+     "claim": "Chen: no accuracy given (Fraser et al. 2016)",
+     "quoted": null,
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Ratio up to 10: 2.7042% to 2.706%; up to 27: 8.3449% to 8.35%; up to 100: 20.193% to 20.21%",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   }
  ]
 }

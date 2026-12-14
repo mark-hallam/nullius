@@ -5,6 +5,7 @@
   "exact_references": "nullius.published3",
   "script": "docs/findings/published-claims/batch-3/prove_published3.py"
  },
+ "labels": "One labelling rule, applied by code to every entry that quotes or bounds an error (14 December 2026): the rule is 'label_rule' in batch-4/results.json. Each entry's 'category' is its label, 'judged' holds the numbers behind each claim's label, and every verdict sentence is written from the stored numbers, a lower bound rounded down and a ceiling rounded up. No proven ceiling changed; the stored lower bounds of these batches were lowered by one unit in the last binary place, to the value the engine now computes with downward rounding, and no printed figure changed with them.",
  "formulas": [
   {
    "id": "peters-mandel",
@@ -32,7 +33,7 @@
    "exact": "T(e0)/T_circ = (48/19) g(e0)^-4 integral_0^e0 e^(29/19) (1 + 121 e^2/304)^(1181/2299) (1 - e^2)^(-3/2) de, g(e) = e^(12/19) (1 + 121 e^2/304)^(870/2299)/(1 - e^2) (Peters 1964), rewritten without cancellation as 48 J(e0)/H(e0), J = integral_0^1 u^47 h(e0 u^19) du, and enclosed by Arb's rigorous quadrature",
    "proven_upper_bound": 0.02805,
    "proven_upper_bound_pct": "2.805%",
-   "witness_lower_bound": 0.028032654983366632,
+   "witness_lower_bound": 0.02803265498336663,
    "witness_lower_bound_pct": "2.803%",
    "witness_point": {
     "e0": 0.9978530079937661,
@@ -61,7 +62,7 @@
      "bound": 0.02805,
      "largest_enclosed_error": 0.028048974238603655,
      "boxes": 1069,
-     "error_at_least": 0.028032654983366632,
+     "error_at_least": 0.02803265498336663,
      "witness": {
       "y": 0.00214699200623394
      },
@@ -87,12 +88,49 @@
    ],
    "verdicts": [
     {
-     "claim": "accurate to within 3% for e0 from 0 to 0.99999",
+     "claim": "accurate to within 3% over initial eccentricities from 0 to 0.99999 (Mandel 2021, abstract) [original]",
      "verdict": "claim holds",
-     "why": "proven at most 2.805%; at least 2.803% at e0 = 0.997853"
+     "why": "quoted 3%; proven between 2.8032% and 2.805%: the ceiling is at or below the quoted figure"
+    },
+    {
+     "claim": "gives the eccentric merger time with 3% errors (LEGWORK documentation) [later source]",
+     "verdict": "claim holds",
+     "why": "quoted 3%; proven between 2.8032% and 2.805%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "holds (original wording found)"
+   "verdict": "holds: quoted 3%; proven between 2.8032% and 2.805%: the ceiling is at or below the quoted figure",
+   "title": "Mandel merger time of an eccentric binary",
+   "area": "gravitational-waves",
+   "range_text": "eccentricity 0-0.99999",
+   "claim_text": "accurate to within 3% (Mandel 2021)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "accurate to within 3% over initial eccentricities from 0 to 0.99999 (Mandel 2021, abstract)",
+     "quoted": "3%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.03,
+     "unit": 0.01,
+     "W": 0.02803265498336663,
+     "B": 0.02805,
+     "label": "claim holds"
+    },
+    {
+     "claim": "gives the eccentric merger time with 3% errors (LEGWORK documentation)",
+     "quoted": "3%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.03,
+     "unit": 0.01,
+     "W": 0.02803265498336663,
+     "B": 0.02805,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "peters-mandel-sevn-reprint",
@@ -166,12 +204,39 @@
    ],
    "verdicts": [
     {
-     "claim": "within 3% over the entire range, for the formula as reprinted with e^100",
-     "verdict": "claim too optimistic for the reprinted formula",
-     "why": "proven at least 6.222% at e0 = 0.99479 (at most 6.225%); a misprint of the exponent, not a flaw of Mandel's fit. Whether their code uses 100 or 1000 was not checked."
+     "claim": "accurate to within 3% over the entire range of initial eccentricities, for the formula as reprinted with e^100 (Iorio et al. 2022, arXiv:2211.11774, Appendix D, Eq. D4) [original]",
+     "verdict": "as printed (correction case)",
+     "why": "quoted 3%; proven between 6.2215% and 6.225% for the formula as printed: at least 2.07 times the quoted figure. With one change (e^1000 in place of the e^100 printed in the reprint, which makes the formula Mandel's own (Mandel 2021, Eq. 5); the change is ours to name, and the reprint is as read in arXiv:2211.11774, Appendix D, Eq. D4) the error is proven between 2.8032% and 2.805%, which meets the quoted figure: a probable misprint or rounded coefficient in the copy read, not an over-claim. Whether the code of Iorio et al. uses 100 or 1000 was not checked"
     }
    ],
-   "verdict": "the reprint's exponent changes the error; the 3% does not hold for the formula as printed there"
+   "verdict": "as printed (correction case): quoted 3%; proven between 6.2215% and 6.225% for the formula as printed: at least 2.07 times the quoted figure. With one change (e^1000 in place of the e^100 printed in the reprint, which makes the formula Mandel's own (Mandel 2021, Eq. 5); the change is ours to name, and the reprint is as read in arXiv:2211.11774, Appendix D, Eq. D4) the error is proven between 2.8032% and 2.805%, which meets the quoted figure: a probable misprint or rounded coefficient in the copy read, not an over-claim. Whether the code of Iorio et al. uses 100 or 1000 was not checked",
+   "title": "Mandel merger time, as reprinted with e^100",
+   "area": "gravitational-waves",
+   "range_text": "eccentricity 0-0.99999",
+   "claim_text": "accurate to within 3% (Iorio et al. 2022, for the formula as they print it); met with e^1000 in place of the printed e^100",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "accurate to within 3% over the entire range of initial eccentricities, for the formula as reprinted with e^100 (Iorio et al. 2022, arXiv:2211.11774, Appendix D, Eq. D4)",
+     "quoted": "3%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Whether the code of Iorio et al. uses 100 or 1000 was not checked",
+     "q": 0.03,
+     "unit": 0.01,
+     "W": 0.06221553687760096,
+     "B": 0.06225,
+     "correction": {
+      "what": "e^1000 in place of the e^100 printed in the reprint, which makes the formula Mandel's own (Mandel 2021, Eq. 5); the change is ours to name, and the reprint is as read in arXiv:2211.11774, Appendix D, Eq. D4",
+      "W": 0.02803265498336663,
+      "B": 0.02805,
+      "status": "proven"
+     },
+     "label": "as printed (correction case)"
+    }
+   ],
+   "category": "as printed (correction case)"
   },
   {
    "id": "peters-high-e",
@@ -245,12 +310,33 @@
    ],
    "verdicts": [
     {
-     "claim": "relative error below approximately 2% for e0 >= 0.9999",
+     "claim": "the cutoff 0.9999 'to keep relative error below approximately 2%' (LEGWORK documentation) [original]",
      "verdict": "holds only to rounding",
-     "why": "proven between 2.058% and 2.06% (largest at e0 = 0.9999)"
+     "why": "quoted 2%; proven between 2.0584% and 2.06%: above the quoted figure by 2.9% of it at least, and equal to it at the digits quoted. Largest at e0 = 0.9999"
     }
    ],
-   "verdict": "holds only to rounding ('approximately 2%')"
+   "verdict": "holds only to rounding: quoted 2%; proven between 2.0584% and 2.06%: above the quoted figure by 2.9% of it at least, and equal to it at the digits quoted. Largest at e0 = 0.9999",
+   "title": "Peters merger time, high-eccentricity form",
+   "area": "gravitational-waves",
+   "range_text": "0.9999 <= e0 < 1",
+   "claim_text": "relative error below approximately 2% (LEGWORK documentation)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "the cutoff 0.9999 'to keep relative error below approximately 2%' (LEGWORK documentation)",
+     "quoted": "2%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest at e0 = 0.9999",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.020584969452127136,
+     "B": 0.0206,
+     "label": "holds only to rounding"
+    }
+   ],
+   "category": "holds only to rounding"
   },
   {
    "id": "peters-low-e",
@@ -269,7 +355,7 @@
    "exact": "T(e0)/T_circ = (48/19) g(e0)^-4 integral_0^e0 e^(29/19) (1 + 121 e^2/304)^(1181/2299) (1 - e^2)^(-3/2) de, g(e) = e^(12/19) (1 + 121 e^2/304)^(870/2299)/(1 - e^2) (Peters 1964), rewritten without cancellation as 48 J(e0)/H(e0), J = integral_0^1 u^47 h(e0 u^19) du, and enclosed by Arb's rigorous quadrature",
    "proven_upper_bound": 0.02139,
    "proven_upper_bound_pct": "2.139%",
-   "witness_lower_bound": 0.021370687214918922,
+   "witness_lower_bound": 0.02137068721491892,
    "witness_lower_bound_pct": "2.137%",
    "witness_point": {
     "e0": 0.15000000000000002,
@@ -298,7 +384,7 @@
      "bound": 0.02139,
      "largest_enclosed_error": 0.021381139441598168,
      "boxes": 51,
-     "error_at_least": 0.021370687214918922,
+     "error_at_least": 0.02137068721491892,
      "witness": {
       "y": 0.85
      },
@@ -324,12 +410,33 @@
    ],
    "verdicts": [
     {
-     "claim": "relative error below approximately 2% for e0 <= 0.15",
+     "claim": "the cutoff 0.15 'to keep relative error below approximately 2%' (LEGWORK documentation) [original]",
      "verdict": "holds only to rounding",
-     "why": "proven at most 2.139%; at least 2.137% at e0 = 0.1500. The formula is never above the exact time (a lemma: 1/H <= R)."
+     "why": "quoted 2%; proven between 2.137% and 2.139%: above the quoted figure by 6.8% of it at least, and equal to it at the digits quoted. Largest at e0 = 0.15. The formula is never above the exact time (a lemma)"
     }
    ],
-   "verdict": "holds only to rounding ('approximately 2%')"
+   "verdict": "holds only to rounding: quoted 2%; proven between 2.137% and 2.139%: above the quoted figure by 6.8% of it at least, and equal to it at the digits quoted. Largest at e0 = 0.15. The formula is never above the exact time (a lemma)",
+   "title": "Peters merger time, low-eccentricity form",
+   "area": "gravitational-waves",
+   "range_text": "0 <= e0 <= 0.15",
+   "claim_text": "relative error below approximately 2% (LEGWORK documentation)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "the cutoff 0.15 'to keep relative error below approximately 2%' (LEGWORK documentation)",
+     "quoted": "2%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest at e0 = 0.15. The formula is never above the exact time (a lemma)",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.02137068721491892,
+     "B": 0.02139,
+     "label": "holds only to rounding"
+    }
+   ],
+   "category": "holds only to rounding"
   },
   {
    "id": "peters-bare-rule",
@@ -402,12 +509,29 @@
    ],
    "verdicts": [
     {
-     "claim": "within a few % up to e = 0.8",
-     "verdict": "claim holds",
-     "why": "proven between 3.654% and 3.656% (largest at e0 = 0.800)"
+     "claim": "a good approximation of the merger time (within a few %) up to e about 0.8 (Iorio et al. 2022, Appendix D; no figure) [original]",
+     "verdict": "proven error supplied",
+     "why": "Between 3.6537% and 3.656%, largest at e0 = 0.8"
     }
    ],
-   "verdict": "holds ('a few %': the proven figure is supplied)"
+   "verdict": "proven error supplied: Between 3.6537% and 3.656%, largest at e0 = 0.8",
+   "title": "Merger time of an eccentric binary, bare (1 - e^2)^(7/2) rule",
+   "area": "gravitational-waves",
+   "range_text": "0 <= e0 <= 0.8",
+   "claim_text": "'within a few %' up to e about 0.8 (Iorio et al. 2022; no figure)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "a good approximation of the merger time (within a few %) up to e about 0.8 (Iorio et al. 2022, Appendix D; no figure)",
+     "quoted": null,
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Between 3.6537% and 3.656%, largest at e0 = 0.8",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "proven error supplied"
   },
   {
    "id": "peters-lu",
@@ -426,7 +550,7 @@
    "exact": "T(e0)/T_circ = (48/19) g(e0)^-4 integral_0^e0 e^(29/19) (1 + 121 e^2/304)^(1181/2299) (1 - e^2)^(-3/2) de, g(e) = e^(12/19) (1 + 121 e^2/304)^(870/2299)/(1 - e^2) (Peters 1964), rewritten without cancellation as 48 J(e0)/H(e0), J = integral_0^1 u^47 h(e0 u^19) du, and enclosed by Arb's rigorous quadrature",
    "proven_upper_bound": 0.009133,
    "proven_upper_bound_pct": "0.9133%",
-   "witness_lower_bound": 0.009128195243817357,
+   "witness_lower_bound": 0.009128195243817356,
    "witness_lower_bound_pct": "0.9128%",
    "witness_point": {
     "e0": 0.7406425362452305,
@@ -465,7 +589,7 @@
      "bound": 0.009133,
      "largest_enclosed_error": 0.009132937434534994,
      "boxes": 3067,
-     "error_at_least": 0.009128195243817357,
+     "error_at_least": 0.009128195243817356,
      "witness": {
       "y": 0.25935746375476953
      },
@@ -491,12 +615,32 @@
    ],
    "verdicts": [
     {
-     "claim": "fractional error < 1% for all eccentricities",
+     "claim": "fractional error < 1% for all eccentricities (Lu, note) [original]",
      "verdict": "claim holds",
-     "why": "proven between 0.9128% and 0.9133% (largest at e0 = 0.7406)"
+     "why": "quoted 1%; proven between 0.91281% and 0.9133%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "holds"
+   "verdict": "holds: quoted 1%; proven between 0.91281% and 0.9133%: the ceiling is at or below the quoted figure",
+   "title": "Lu merger-time fit",
+   "area": "gravitational-waves",
+   "range_text": "0 <= e0 < 1",
+   "claim_text": "fractional error < 1% for all eccentricities (Lu)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "fractional error < 1% for all eccentricities (Lu, note)",
+     "quoted": "1%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.009128195243817356,
+     "B": 0.009133,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "peters-zwick",
@@ -515,7 +659,7 @@
    "exact": "T(e0)/T_circ = (48/19) g(e0)^-4 integral_0^e0 e^(29/19) (1 + 121 e^2/304)^(1181/2299) (1 - e^2)^(-3/2) de, g(e) = e^(12/19) (1 + 121 e^2/304)^(870/2299)/(1 - e^2) (Peters 1964), rewritten without cancellation as 48 J(e0)/H(e0), J = integral_0^1 u^47 h(e0 u^19) du, and enclosed by Arb's rigorous quadrature",
    "proven_upper_bound": 0.1186,
    "proven_upper_bound_pct": "11.86%",
-   "witness_lower_bound": 0.11847481604002058,
+   "witness_lower_bound": 0.11847481604002057,
    "witness_lower_bound_pct": "11.84%",
    "witness_point": {
     "e0": 0.2371940071093035,
@@ -544,7 +688,7 @@
      "bound": 0.1186,
      "largest_enclosed_error": 0.11859292565869438,
      "boxes": 364,
-     "error_at_least": 0.11847481604002058,
+     "error_at_least": 0.11847481604002057,
      "witness": {
       "y": 0.7628059928906965
      },
@@ -570,12 +714,32 @@
    ],
    "verdicts": [
     {
-     "claim": "about 10% at worst (more circular orbits), a few % for eccentric ones",
-     "verdict": "slightly too optimistic",
-     "why": "proven between 11.85% and 11.86% at e0 = 0.2372"
+     "claim": "for more circular orbits, errors of fractional order (10 per cent or less) (Zwick et al. 2020, section 3.3) [original]",
+     "verdict": "claim too optimistic",
+     "why": "quoted 10%; proven between 11.847% and 11.86%: above the quoted figure by 18% of it at least, and not equal to it at the digits quoted"
     }
    ],
-   "verdict": "slightly too optimistic"
+   "verdict": "too optimistic: quoted 10%; proven between 11.847% and 11.86%: above the quoted figure by 18% of it at least, and not equal to it at the digits quoted",
+   "title": "Zwick merger-time correction",
+   "area": "gravitational-waves",
+   "range_text": "eccentricity 0-0.9999",
+   "claim_text": "errors of fractional order, about 10 per cent or less (Zwick et al. 2020)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "for more circular orbits, errors of fractional order (10 per cent or less) (Zwick et al. 2020, section 3.3)",
+     "quoted": "10%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.1,
+     "unit": 0.01,
+     "W": 0.11847481604002057,
+     "B": 0.1186,
+     "label": "claim too optimistic"
+    }
+   ],
+   "category": "too optimistic"
   },
   {
    "id": "randles-sevcik-peak",
@@ -639,7 +803,9 @@
    ],
    "identity_note": "The series sum (-1)^(j+1) sqrt(j) e^(jx) for the reversible current is classical, and polylogarithms were used for it by Mocak and Bond (2004); a 2026 ChemTexts tutorial calls 0.4463 the maximum of the semi-derivative of the sigmoid. Naming it the Fermi-Dirac integral F_(-3/2) is a relabelling, likely known; no novelty is claimed for the identity.",
    "verdict": "0.4463 correct to the digits printed; the proven digits are new only as a proof",
-   "wall_seconds": 0.0
+   "wall_seconds": 0.0,
+   "title": "Randles-Sevcik peak-current constant 0.4463",
+   "area": "constants"
   },
   {
    "id": "blasius-fpp0",
@@ -687,7 +853,9 @@
     "contains_ours": true
    },
    "verdict": "printed many-digit values confirmed; the second value on the Wikipedia page is wrong from the 5th significant digit",
-   "wall_seconds": 0.1
+   "wall_seconds": 0.1,
+   "title": "Blasius wall-shear constant f''(0)",
+   "area": "constants"
   },
   {
    "id": "thomas-fermi-slope",
@@ -763,7 +931,9 @@
     }
    ],
    "verdict": "the value -1.5880659888 is proven wrong from the 6th significant digit; the many-digit values of Boyd and of Amore, Boyd and Fernandez agree with the proven 19 digits",
-   "wall_seconds": 16.1
+   "wall_seconds": 16.1,
+   "title": "Thomas-Fermi initial slope y'(0)",
+   "area": "constants"
   },
   {
    "id": "wlc-marko-siggia",
@@ -868,17 +1038,68 @@
    "not_covered": "f > 100 kT/Lp (x > 0.950): the enclosure of E0 used here loosens at high force (the continued fraction is evaluated on wide balls), so the proof stops at f = 100. Every formula here has the exact leading high-force term; MEASURED errors at f = 100-1000 are below 0.0012% for Bouchiat, 0.051% for Petrosyan and 0.67% for Marko-Siggia (a 21-point grid).",
    "verdicts": [
     {
-     "claim": "accurate to 17% at worst (Flyvbjerg; Petrosyan: less than 17%)",
+     "claim": "accurate to 17% when at its worst (Flyvbjerg, arXiv:cond-mat/0103417, a measured figure) [later source]",
      "verdict": "claim holds",
-     "why": "proven between 16.66% and 16.67% at x = 0.5613 (f = 1.3801), for f up to 100"
+     "why": "quoted 17%; proven between 16.659% and 16.67%: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "about 15% (Wikipedia)",
+     "claim": "less than 17% relative error (Petrosyan 2017, measured against Bouchiat's table) [later source]",
+     "verdict": "claim holds",
+     "why": "quoted 17%; proven between 16.659% and 16.67%: the ceiling is at or below the quoted figure"
+    },
+    {
+     "claim": "about 15% relative error (Wikipedia, 'Worm-like chain') [later source]",
      "verdict": "claim too optimistic",
-     "why": "at least 16.66% at x = 0.5613"
+     "why": "quoted 15%; proven between 16.659% and 16.67%: above the quoted figure by 11% of it at least, and not equal to it at the digits quoted"
     }
    ],
-   "verdict": "17% holds; 15% too optimistic"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 15%; proven between 16.659% and 16.67%: above the quoted figure by 11% of it at least, and not equal to it at the digits quoted",
+   "title": "Marko-Siggia DNA stretching",
+   "area": "biophysics",
+   "range_text": "force 0-100 kT/Lp",
+   "claim_text": "accurate to 17% at its worst (Flyvbjerg; Petrosyan); also quoted as about 15% (Wikipedia)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "accurate to 17% when at its worst (Flyvbjerg, arXiv:cond-mat/0103417, a measured figure)",
+     "quoted": "17%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "measured": true,
+     "q": 0.17,
+     "unit": 0.01,
+     "W": 0.16659509489361812,
+     "B": 0.1667,
+     "label": "claim holds"
+    },
+    {
+     "claim": "less than 17% relative error (Petrosyan 2017, measured against Bouchiat's table)",
+     "quoted": "17%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "measured": true,
+     "q": 0.17,
+     "unit": 0.01,
+     "W": 0.16659509489361812,
+     "B": 0.1667,
+     "label": "claim holds"
+    },
+    {
+     "claim": "about 15% relative error (Wikipedia, 'Worm-like chain')",
+     "quoted": "15%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.15,
+     "unit": 0.01,
+     "W": 0.16659509489361812,
+     "B": 0.1667,
+     "label": "claim too optimistic"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "wlc-bouchiat",
@@ -905,7 +1126,7 @@
    "exact": "x(f) = -E0'(f), E0 the ground state of L^2/2 - f cos(theta) (f in kT/Lp); E0 by interval Newton on the Schur-complement (continued-fraction) equation of the Legendre-basis Jacobi operator, its infinite tail enclosed by Gershgorin and resolvent bounds (nothing truncated); x = Phi_f/Phi_lambda. The error is the formula's force at the exact extension, divided by the exact force, minus 1.",
    "proven_upper_bound": 0.003423,
    "proven_upper_bound_pct": "0.3423%",
-   "witness_lower_bound": 0.0034210235255766348,
+   "witness_lower_bound": 0.0034210235255766343,
    "witness_lower_bound_pct": "0.3421%",
    "witness_point": {
     "f_kT_per_Lp": 0.07842349858019433,
@@ -932,7 +1153,7 @@
      "bound": 0.003423,
      "largest_enclosed_error": 0.0034229662130452645,
      "boxes": 3238,
-     "error_at_least": 0.0034210235255766348,
+     "error_at_least": 0.0034210235255766343,
      "witness": {
       "f": 0.07842349858019433
      },
@@ -982,7 +1203,7 @@
    "not_covered": "f > 100 kT/Lp (x > 0.950): the enclosure of E0 used here loosens at high force (the continued fraction is evaluated on wide balls), so the proof stops at f = 100. Every formula here has the exact leading high-force term; MEASURED errors at f = 100-1000 are below 0.0012% for Bouchiat, 0.051% for Petrosyan and 0.67% for Marko-Siggia (a 21-point grid).",
    "upper_range_f_10_to_100": {
     "proven_upper_bound": 0.0001,
-    "witness_lower_bound": 9.822268891271754e-05,
+    "witness_lower_bound": 9.822268891271753e-05,
     "witness_point": {
      "f": 10.0
     },
@@ -991,7 +1212,7 @@
      "bound": 0.0001,
      "largest_enclosed_error": 9.999652302104887e-05,
      "boxes": 50335,
-     "error_at_least": 9.822077388913835e-05,
+     "error_at_least": 9.822077388913834e-05,
      "witness": {
       "f": 10.000087837036347
      },
@@ -1011,22 +1232,73 @@
    },
    "verdicts": [
     {
-     "claim": "0.01% (no range, as Wikipedia quotes it)",
+     "claim": "about 0.01% relative error (Wikipedia, 'Worm-like chain'; no range) [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven between 0.3421% and 0.3423% at x = 0.0521: 34 times the claim"
+     "why": "quoted 0.01%; proven between 0.3421% and 0.3423%: at least 34.2 times the quoted figure, and not equal to it at the digits quoted. Largest at low force, near an extension of 0.05"
     },
     {
-     "claim": "0.01% over the useful extension range (read as f 10-100 kT/Lp, x 0.842-0.950)",
+     "claim": "accurate to 0.01% 'over the useful extension range' (Bouchiat et al. 1999, as quoted by Flyvbjerg), read as forces of 10 to 100 kT/Lp [later source]",
      "verdict": "claim holds",
-     "why": "on f 10-100 proven between 0.009822% and 0.01%"
+     "why": "quoted 0.01%; proven between 0.0098222% and 0.01%: the ceiling is at or below the quoted figure. The 'useful extension range' is not defined in the quotation; this reading is ours"
     },
     {
-     "claim": "a 1% error near x = 0.05 (Flyvbjerg, measured)",
-     "verdict": "a known weakness, confirmed in place",
-     "why": "the worst error is indeed near x = 0.05, proven 0.3423% at most in force at fixed extension; his 1% (from a garbled footnote) may refer to another measure of error"
+     "claim": "'a 1% error near r = 0.05' (Flyvbjerg 2001, footnote 20, a measured figure) [later source]",
+     "verdict": "not judged",
+     "why": "quoted 1%; the error is proven between 0.3421% and 0.3423%; not judged. The largest error is indeed near an extension of 0.05, in force at fixed extension; not judged, since the figure is given as a weakness of the formula and may refer to another measure of error"
     }
    ],
-   "verdict": "0.01% too optimistic at low force (34 times); holds on f 10-100"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 0.01%; proven between 0.3421% and 0.3423%: at least 34.2 times the quoted figure, and not equal to it at the digits quoted. Largest at low force, near an extension of 0.05",
+   "title": "Bouchiat DNA stretching",
+   "area": "biophysics",
+   "range_text": "force 0-100 kT/Lp",
+   "claim_text": "accurate to 0.01% 'over the useful extension range' (Bouchiat et al. 1999, as quoted by Flyvbjerg); about 0.01% (Wikipedia, no range)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "about 0.01% relative error (Wikipedia, 'Worm-like chain'; no range)",
+     "quoted": "0.01%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "0.01%",
+     "detail": "Largest at low force, near an extension of 0.05",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 0.0034210235255766343,
+     "B": 0.003423,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "accurate to 0.01% 'over the useful extension range' (Bouchiat et al. 1999, as quoted by Flyvbjerg), read as forces of 10 to 100 kT/Lp",
+     "quoted": "0.01%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "0.01%",
+     "detail": "The 'useful extension range' is not defined in the quotation; this reading is ours",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 9.822268891271753e-05,
+     "B": 0.0001,
+     "label": "claim holds"
+    },
+    {
+     "claim": "'a 1% error near r = 0.05' (Flyvbjerg 2001, footnote 20, a measured figure)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "measured": true,
+     "not_judged": true,
+     "detail": "The largest error is indeed near an extension of 0.05, in force at fixed extension; not judged, since the figure is given as a weakness of the formula and may refer to another measure of error",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.0034210235255766343,
+     "B": 0.003423,
+     "label": "not judged"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "wlc-petrosyan",
@@ -1044,7 +1316,7 @@
    "exact": "x(f) = -E0'(f), E0 the ground state of L^2/2 - f cos(theta) (f in kT/Lp); E0 by interval Newton on the Schur-complement (continued-fraction) equation of the Legendre-basis Jacobi operator, its infinite tail enclosed by Gershgorin and resolvent bounds (nothing truncated); x = Phi_f/Phi_lambda. The error is the formula's force at the exact extension, divided by the exact force, minus 1.",
    "proven_upper_bound": 0.008601,
    "proven_upper_bound_pct": "0.8601%",
-   "witness_lower_bound": 0.008596109658126861,
+   "witness_lower_bound": 0.00859610965812686,
    "witness_lower_bound_pct": "0.8596%",
    "witness_point": {
     "f_kT_per_Lp": 0.15202158542949543,
@@ -1071,7 +1343,7 @@
      "bound": 0.008601,
      "largest_enclosed_error": 0.008600975921745729,
      "boxes": 1402,
-     "error_at_least": 0.008596109658126861,
+     "error_at_least": 0.00859610965812686,
      "witness": {
       "f": 0.15202158542949543
      },
@@ -1121,12 +1393,33 @@
    "not_covered": "f > 100 kT/Lp (x > 0.950): the enclosure of E0 used here loosens at high force (the continued fraction is evaluated on wide balls), so the proof stops at f = 100. Every formula here has the exact leading high-force term; MEASURED errors at f = 100-1000 are below 0.0012% for Bouchiat, 0.051% for Petrosyan and 0.67% for Marko-Siggia (a 21-point grid).",
    "verdicts": [
     {
-     "claim": "less than 0.9% relative error",
+     "claim": "less than 0.9% relative error (Petrosyan 2017, Figure 2; measured against Bouchiat's table, forces 0.1 to 200) [original]",
      "verdict": "claim holds",
-     "why": "proven between 0.8596% and 0.8601% at x = 0.1002, over all f up to 100 (most of the claimed range 0.1-200; MEASURED below 0.051% on 100-1000)"
+     "why": "quoted 0.9%; proven between 0.85961% and 0.8601%: the ceiling is at or below the quoted figure. Proven for every force up to 100 kT/Lp, most of the range the figure was measured on; above 100 the error is not proven"
     }
    ],
-   "verdict": "holds"
+   "verdict": "holds: quoted 0.9%; proven between 0.85961% and 0.8601%: the ceiling is at or below the quoted figure. Proven for every force up to 100 kT/Lp, most of the range the figure was measured on; above 100 the error is not proven",
+   "title": "Petrosyan DNA stretching",
+   "area": "biophysics",
+   "range_text": "force 0-100 kT/Lp",
+   "claim_text": "less than 0.9% relative error (Petrosyan 2017)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "less than 0.9% relative error (Petrosyan 2017, Figure 2; measured against Bouchiat's table, forces 0.1 to 200)",
+     "quoted": "0.9%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Proven for every force up to 100 kT/Lp, most of the range the figure was measured on; above 100 the error is not proven",
+     "q": 0.009,
+     "unit": 0.001,
+     "W": 0.00859610965812686,
+     "B": 0.008601,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "sir-mt",
@@ -1150,7 +1443,7 @@
    "not_covered": "R0 below 1.52 (k > 0.66): near R0 = 1.5 the printed formula is 0/0 (2 - 3k = 0, a removable point that ball arithmetic cannot cross in this form), and for R0 1.05-1.49 the box proof was too slow for this batch (thousands of boxes per small strip). Also the edges k < 0.05 and eta outside [1e-9, 0.3]. A floating-point grid (MEASURED) over k 0.02-0.99 and eta 1e-9-0.25 found no error above 3.6%, and below 2.3% for R0 under 1.5.",
    "proven_upper_bound": 0.03648,
    "proven_upper_bound_pct": "3.648%",
-   "witness_lower_bound": 0.036455413897003346,
+   "witness_lower_bound": 0.03645541389700334,
    "witness_lower_bound_pct": "3.645%",
    "witness_point": {
     "k": 0.2871855547428132,
@@ -1163,7 +1456,7 @@
      "bound": 0.03648,
      "largest_enclosed_error": 0.03647999689152577,
      "boxes": 68314,
-     "error_at_least": 0.036455413897003346,
+     "error_at_least": 0.03645541389700334,
      "witness": {
       "k": 0.2871855547428132,
       "eta": 0.06299901879179215
@@ -1194,12 +1487,33 @@
    ],
    "verdicts": [
     {
-     "claim": "more accurate than 4.3% over the shown domain",
-     "verdict": "claim holds on the proven region (R0 1.52-20)",
-     "why": "proven between 3.646% and 3.648% (MT below the exact time) at R0 = 3.482, eta = 0.063"
+     "claim": "more accurate than 4.3% over the shown k-eta domain (Kroger, Turkyilmazoglu and Schlickeiser 2021) [original]",
+     "verdict": "claim holds",
+     "why": "quoted 4.3%; proven between 3.6455% and 3.648%: the ceiling is at or below the quoted figure. Proven on R0 from 1.52 to 20; the rest of the plotted domain is not covered, so the claim is judged on the proven region only"
     }
    ],
-   "verdict": "4.3% holds on the proven region (proven worst 3.648%)"
+   "verdict": "holds: quoted 4.3%; proven between 3.6455% and 3.648%: the ceiling is at or below the quoted figure. Proven on R0 from 1.52 to 20; the rest of the plotted domain is not covered, so the claim is judged on the proven region only",
+   "title": "Turkyilmazoglu epidemic peak time",
+   "area": "epidemiology",
+   "range_text": "R0 1.52-20 (the part of the plotted domain that is proven)",
+   "claim_text": "more accurate than 4.3% over the plotted domain (Kroger, Turkyilmazoglu and Schlickeiser 2021)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "more accurate than 4.3% over the shown k-eta domain (Kroger, Turkyilmazoglu and Schlickeiser 2021)",
+     "quoted": "4.3%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Proven on R0 from 1.52 to 20; the rest of the plotted domain is not covered, so the claim is judged on the proven region only",
+     "q": 0.043,
+     "unit": 0.001,
+     "W": 0.03645541389700334,
+     "B": 0.03648,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   }
  ]
 }

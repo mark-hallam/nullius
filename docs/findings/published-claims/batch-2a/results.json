@@ -5,6 +5,7 @@
   "exact_references": "nullius.published2a",
   "script": "docs/findings/published-claims/batch-2a/prove_published2a.py"
  },
+ "labels": "One labelling rule, applied by code to every entry that quotes or bounds an error (14 December 2026): the rule is 'label_rule' in batch-4/results.json. Each entry's 'category' is its label, 'judged' holds the numbers behind each claim's label, and every verdict sentence is written from the stored numbers, a lower bound rounded down and a ceiling rounded up. No proven ceiling changed; the stored lower bounds of these batches were lowered by one unit in the last binary place, to the value the engine now computes with downward rounding, and no printed figure changed with them.",
  "formulas": [
   {
    "id": "shah-london-rectangular-duct",
@@ -33,7 +34,7 @@
    "proven_range": "a in [0, 1], including a = 0, by the box prover (the series enclosure holds on the closed range)",
    "proven_upper_bound": 0.0006337,
    "proven_upper_bound_pct": "0.06337%",
-   "witness_lower_bound": 0.0006333438173550406,
+   "witness_lower_bound": 0.0006333438173550405,
    "witness_lower_bound_pct": "0.06333%",
    "witness_point": {
     "a": 0.9235345590114592
@@ -55,7 +56,7 @@
      "bound": 0.0006337,
      "largest_enclosed_error": 0.000633693541305712,
      "boxes": 297,
-     "error_at_least": 0.0006333438173550406,
+     "error_at_least": 0.0006333438173550405,
      "witness": {
       "a": 0.9235345590114592
      },
@@ -79,17 +80,49 @@
    ],
    "verdicts": [
     {
-     "claim": "0.05% (usually quoted)",
+     "claim": "0.05% (the accuracy usually quoted; no checkable printed source was found for it) [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 0.06333% at a = 0.9235, and at most 0.06337% everywhere"
+     "why": "quoted 0.05%; proven between 0.063334% and 0.06337%: above the quoted figure by 26% of it at least, and not equal to it at the digits quoted"
     },
     {
-     "claim": "0.1% for the friction factor (Davidson and Bullard, seen second-hand)",
+     "claim": "accurate to 0.1% for the friction factor (Davidson and Bullard 2006, seen as a search snippet) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 0.06337% over 0 <= a <= 1"
+     "why": "quoted 0.1%; proven between 0.063334% and 0.06337%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "original wording not found; 0.05% too optimistic, 0.1% holds"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 0.05%; proven between 0.063334% and 0.06337%: above the quoted figure by 26% of it at least, and not equal to it at the digits quoted",
+   "title": "Shah-London duct flow (fRe)",
+   "area": "fluids",
+   "range_text": "aspect ratio 0-1",
+   "claim_text": "0.05% (the accuracy usually quoted); 0.1% for the friction factor (Davidson and Bullard)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "0.05% (the accuracy usually quoted; no checkable printed source was found for it)",
+     "quoted": "0.05%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.0005,
+     "unit": 0.0001,
+     "W": 0.0006333438173550405,
+     "B": 0.0006337,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "accurate to 0.1% for the friction factor (Davidson and Bullard 2006, seen as a search snippet)",
+     "quoted": "0.1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.001,
+     "unit": 0.001,
+     "W": 0.0006333438173550405,
+     "B": 0.0006337,
+     "label": "claim holds"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "roark-rectangle-torsion",
@@ -108,7 +141,7 @@
    "proven_range": "beta in [0, 1], beta = 0 included, by the box prover (same series enclosure as above)",
    "proven_upper_bound": 0.004881,
    "proven_upper_bound_pct": "0.4881%",
-   "witness_lower_bound": 0.004878468867864633,
+   "witness_lower_bound": 0.004878468867864632,
    "witness_lower_bound_pct": "0.4878%",
    "witness_point": {
     "beta": 0.8734190440177918
@@ -126,7 +159,7 @@
      "bound": 0.004881,
      "largest_enclosed_error": 0.0048804952333918175,
      "boxes": 58,
-     "error_at_least": 0.004878468867864633,
+     "error_at_least": 0.004878468867864632,
      "witness": {
       "beta": 0.8734190440177918
      },
@@ -150,12 +183,32 @@
    ],
    "verdicts": [
     {
-     "claim": "error not greater than 4% (Wikipedia, citing Roark)",
+     "claim": "an error of not greater than 4% (Wikipedia, 'Torsion constant', citing Roark; whether Roark prints the 4% was not verified) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 0.4881%, about eight times smaller than claimed; largest at b/a = 0.8734 (at least 0.4878%)"
+     "why": "quoted 4%; proven between 0.48784% and 0.4881%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "the quoted 4% holds with a wide margin (proven worst error about 0.49%)"
+   "verdict": "holds: quoted 4%; proven between 0.48784% and 0.4881%: the ceiling is at or below the quoted figure",
+   "title": "Roark rectangle torsion constant",
+   "area": "structures",
+   "range_text": "b/a 0-1",
+   "claim_text": "error not greater than 4% (Wikipedia, citing Roark)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "an error of not greater than 4% (Wikipedia, 'Torsion constant', citing Roark; whether Roark prints the 4% was not verified)",
+     "quoted": "4%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.04,
+     "unit": 0.01,
+     "W": 0.004878468867864632,
+     "B": 0.004881,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds"
   },
   {
    "id": "forbes-schottky-nordheim-v",
@@ -199,7 +252,7 @@
    },
    "absolute_error": {
     "proven_upper_bound": 0.002379,
-    "witness_lower_bound": 0.0023771850054490943,
+    "witness_lower_bound": 0.002377185005449094,
     "witness_point": {
      "f": 0.17565337005697257
     }
@@ -253,7 +306,7 @@
      "bound": 0.002379,
      "largest_enclosed_error": 0.002378892424666938,
      "boxes": 451,
-     "error_at_least": 0.0023771850054490943,
+     "error_at_least": 0.002377185005449094,
      "witness": {
       "f": 0.17565337005697257
      },
@@ -279,27 +332,83 @@
    ],
    "verdicts": [
     {
-     "claim": "to within 0.33% (Forbes 2006)",
-     "verdict": "claim holds only to rounding",
-     "why": "the largest relative error is proven to lie between 0.3318% and 0.332% (at f = 0.2956): above 0.33%, but it rounds to 0.33%"
+     "claim": "exact values of v(y) to within 0.33% in 0 <= y <= 1 (Forbes 2006, abstract) [original]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 0.33%; proven between 0.33179% and 0.332%: above the quoted figure by 0.54% of it at least, and equal to it at the digits quoted"
     },
     {
-     "claim": "better than 0.35% (Forbes, arXiv:1111.7298)",
+     "claim": "precise to better than 0.35% (Forbes, arXiv:1111.7298) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 0.332%"
+     "why": "quoted 0.35%; proven between 0.33179% and 0.332%: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "maximum error magnitude 0.0024 (absolute)",
+     "claim": "maximum error magnitude 0.0024 (Forbes, arXiv:2107.08801): an absolute error [later source]",
      "verdict": "claim holds",
-     "why": "the largest absolute error is proven between 0.002377 and 0.002379 (at f = 0.1757), which is 0.0024 to two figures"
+     "why": "quoted 0.0024; proven between 0.0023771 and 0.002379: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "absolute error below 0.0025 (Deane, Forbes and Shail)",
+     "claim": "absolute error below 0.0025 (Deane, Forbes and Shail 2007) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 0.002379"
+     "why": "quoted 0.0025; proven between 0.0023771 and 0.002379: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "0.33% holds only to rounding; 0.35%, 0.0024 and 0.0025 hold"
+   "verdict": "holds only to rounding: quoted 0.33%; proven between 0.33179% and 0.332%: above the quoted figure by 0.54% of it at least, and equal to it at the digits quoted",
+   "title": "Forbes barrier function v(f)",
+   "area": "field-emission",
+   "range_text": "f 0-1",
+   "claim_text": "to within 0.33% (Forbes 2006)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "exact values of v(y) to within 0.33% in 0 <= y <= 1 (Forbes 2006, abstract)",
+     "quoted": "0.33%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.0033,
+     "unit": 0.0001,
+     "W": 0.0033179548779434295,
+     "B": 0.00332,
+     "label": "holds only to rounding"
+    },
+    {
+     "claim": "precise to better than 0.35% (Forbes, arXiv:1111.7298)",
+     "quoted": "0.35%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.0035,
+     "unit": 0.0001,
+     "W": 0.0033179548779434295,
+     "B": 0.00332,
+     "label": "claim holds"
+    },
+    {
+     "claim": "maximum error magnitude 0.0024 (Forbes, arXiv:2107.08801): an absolute error",
+     "quoted": "0.0024",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "absolute",
+     "q": 0.0024,
+     "unit": 0.0001,
+     "W": 0.002377185005449094,
+     "B": 0.002379,
+     "label": "claim holds"
+    },
+    {
+     "claim": "absolute error below 0.0025 (Deane, Forbes and Shail 2007)",
+     "quoted": "0.0025",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "absolute",
+     "q": 0.0025,
+     "unit": 0.0001,
+     "W": 0.002377185005449094,
+     "B": 0.002379,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds only to rounding"
   },
   {
    "id": "wheeler-single-layer-coil",
@@ -346,7 +455,7 @@
     "r/l <= 0.625": {
      "proven_upper_bound": 0.005851,
      "proven_upper_bound_pct": "0.5851%",
-     "witness_lower_bound": 0.005847261446131921,
+     "witness_lower_bound": 0.00584726144613192,
      "witness_lower_bound_pct": "0.5847%",
      "witness_point": {
       "q": 0.14309620261192318
@@ -355,7 +464,7 @@
     "r/l <= 1.25": {
      "proven_upper_bound": 0.005851,
      "proven_upper_bound_pct": "0.5851%",
-     "witness_lower_bound": 0.005847261446131921,
+     "witness_lower_bound": 0.00584726144613192,
      "witness_lower_bound_pct": "0.5847%",
      "witness_point": {
       "q": 0.14309620261192318
@@ -390,12 +499,12 @@
     "proven_over_1pct_at_r_over_l": 1.45,
     "error_at_least_there": 0.01000573043485125
    },
-   "proven_upper_bound": 0.005851,
-   "proven_upper_bound_pct": "0.5851%",
-   "witness_lower_bound": 0.005847261446131921,
-   "witness_lower_bound_pct": "0.5847%",
+   "proven_upper_bound": 0.01127,
+   "proven_upper_bound_pct": "1.127%",
+   "witness_lower_bound": 0.011263946904175799,
+   "witness_lower_bound_pct": "1.126%",
    "witness_point": {
-    "q": 0.14309620261192318
+    "q": 1.5
    },
    "lemmas": [
     {
@@ -409,7 +518,7 @@
      "bound": 0.005851,
      "largest_enclosed_error": 0.0058506774830139165,
      "boxes": 100,
-     "error_at_least": 0.005847261446131921,
+     "error_at_least": 0.00584726144613192,
      "witness": {
       "q": 0.14309620261192318
      },
@@ -435,7 +544,7 @@
      "bound": 0.005851,
      "largest_enclosed_error": 0.0058506774830139165,
      "boxes": 138,
-     "error_at_least": 0.005847261446131921,
+     "error_at_least": 0.00584726144613192,
      "witness": {
       "q": 0.14309620261192318
      },
@@ -487,7 +596,7 @@
      "bound": 0.01,
      "largest_enclosed_error": 0.009989965891104291,
      "boxes": 75,
-     "error_at_least": 0.00996347975235362,
+     "error_at_least": 0.009963479752353618,
      "witness": {
       "q": 1.44829248046875
      },
@@ -530,27 +639,82 @@
    ],
    "verdicts": [
     {
-     "claim": "within 1% for l > 0.8 r (Wheeler as reported by Knight; Terman)",
+     "claim": "within 1% for l > 0.8 r (Wheeler's own claim as reported by Knight 2013; Terman, second-hand) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 0.5851% for every r/l up to 1.25 (largest at r/l = 0.143, at least 0.5847%)"
+     "why": "quoted 1%; proven between 0.58472% and 0.5851%: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "within 1% for l > 0.8 d (Nason 1932)",
+     "claim": "to 1% when the length is greater than four-fifths of the diameter (Nason 1932) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 0.5851% for r/l up to 0.625"
+     "why": "quoted 1%; proven between 0.58472% and 0.5851%: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "within 1% for d/l < 3 (Radiotron Designer's Handbook, second-hand, a read as the radius)",
+     "claim": "within 1% for all values of 2a/l less than 3 (Radiotron Designer's Handbook 1942, second-hand), read with a as the radius: r/l < 1.5 [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 1.126% at r/l = 1.5; the formula stays within 1% only up to r/l = 1.449 (proven), and is proven above 1% at r/l = 1.45"
+     "why": "quoted 1%; proven between 1.1263% and 1.127%: above the quoted figure by 12% of it at least. Rounded to the digits quoted it gives the quoted figure, but an overshoot of more than a tenth is not called rounding. Proven within 1% up to r/l = 1.449 and above 1% at r/l = 1.45"
     },
     {
-     "claim": "metric form, l > 0.4 r (Wikipedia, no accuracy stated)",
-     "verdict": "no error claimed: proven errors supplied",
-     "why": "between 3.9995% and 4.002% (largest at r/l = 2.5); +1.3% even for a very long coil"
+     "claim": "metric form, for l > 0.4 r (Wikipedia; no accuracy stated) [later source]",
+     "verdict": "proven error supplied",
+     "why": "Between 3.9995% and 4.002%, largest at r/l = 2.5"
     }
    ],
-   "verdict": "original wording not found; the 1% claim for l > 0.8 r holds (proven worst 0.585%)"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 1%; proven between 1.1263% and 1.127%: above the quoted figure by 12% of it at least. Rounded to the digits quoted it gives the quoted figure, but an overshoot of more than a tenth is not called rounding. Proven within 1% up to r/l = 1.449 and above 1% at r/l = 1.45",
+   "title": "Wheeler single-layer coil",
+   "area": "electronics",
+   "range_text": "radius/length up to 1.5 (the widest range a figure is quoted for)",
+   "claim_text": "within 1% for l > 0.8 r (Wheeler, as reported by Knight; Terman); within 1% for 2a/l < 3 (Radiotron Designer's Handbook, second-hand)",
+   "error_kind": "relative",
+   "headline_result": "ranges/r/l <= 1.5",
+   "judged": [
+    {
+     "claim": "within 1% for l > 0.8 r (Wheeler's own claim as reported by Knight 2013; Terman, second-hand)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.00584726144613192,
+     "B": 0.005851,
+     "label": "claim holds"
+    },
+    {
+     "claim": "to 1% when the length is greater than four-fifths of the diameter (Nason 1932)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.00584726144613192,
+     "B": 0.005851,
+     "label": "claim holds"
+    },
+    {
+     "claim": "within 1% for all values of 2a/l less than 3 (Radiotron Designer's Handbook 1942, second-hand), read with a as the radius: r/l < 1.5",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Proven within 1% up to r/l = 1.449 and above 1% at r/l = 1.45",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.011263946904175799,
+     "B": 0.01127,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "metric form, for l > 0.4 r (Wikipedia; no accuracy stated)",
+     "quoted": null,
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Between 3.9995% and 4.002%, largest at r/l = 2.5",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "sato-ishii-cylinder-demagnetizing-factor",
@@ -582,13 +746,13 @@
    },
    "end_value": {
     "n": 100,
-    "error_at_least": 0.04252598610505101,
+    "error_at_least": 0.042525986105051004,
     "note": "the error grows with n; n = 100 itself is outside 'n < 100', so the witness is n = 99.99"
    },
    "over_4.25pct": {
     "proven_within_up_to_n": 98.3,
     "proven_over_at_n": 98.4,
-    "error_at_least_there": 0.042501278928136904
+    "error_at_least_there": 0.0425012789281369
    },
    "long_limit": {
     "value": 0.04406149940594522,
@@ -611,7 +775,7 @@
      "bound": 0.04255,
      "largest_enclosed_error": 0.042549902052637006,
      "boxes": 3196,
-     "error_at_least": 0.04252598610505101,
+     "error_at_least": 0.042525986105051004,
      "witness": {
       "p": 100.0
      },
@@ -639,7 +803,7 @@
      "bound": 0.0425,
      "largest_enclosed_error": 0.04249998082943608,
      "boxes": 3433,
-     "error_at_least": 0.04249970152342884,
+     "error_at_least": 0.042499701523428836,
      "witness": {
       "p": 98.29956868565539
      },
@@ -658,17 +822,50 @@
    ],
    "verdicts": [
     {
-     "claim": "less than 4.25% for n < 100 (Sato and Ishii 1989)",
-     "verdict": "claim holds only to rounding",
-     "why": "proven at most 4.255%, but at least 4.2526% at n = 99.99: above 4.25% for n above about 98.3 to 98.4 (proven within 4.25% up to n = 98.3, above it at n = 98.4)"
+     "claim": "less than 4.25% for n < 100 (Sato and Ishii 1989, abstract) [original]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 4.25%; proven between 4.2525% and 4.255%: above the quoted figure by 0.06% of it at least, and equal to it at the digits quoted. Proven within 4.25% up to n = 98.3 and above it at n = 98.4"
     },
     {
-     "claim": "less than 4.5% (Roghani et al.)",
+     "claim": "differs from the exact value by less than 4.5% (Roghani et al., arXiv:2501.09353) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 4.255%"
+     "why": "quoted 4.5%; proven between 4.2525% and 4.255%: the ceiling is at or below the quoted figure"
     }
    ],
-   "verdict": "the paper's 4.25% holds only to rounding (worst 4.2526% as n nears 100)"
+   "verdict": "holds only to rounding: quoted 4.25%; proven between 4.2525% and 4.255%: above the quoted figure by 0.06% of it at least, and equal to it at the digits quoted. Proven within 4.25% up to n = 98.3 and above it at n = 98.4",
+   "title": "Sato-Ishii cylinder demagnetizing factor",
+   "area": "magnetism",
+   "range_text": "length/diameter < 100",
+   "claim_text": "less than 4.25% for n < 100 (Sato and Ishii 1989)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "less than 4.25% for n < 100 (Sato and Ishii 1989, abstract)",
+     "quoted": "4.25%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Proven within 4.25% up to n = 98.3 and above it at n = 98.4",
+     "q": 0.0425,
+     "unit": 0.0001,
+     "W": 0.042525834115368664,
+     "B": 0.04255,
+     "label": "holds only to rounding"
+    },
+    {
+     "claim": "differs from the exact value by less than 4.5% (Roghani et al., arXiv:2501.09353)",
+     "quoted": "4.5%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.045,
+     "unit": 0.001,
+     "W": 0.042525834115368664,
+     "B": 0.04255,
+     "label": "claim holds"
+    }
+   ],
+   "category": "holds only to rounding"
   },
   {
    "id": "hertz-contact-brewe-hamrock",
@@ -713,7 +910,7 @@
     "E": {
      "proven_upper_bound": 0.01676,
      "proven_upper_bound_pct": "1.676%",
-     "witness_lower_bound": 0.016745438448264163,
+     "witness_lower_bound": 0.01674543844826416,
      "witness_lower_bound_pct": "1.674%",
      "witness_point": {
       "k": 1.0,
@@ -741,7 +938,7 @@
     "delta": {
      "proven_upper_bound": 0.0541,
      "proven_upper_bound_pct": "5.41%",
-     "witness_lower_bound": 0.054063971251123784,
+     "witness_lower_bound": 0.05406397125112378,
      "witness_lower_bound_pct": "5.406%",
      "witness_point": {
       "k": 1.0,
@@ -770,7 +967,7 @@
    "rounded_1977_delta": {
     "proven_upper_bound": 0.05085,
     "proven_upper_bound_pct": "5.085%",
-    "witness_lower_bound": 0.05082410141120983,
+    "witness_lower_bound": 0.05082410141120982,
     "witness_lower_bound_pct": "5.082%",
     "witness_point": {
      "k": 1.0,
@@ -799,7 +996,7 @@
     "k": {
      "proven_upper_bound": 0.03813,
      "proven_upper_bound_pct": "3.813%",
-     "witness_lower_bound": 0.03810492530130108,
+     "witness_lower_bound": 0.03810492530130107,
      "witness_lower_bound_pct": "3.81%",
      "witness_point": {
       "k": 3.8197753956020737,
@@ -813,7 +1010,7 @@
     "delta": {
      "proven_upper_bound": 0.04106,
      "proven_upper_bound_pct": "4.106%",
-     "witness_lower_bound": 0.04103824662042597,
+     "witness_lower_bound": 0.04103824662042596,
      "witness_lower_bound_pct": "4.103%",
      "witness_point": {
       "k": 18.187103004387115,
@@ -826,20 +1023,20 @@
     }
    },
    "circular_contact_delta_error": {
-    "printed_coefficients": 0.054063971251123784,
-    "two_decimal_coefficients": 0.05082410141120983,
+    "printed_coefficients": 0.05406397125112378,
+    "two_decimal_coefficients": 0.05082410141120982,
     "note": "proven lower bounds of the size of the deformation error at Ry/Rx = 1 (circular contact)"
    },
    "near_circular_delta_error": {
     "Ry/Rx": 1.0015003749531484,
     "k": 1.001,
-    "printed": 0.05392962993374768,
-    "2dp": 0.050695449187893524,
+    "printed": 0.053929629933747676,
+    "2dp": 0.05069544918789352,
     "note": "proven lower bounds of the size of the deformation error just above Ry/Rx = 1, where the paper's 'circular case eliminated' reading applies"
    },
    "proven_upper_bound": 0.0541,
    "proven_upper_bound_pct": "5.41%",
-   "witness_lower_bound": 0.054063971251123784,
+   "witness_lower_bound": 0.05406397125112378,
    "witness_lower_bound_pct": "5.406%",
    "witness_point": {
     "k": 1.0,
@@ -888,7 +1085,7 @@
      "bound": 0.01676,
      "largest_enclosed_error": 0.0167491852396631,
      "boxes": 36,
-     "error_at_least": 0.016745438448264163,
+     "error_at_least": 0.01674543844826416,
      "witness": {
       "k": 1.0,
       "alpha": 1.0
@@ -950,7 +1147,7 @@
      "bound": 0.0541,
      "largest_enclosed_error": 0.05409555687573814,
      "boxes": 47,
-     "error_at_least": 0.054063971251123784,
+     "error_at_least": 0.05406397125112378,
      "witness": {
       "k": 1.0,
       "alpha": 1.0
@@ -1012,7 +1209,7 @@
      "bound": 0.05085,
      "largest_enclosed_error": 0.050831982906005345,
      "boxes": 50,
-     "error_at_least": 0.05082410141120983,
+     "error_at_least": 0.05082410141120982,
      "witness": {
       "k": 1.0,
       "alpha": 1.0
@@ -1074,7 +1271,7 @@
      "bound": 0.03813,
      "largest_enclosed_error": 0.038128377799136984,
      "boxes": 144,
-     "error_at_least": 0.03810492530130108,
+     "error_at_least": 0.03810492530130107,
      "witness": {
       "k": 3.8197753956020737,
       "alpha": 7.722535889650994
@@ -1105,7 +1302,7 @@
      "bound": 0.04106,
      "largest_enclosed_error": 0.0410468060473437,
      "boxes": 76,
-     "error_at_least": 0.04103824662042597,
+     "error_at_least": 0.04103824662042596,
      "witness": {
       "k": 18.187103004387115,
       "alpha": 99.99999999998295
@@ -1134,27 +1331,86 @@
    ],
    "verdicts": [
     {
-     "claim": "deformation within 3 percent (abstract), printed coefficients, Ry/Rx 1 to 34.869",
+     "claim": "the point-contact deformation to within 3 percent accuracy (Brewe and Hamrock 1976, abstract), printed coefficients, Ry/Rx 1 to 34.869 [original]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 5.406% near circular contact (Ry/Rx = 1.000); the paper itself reports -5% there"
+     "why": "quoted 3%; proven between 5.4063% and 5.41%: above the quoted figure by 80% of it at least, and not equal to it at the digits quoted. Largest near circular contact, where the paper itself reports -5 percent"
     },
     {
-     "claim": "less than 3 percent once the circular case is left out, read as every Ry/Rx in (1, 34.869]",
-     "verdict": "claim too optimistic",
-     "why": "the error is continuous in Ry/Rx, so leaving out the single point Ry/Rx = 1 leaves the near-circular cases at about 5%: at Ry/Rx = 1.0015 the error is at least 5.393% (printed coefficients) and 5.07% (two-decimal coefficients)"
-    },
-    {
-     "claim": "less than 3 percent, read as Ry/Rx from 2.82 to 34.869 (the paper's table without the circular row)",
+     "claim": "the same 3 percent 'if one eliminates the circular contact case' (the paper's text after Table I), read as the table without its circular row: Ry/Rx from 2.82 to 34.869 [original]",
      "verdict": "claim holds",
-     "why": "printed coefficients: between 1.223% and 1.224%; two-decimal coefficients: between 2.057% and 2.059%"
+     "why": "quoted 3%; proven between 1.2225% and 1.224%: the ceiling is at or below the quoted figure. With the coefficients rounded to two decimals, as in the paper's table: 2.0571% to 2.059%"
     },
     {
-     "claim": "k = alpha^(2/pi) 'quite good' (1983), Ry/Rx 1 to 100",
-     "verdict": "no error claimed: proven errors supplied",
-     "why": "ellipticity between 3.81% and 3.813% (at Ry/Rx = 7.72; the paper's own table: 3.81% at 8)"
+     "claim": "the same, read as every Ry/Rx above 1 up to 34.869 (only the single circular case left out) [original]",
+     "verdict": "claim too optimistic",
+     "why": "quoted 3%; proven between 5.3929% and 5.41%: above the quoted figure by 79% of it at least, and not equal to it at the digits quoted. The lower figure is proven at Ry/Rx = 1.0015; the ceiling is the one proven for Ry/Rx 1 to 34.869. The error is continuous in Ry/Rx, so leaving out the single point Ry/Rx = 1 leaves the cases next to it"
+    },
+    {
+     "claim": "k = alpha^(2/pi): 'the agreement ... is indeed quite good' (Hamrock and Brewe 1983; no figure) [original]",
+     "verdict": "proven error supplied",
+     "why": "Ellipticity between 3.8104% and 3.813%, Ry/Rx 1 to 100"
     }
    ],
-   "verdict": "the 3% deformation claim holds away from near-circular contact (Ry/Rx >= 2.82) and is too optimistic near it"
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 3%; proven between 5.4063% and 5.41%: above the quoted figure by 80% of it at least, and not equal to it at the digits quoted. Largest near circular contact, where the paper itself reports -5 percent",
+   "title": "Brewe-Hamrock contact deformation",
+   "area": "bearings",
+   "range_text": "Ry/Rx 1-34.869 (printed coefficients)",
+   "claim_text": "point-contact deformation to within 3 percent (Brewe and Hamrock 1976)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "the point-contact deformation to within 3 percent accuracy (Brewe and Hamrock 1976, abstract), printed coefficients, Ry/Rx 1 to 34.869",
+     "quoted": "3%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "within 3 percent",
+     "detail": "Largest near circular contact, where the paper itself reports -5 percent",
+     "q": 0.03,
+     "unit": 0.01,
+     "W": 0.05406397125112378,
+     "B": 0.0541,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "the same 3 percent 'if one eliminates the circular contact case' (the paper's text after Table I), read as the table without its circular row: Ry/Rx from 2.82 to 34.869",
+     "quoted": "3%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "within 3 percent",
+     "detail": "With the coefficients rounded to two decimals, as in the paper's table: 2.0571% to 2.059%",
+     "q": 0.03,
+     "unit": 0.01,
+     "W": 0.01222598391470191,
+     "B": 0.01224,
+     "label": "claim holds"
+    },
+    {
+     "claim": "the same, read as every Ry/Rx above 1 up to 34.869 (only the single circular case left out)",
+     "quoted": "3%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "within 3 percent",
+     "detail": "The lower figure is proven at Ry/Rx = 1.0015; the ceiling is the one proven for Ry/Rx 1 to 34.869. The error is continuous in Ry/Rx, so leaving out the single point Ry/Rx = 1 leaves the cases next to it",
+     "q": 0.03,
+     "unit": 0.01,
+     "W": 0.053929629933747676,
+     "B": 0.0541,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "k = alpha^(2/pi): 'the agreement ... is indeed quite good' (Hamrock and Brewe 1983; no figure)",
+     "quoted": null,
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Ellipticity between 3.8104% and 3.813%, Ry/Rx 1 to 100",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   }
  ]
 }

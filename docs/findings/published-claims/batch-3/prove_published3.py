@@ -79,7 +79,7 @@ out = {"_about": "Proven two-sided error bounds of published approximations agai
        "literature are labelled as measured and are never used as proofs.",
        "method": {"prover": "nullius.certify.prove_ratio / certify_ratio (python-flint 0.9.0, Arb), 128-bit balls",
                   "exact_references": "nullius.published3",
-                  "script": "prove_published3.py (re-runs every proof)"},
+                  "script": "docs/findings/published-claims/batch-3/prove_published3.py"},
        "formulas": []}
 
 
@@ -151,8 +151,8 @@ if want("peters"):
 
     s = peters("peters-mandel-sevn-reprint", "Mandel as reprinted with e^100, e0 0.01-0.99999", Q.mandel(100), 1e-5,
                YTOP, formula="T/T_circ = (1 + 0.27 e^10 + 0.33 e^20 + 0.2 e^100)(1 - e^2)^(7/2) (the exponent 1000 "
-               "printed as 100)", citation="M. Iorio et al., 'Compact object mergers: exploring uncertainties in "
-               "compact-object merger rates with the SEVN code', arXiv:2211.11774, Appendix D, Eq. D4",
+               "printed as 100)", citation="G. Iorio et al., 'Compact object mergers: exploring uncertainties from "
+               "stellar and binary evolution with SEVN', arXiv:2211.11774, Appendix D, Eq. D4",
                claims=[{"wording": "that is accurate to within 3% over the entire range of initial eccentricities "
                                    "(Fig. D1)", "source": "Iorio et al. 2022, Appendix D (original arXiv text), "
                                                           "about the formula as they print it", "claimed_error": 0.03}],
@@ -560,5 +560,11 @@ if (HERE / "results.json").exists():          # merge: keep entries another run 
     now = json.loads((HERE / "results.json").read_text()).get("formulas", [])
     out["formulas"] = [f for f in out["formulas"] if f["id"] in done] + [f for f in now if f["id"] not in done]
 out["formulas"].sort(key=lambda f: order.get(f["id"], 99))
-(HERE / "results.json").write_text(json.dumps(out, indent=1, default=str))
+# Last stage: the one labelling rule. Every entry gets its structured fields, its label and its verdict sentences from
+# its own stored numbers (earlier_audits.finish, which uses audit_rule.py); the verdict words typed above are the
+# first run's and are replaced here, so a re-run writes the same labels as the published file.
+import sys  # noqa: E402
+sys.path.insert(0, str(HERE.parent))
+import earlier_audits  # noqa: E402
+earlier_audits.finish(out, HERE / "results.json")
 log(f"wrote {HERE / 'results.json'}: {len(out['formulas'])} entries")

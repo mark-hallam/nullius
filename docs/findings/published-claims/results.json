@@ -5,6 +5,7 @@
   "exact_references": "nullius.published",
   "script": "docs/findings/published-claims/prove_published.py (re-runs every proof, about 5 minutes)"
  },
+ "labels": "One labelling rule, applied by code to every entry that quotes or bounds an error (14 December 2026): the rule is 'label_rule' in batch-4/results.json. Each entry's 'category' is its label, 'judged' holds the numbers behind each claim's label, and every verdict sentence is written from the stored numbers, a lower bound rounded down and a ceiling rounded up. No proven ceiling changed; the stored lower bounds of these batches were lowered by one unit in the last binary place, to the value the engine now computes with downward rounding, and no printed figure changed with them.",
  "formulas": [
   {
    "id": "voigt-olivero-longbothum",
@@ -33,7 +34,7 @@
    "proven_range": "f_L/f_G in [0, infinity): [0, 0.05] and [0.05, 1e4] by the box prover, [1e4, infinity) by a lemma",
    "proven_upper_bound": 0.0002368,
    "proven_upper_bound_pct": "0.02368%",
-   "witness_lower_bound": 0.00023666352845044935,
+   "witness_lower_bound": 0.00023666352845044933,
    "witness_lower_bound_pct": "0.02366%",
    "witness_point": {
     "f_L/f_G": 0.29012346910650266
@@ -77,7 +78,7 @@
      "bound": 0.0002368,
      "largest_enclosed_error": 0.00023679988673547283,
      "boxes": 4999,
-     "error_at_least": 0.00023666352845044935,
+     "error_at_least": 0.00023666352845044933,
      "witness": {
       "q": 0.29012346910650266
      },
@@ -103,22 +104,67 @@
    ],
    "verdicts": [
     {
-     "claim": "0.02% (Wikipedia, attributed to the paper)",
-     "verdict": "claim holds only to rounding",
-     "why": "the largest error is proven to lie between 0.02367% and 0.02368%: above 0.02%, but it rounds to 0.02% at one significant figure"
+     "claim": "an accuracy of 0.02% (Wikipedia, 'Voigt profile', which attributes the figure to the 1977 paper; the paper itself was not read) [later source]",
+     "verdict": "claim too optimistic",
+     "why": "quoted 0.02%; proven between 0.023666% and 0.02368%: above the quoted figure by 18% of it at least. Rounded to the digits quoted it gives the quoted figure, but an overshoot of more than a tenth is not called rounding. The figure is Wikipedia's wording, not a statement read in Olivero and Longbothum"
     },
     {
-     "claim": "less than 0.01% (Wang et al. 2022)",
+     "claim": "estimation error less than 0.01% (Wang et al. 2022) [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 0.02367% at f_L/f_G = 0.2901, 2.4 times the claim"
+     "why": "quoted 0.01%; proven between 0.023666% and 0.02368%: at least 2.36 times the quoted figure, and not equal to it at the digits quoted"
     },
     {
-     "claim": "about 0.01 per cent (Pereira et al. 2023)",
+     "claim": "an accuracy of about 0.01 per cent (Pereira et al. 2023) [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 0.02367%"
+     "why": "quoted 0.01%; proven between 0.023666% and 0.02368%: at least 2.36 times the quoted figure, and not equal to it at the digits quoted"
     }
    ],
-   "verdict": "original wording not found"
+   "verdict": "too optimistic: quoted 0.02%; proven between 0.023666% and 0.02368%: above the quoted figure by 18% of it at least. Rounded to the digits quoted it gives the quoted figure, but an overshoot of more than a tenth is not called rounding. The figure is Wikipedia's wording, not a statement read in Olivero and Longbothum",
+   "title": "Voigt line width (Olivero and Longbothum)",
+   "area": "spectroscopy",
+   "range_text": "every width ratio f_L/f_G",
+   "claim_text": "0.02% (Wikipedia, attributing it to the 1977 paper); also quoted as under 0.01%",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "an accuracy of 0.02% (Wikipedia, 'Voigt profile', which attributes the figure to the 1977 paper; the paper itself was not read)",
+     "quoted": "0.02%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "The figure is Wikipedia's wording, not a statement read in Olivero and Longbothum",
+     "q": 0.0002,
+     "unit": 0.0001,
+     "W": 0.00023666352845044933,
+     "B": 0.0002368,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "estimation error less than 0.01% (Wang et al. 2022)",
+     "quoted": "0.01%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 0.00023666352845044933,
+     "B": 0.0002368,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "an accuracy of about 0.01 per cent (Pereira et al. 2023)",
+     "quoted": "0.01%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.0001,
+     "unit": 0.0001,
+     "W": 0.00023666352845044933,
+     "B": 0.0002368,
+     "label": "claim too optimistic"
+    }
+   ],
+   "category": "too optimistic"
   },
   {
    "id": "cooper-jacob",
@@ -174,7 +220,7 @@
      },
      "with_exact_euler_constant": {
       "bound": 0.002472,
-      "error_at_least": 0.0024703391335782923,
+      "error_at_least": 0.002470339133578292,
       "witness": {
        "u": 0.01
       }
@@ -184,7 +230,7 @@
      "u_max": 0.02,
      "proven_upper_bound": 0.005931,
      "proven_upper_bound_pct": "0.5931%",
-     "witness_lower_bound": 0.005927424731445735,
+     "witness_lower_bound": 0.005927424731445734,
      "witness_lower_bound_pct": "0.5927%",
      "witness_point": {
       "u": 0.02
@@ -218,14 +264,14 @@
      "u_max": 0.1,
      "proven_upper_bound": 0.05354,
      "proven_upper_bound_pct": "5.354%",
-     "witness_lower_bound": 0.05350682071780897,
+     "witness_lower_bound": 0.05350682071780896,
      "witness_lower_bound_pct": "5.35%",
      "witness_point": {
       "u": 0.1
      },
      "with_exact_euler_constant": {
       "bound": 0.05355,
-      "error_at_least": 0.05351541400084774,
+      "error_at_least": 0.053515414000847736,
       "witness": {
        "u": 0.1
       }
@@ -242,22 +288,73 @@
    "monotone_note": "Every proven bound sits just above the value at the range's upper end, and every witness is that end: the error grows with u.",
    "verdicts": [
     {
-     "claim": "u < 0.05: error less than 2% (Kruseman and de Ridder)",
-     "verdict": "claim holds only to rounding",
-     "why": "the error approaches 2% as u nears 0.05 (proven between 2% and 2.002%): above 2% by a few thousandths of a percentage point"
+     "claim": "error less than 2% for u < 0.05 (Kruseman and de Ridder 1994) [later source]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 2%; proven between 2.0003% and 2.002%: above the quoted figure by 0.016% of it at least, and equal to it at the digits quoted. Largest at u = 0.05, the end of the range"
     },
     {
-     "claim": "u < 0.10: error less than 5% (Kruseman and de Ridder)",
-     "verdict": "claim too optimistic",
-     "why": "proven at least 5.351% at u = 0.1 (the error exceeds 5% from about u = 0.095; measured, not proven)"
+     "claim": "error less than 5% for u < 0.10 (Kruseman and de Ridder 1994) [later source]",
+     "verdict": "holds only to rounding",
+     "why": "quoted 5%; proven between 5.3506% and 5.354%: above the quoted figure by 7% of it at least, and equal to it at the digits quoted. Largest at u = 0.1, the end of the range"
     },
     {
-     "claim": "thresholds u < 0.01 / 0.02 / 0.05 with no error stated (Lohman, Lang, USGS 95-4012, Kruseman and de Ridder)",
-     "verdict": "no error claimed: proven errors supplied",
-     "why": "u <= 0.01: 0.2466% to 0.2468%, u <= 0.02: 0.5927% to 0.5931%, u <= 0.05: 2% to 2.002%, u <= 0.1: 5.351% to 5.354%"
+     "claim": "thresholds u < 0.01, 0.02 and 0.05 with no error stated (Lohman; Lang; USGS 95-4012; Kruseman and de Ridder) [later source]",
+     "verdict": "proven error supplied",
+     "why": "For u <= 0.01: 0.24664% to 0.2468%; u <= 0.02: 0.59274% to 0.5931%; u <= 0.05: 2.0003% to 2.002%; u <= 0.1: 5.3506% to 5.354%"
     }
    ],
-   "verdict": "original wording not found"
+   "verdict": "holds only to rounding: quoted 2%; proven between 2.0003% and 2.002%: above the quoted figure by 0.016% of it at least, and equal to it at the digits quoted. Largest at u = 0.05, the end of the range",
+   "title": "Cooper-Jacob well test",
+   "area": "groundwater",
+   "range_text": "0 < u <= 0.1",
+   "claim_text": "error less than 2% for u < 0.05 and less than 5% for u < 0.10 (Kruseman and de Ridder)",
+   "error_kind": "relative",
+   "witness_lower_bound": 0.05350682071780896,
+   "proven_upper_bound": 0.05354,
+   "witness_point": {
+    "u": 0.1
+   },
+   "headline_result": "table/3",
+   "witness_lower_bound_pct": "5.35%",
+   "proven_upper_bound_pct": "5.354%",
+   "judged": [
+    {
+     "claim": "error less than 2% for u < 0.05 (Kruseman and de Ridder 1994)",
+     "quoted": "2%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest at u = 0.05, the end of the range",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.020003340974445373,
+     "B": 0.02002,
+     "label": "holds only to rounding"
+    },
+    {
+     "claim": "error less than 5% for u < 0.10 (Kruseman and de Ridder 1994)",
+     "quoted": "5%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "Largest at u = 0.1, the end of the range",
+     "q": 0.05,
+     "unit": 0.01,
+     "W": 0.05350682071780896,
+     "B": 0.05354,
+     "label": "holds only to rounding"
+    },
+    {
+     "claim": "thresholds u < 0.01, 0.02 and 0.05 with no error stated (Lohman; Lang; USGS 95-4012; Kruseman and de Ridder)",
+     "quoted": null,
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "For u <= 0.01: 0.24664% to 0.2468%; u <= 0.02: 0.59274% to 0.5931%; u <= 0.05: 2.0003% to 2.002%; u <= 0.1: 5.3506% to 5.354%",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "holds only to rounding"
   },
   {
    "id": "heisler-one-term-plane-wall",
@@ -297,7 +394,7 @@
     "surface (x = L)": {
      "proven_upper_bound": 0.03655,
      "proven_upper_bound_pct": "3.655%",
-     "witness_lower_bound": 0.03652211770050861,
+     "witness_lower_bound": 0.0365221177005086,
      "witness_lower_bound_pct": "3.652%",
      "witness_point": {
       "Bi": 4.01183054635997,
@@ -325,7 +422,7 @@
     "proven": true,
     "below": {
      "Fo": 0.245,
-     "error_at_least": 0.020148624444357444,
+     "error_at_least": 0.02014862444435744,
      "witness": {
       "Bi": 3.2288957032116157,
       "Fo": 0.245
@@ -336,7 +433,7 @@
    "absolute_reading": {
     "centre": {
      "proven_upper_bound": 0.01664,
-     "witness_lower_bound": 0.01662413049734066,
+     "witness_lower_bound": 0.016624130497340656,
      "witness_point": {
       "Bi": 1.9824169640490972,
       "Fo": 0.2
@@ -354,14 +451,14 @@
    "lienhard_check": {
     "centre": {
      "proven_upper_bound": 0.001221,
-     "witness_lower_bound": 0.001219613883052418,
+     "witness_lower_bound": 0.0012196138830524177,
      "witness_point": {
       "Bi": 1.221436726383467,
       "Fo": 0.43
      },
      "absolute_reading": {
       "proven_upper_bound": 0.0009767,
-      "witness_lower_bound": 0.0009761660896722904,
+      "witness_lower_bound": 0.0009761660896722903,
       "witness_point": {
        "Bi": 0.9941262241127702,
        "Fo": 0.43
@@ -370,14 +467,14 @@
     },
     "surface": {
      "proven_upper_bound": 0.002034,
-     "witness_lower_bound": 0.002032069744306612,
+     "witness_lower_bound": 0.0020320697443066116,
      "witness_point": {
       "Bi": 1.825399550470966,
       "Fo": 0.43
      },
      "absolute_reading": {
       "proven_upper_bound": 0.0009406,
-      "witness_lower_bound": 0.0009401189224150995,
+      "witness_lower_bound": 0.0009401189224150994,
       "witness_point": {
        "Bi": 0.91831351377126,
        "Fo": 0.43
@@ -424,7 +521,7 @@
      "bound": 0.03655,
      "largest_enclosed_error": 0.03654855902091385,
      "boxes": 10225,
-     "error_at_least": 0.03652211770050861,
+     "error_at_least": 0.0365221177005086,
      "witness": {
       "Bi": 4.01183054635997,
       "Fo": 0.2
@@ -457,7 +554,7 @@
      "bound": 0.02,
      "largest_enclosed_error": 0.019992779720931796,
      "boxes": 10165,
-     "error_at_least": 0.019811079737412002,
+     "error_at_least": 0.019811079737412,
      "witness": {
       "Bi": 3.219678444251379,
       "Fo": 0.24629766845703124
@@ -482,7 +579,7 @@
      "bound": 0.001221,
      "largest_enclosed_error": 0.0012206215935526062,
      "boxes": 10135,
-     "error_at_least": 0.001219613883052418,
+     "error_at_least": 0.0012196138830524177,
      "witness": {
       "Bi": 1.221436726383467,
       "Fo": 0.43
@@ -515,7 +612,7 @@
      "bound": 0.002034,
      "largest_enclosed_error": 0.0020337881067773764,
      "boxes": 10174,
-     "error_at_least": 0.002032069744306612,
+     "error_at_least": 0.0020320697443066116,
      "witness": {
       "Bi": 1.825399550470966,
       "Fo": 0.43
@@ -548,7 +645,7 @@
      "bound": 0.01664,
      "largest_enclosed_error": 0.016630626458161706,
      "boxes": 6744,
-     "error_at_least": 0.01662413049734066,
+     "error_at_least": 0.016624130497340656,
      "witness": {
       "Bi": 1.9824169640490972,
       "Fo": 0.2
@@ -614,7 +711,7 @@
      "bound": 0.0009767,
      "largest_enclosed_error": 0.000976608096613395,
      "boxes": 6736,
-     "error_at_least": 0.0009761660896722904,
+     "error_at_least": 0.0009761660896722903,
      "witness": {
       "Bi": 0.9941262241127702,
       "Fo": 0.43
@@ -647,7 +744,7 @@
      "bound": 0.0009406,
      "largest_enclosed_error": 0.0009405430018073195,
      "boxes": 6733,
-     "error_at_least": 0.0009401189224150995,
+     "error_at_least": 0.0009401189224150994,
      "witness": {
       "Bi": 0.91831351377126,
       "Fo": 0.43
@@ -678,32 +775,111 @@
    ],
    "verdicts": [
     {
-     "claim": "under 2 percent for Fo > 0.2 (Cengel), at the centre",
+     "claim": "error under 2 percent for Fo > 0.2 (Cengel), plane wall, at the centre, as a share of the temperature ratio theta (relative error); the same sentence as in the audits of the sphere, where it was read in the book (2nd ed., sec. 4-2, p. 218) [original]",
      "verdict": "claim holds",
-     "why": "proven at most 1.817% over Bi 0.01-100 and all Fo >= 0.2 (largest 1.816% at Bi = 2.197, Fo = 0.2)"
+     "why": "quoted 2%; proven between 1.8156% and 1.817%: the ceiling is at or below the quoted figure"
     },
     {
-     "claim": "under 2 percent for Fo > 0.2 (Cengel), at the surface, as a relative error",
+     "claim": "the same, at the surface (relative error) [original]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 3.652% at Bi = 4.012, Fo = 0.2; within 2% only from Fo = 0.246"
+     "why": "quoted 2%; proven between 3.6522% and 3.655%: above the quoted figure by 82% of it at least, and not equal to it at the digits quoted. At the surface the one-term error is proven within 2% for every Fo >= 0.246 (Bi 0.01 to 100), and proven above 2% at Fo = 0.245"
     },
     {
-     "claim": "under 2 percent for Fo > 0.2 (Cengel), read as an absolute error of the dimensionless temperature",
+     "claim": "the same, read as a share of the starting temperature difference (absolute error of theta), at the centre [original]",
      "verdict": "claim holds",
-     "why": "centre at most 1.664%, surface at most 1.5%"
+     "why": "quoted 0.02; proven between 0.016624 and 0.01664: the ceiling is at or below the quoted figure. At the surface between 1.499% and 1.5%"
     },
     {
-     "claim": "less than 0.1% for a slab with Fo >= 0.43 (Lienhard), as a relative error",
-     "verdict": "claim too optimistic",
-     "why": "centre between 0.122% and 0.1221%, surface between 0.2032% and 0.2034% (Bi 0.01-100)"
+     "claim": "Fo > 0.2 with no percentage (Incropera) [original]",
+     "verdict": "proven error supplied",
+     "why": "No figure is quoted; the proven error is supplied"
     },
     {
-     "claim": "less than 0.1% for a slab with Fo >= 0.43 (Lienhard), as an absolute error of Theta",
+     "claim": "error in Theta less than 0.1% for a slab with Fo >= 0.43 (Lienhard): the absolute error of Theta, the measure that reproduces the book's own thresholds [original]",
      "verdict": "claim holds",
-     "why": "centre at most 0.09767% (worst near Bi = 1, as Lienhard notes), surface at most 0.09406%"
+     "why": "quoted 0.001; proven between 9.7616e-4 and 9.767e-4: the ceiling is at or below the quoted figure. At the surface between 9.4011e-4 and 9.406e-4. As extra information only: as a share of the local Theta the error on Fo >= 0.43 is between 0.12196% and 0.1221% at the centre and between 0.2032% and 0.2034% at the surface; the book does not use that measure"
     }
    ],
-   "verdict": "original wording not found (Cengel seen second-hand). Read as a relative error (the usual reading): holds at the centre, too optimistic at the surface. Read as an absolute error of the dimensionless temperature: holds everywhere."
+   "verdict": "too optimistic (one claim or reading; another holds): quoted 2%; proven between 3.6522% and 3.655%: above the quoted figure by 82% of it at least, and not equal to it at the digits quoted. At the surface the one-term error is proven within 2% for every Fo >= 0.246 (Bi 0.01 to 100), and proven above 2% at Fo = 0.245",
+   "title": "One-term heat rule, plane wall",
+   "area": "heat-transfer",
+   "range_text": "Bi 0.01-100, Fo >= 0.2 (at the surface, where the error is larger than at the centre)",
+   "claim_text": "\"error under 2 percent\" for Fo > 0.2 (Cengel); \"less than 0.1%\" for a slab with Fo >= 0.43 (Lienhard)",
+   "error_kind": "relative",
+   "witness_lower_bound": 0.0365221177005086,
+   "proven_upper_bound": 0.03655,
+   "witness_point": {
+    "Bi": 4.01183054635997,
+    "Fo": 0.2
+   },
+   "headline_result": "positions/surface (x = L)",
+   "witness_lower_bound_pct": "3.652%",
+   "proven_upper_bound_pct": "3.655%",
+   "judged": [
+    {
+     "claim": "error under 2 percent for Fo > 0.2 (Cengel), plane wall, at the centre, as a share of the temperature ratio theta (relative error); the same sentence as in the audits of the sphere, where it was read in the book (2nd ed., sec. 4-2, p. 218)",
+     "quoted": "2%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "under 2 percent",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.018156494849278344,
+     "B": 0.01817,
+     "label": "claim holds"
+    },
+    {
+     "claim": "the same, at the surface (relative error)",
+     "quoted": "2%",
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "reading_of": "under 2 percent",
+     "detail": "At the surface the one-term error is proven within 2% for every Fo >= 0.246 (Bi 0.01 to 100), and proven above 2% at Fo = 0.245",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.0365221177005086,
+     "B": 0.03655,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "the same, read as a share of the starting temperature difference (absolute error of theta), at the centre",
+     "quoted": "0.02",
+     "origin": "original",
+     "status": "proven",
+     "kind": "absolute",
+     "reading_of": "under 2 percent",
+     "detail": "At the surface between 1.499% and 1.5%",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.016624130497340656,
+     "B": 0.01664,
+     "label": "claim holds"
+    },
+    {
+     "claim": "Fo > 0.2 with no percentage (Incropera)",
+     "quoted": null,
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "label": "proven error supplied"
+    },
+    {
+     "claim": "error in Theta less than 0.1% for a slab with Fo >= 0.43 (Lienhard): the absolute error of Theta, the measure that reproduces the book's own thresholds",
+     "quoted": "0.001",
+     "origin": "original",
+     "status": "proven",
+     "kind": "absolute",
+     "detail": "At the surface between 9.4011e-4 and 9.406e-4. As extra information only: as a share of the local Theta the error on Fo >= 0.43 is between 0.12196% and 0.1221% at the centre and between 0.2032% and 0.2034% at the surface; the book does not use that measure",
+     "q": 0.001,
+     "unit": 0.001,
+     "W": 0.0009761660896722903,
+     "B": 0.0009767,
+     "label": "claim holds"
+    }
+   ],
+   "category": "too optimistic (one claim or reading; another holds)"
   },
   {
    "id": "colebrook-swamee-jain",
@@ -732,7 +908,7 @@
     "0.25/log10^2, e/D <= 1e-2": {
      "proven_upper_bound": 0.0283,
      "proven_upper_bound_pct": "2.83%",
-     "witness_lower_bound": 0.028279295919229504,
+     "witness_lower_bound": 0.0282792959192295,
      "witness_lower_bound_pct": "2.827%",
      "witness_point": {
       "Re": 5000.0,
@@ -742,7 +918,7 @@
     "0.25/log10^2, e/D <= 0.05": {
      "proven_upper_bound": 0.02996,
      "proven_upper_bound_pct": "2.996%",
-     "witness_lower_bound": 0.0299447057220825,
+     "witness_lower_bound": 0.029944705722082497,
      "witness_lower_bound_pct": "2.994%",
      "witness_point": {
       "Re": 5000.0,
@@ -752,7 +928,7 @@
     "1.325/ln^2, e/D <= 1e-2": {
      "proven_upper_bound": 0.02793,
      "proven_upper_bound_pct": "2.793%",
-     "witness_lower_bound": 0.027911165927737097,
+     "witness_lower_bound": 0.027911165927737094,
      "witness_lower_bound_pct": "2.791%",
      "witness_point": {
       "Re": 5000.0,
@@ -762,7 +938,7 @@
     "1.325/ln^2, e/D <= 0.05": {
      "proven_upper_bound": 0.0296,
      "proven_upper_bound_pct": "2.96%",
-     "witness_lower_bound": 0.029575979504157267,
+     "witness_lower_bound": 0.029575979504157263,
      "witness_lower_bound_pct": "2.957%",
      "witness_point": {
       "Re": 5000.0,
@@ -771,7 +947,7 @@
     }
    },
    "proven_upper_bound": 0.0283,
-   "witness_lower_bound": 0.028279295919229504,
+   "witness_lower_bound": 0.0282792959192295,
    "witness_point": {
     "Re": 5000.0,
     "r": 0.01
@@ -782,7 +958,7 @@
      "bound": 0.0283,
      "largest_enclosed_error": 0.028299098928895233,
      "boxes": 8527,
-     "error_at_least": 0.028279295919229504,
+     "error_at_least": 0.0282792959192295,
      "witness": {
       "Re": 5000.0,
       "r": 0.01
@@ -816,7 +992,7 @@
      "bound": 0.02996,
      "largest_enclosed_error": 0.02995990988694914,
      "boxes": 14505,
-     "error_at_least": 0.0299447057220825,
+     "error_at_least": 0.029944705722082497,
      "witness": {
       "Re": 5000.0,
       "r": 0.019575596763104483
@@ -850,7 +1026,7 @@
      "bound": 0.02793,
      "largest_enclosed_error": 0.02792720807532136,
      "boxes": 8537,
-     "error_at_least": 0.027911165927737097,
+     "error_at_least": 0.027911165927737094,
      "witness": {
       "Re": 5000.0,
       "r": 0.01
@@ -884,7 +1060,7 @@
      "bound": 0.0296,
      "largest_enclosed_error": 0.029599507884764634,
      "boxes": 14513,
-     "error_at_least": 0.029575979504157267,
+     "error_at_least": 0.029575979504157263,
      "witness": {
       "Re": 5000.0,
       "r": 0.019575596763104483
@@ -916,17 +1092,52 @@
    ],
    "verdicts": [
     {
-     "claim": "within 1% (unverified attribution)",
+     "claim": "accurate to 2% compared to iterative solutions of the Colebrook equation (Cimbala, Penn State lecture notes) [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 2.828% at Re = 5000, e/D = 0.01 on the narrower range"
+     "why": "quoted 2%; proven between 2.8279% and 2.83%: above the quoted figure by 41% of it at least, and not equal to it at the digits quoted. On e/D up to 0.05: 2.9944% to 2.996%"
     },
     {
-     "claim": "accurate to 2% (Cimbala)",
+     "claim": "within 1% (commonly quoted; no checkable source was found for it) [later source]",
      "verdict": "claim too optimistic",
-     "why": "proven at least 2.828% (e/D <= 1e-2) and 2.994% (e/D <= 0.05)"
+     "why": "quoted 1%; proven between 2.8279% and 2.83%: at least 2.82 times the quoted figure, and not equal to it at the digits quoted"
     }
    ],
-   "verdict": "original wording not found"
+   "verdict": "too optimistic: quoted 2%; proven between 2.8279% and 2.83%: above the quoted figure by 41% of it at least, and not equal to it at the digits quoted. On e/D up to 0.05: 2.9944% to 2.996%",
+   "title": "Swamee-Jain pipe friction",
+   "area": "fluids",
+   "range_text": "Re 5,000-1e8, e/D 1e-6 to 0.01",
+   "claim_text": "accurate to 2% (Cimbala, lecture notes); 1% is also quoted, with no checkable source",
+   "error_kind": "relative",
+   "witness_lower_bound_pct": "2.827%",
+   "proven_upper_bound_pct": "2.83%",
+   "judged": [
+    {
+     "claim": "accurate to 2% compared to iterative solutions of the Colebrook equation (Cimbala, Penn State lecture notes)",
+     "quoted": "2%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "detail": "On e/D up to 0.05: 2.9944% to 2.996%",
+     "q": 0.02,
+     "unit": 0.01,
+     "W": 0.0282792959192295,
+     "B": 0.0283,
+     "label": "claim too optimistic"
+    },
+    {
+     "claim": "within 1% (commonly quoted; no checkable source was found for it)",
+     "quoted": "1%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.01,
+     "unit": 0.01,
+     "W": 0.0282792959192295,
+     "B": 0.0283,
+     "label": "claim too optimistic"
+    }
+   ],
+   "category": "too optimistic"
   },
   {
    "id": "colebrook-haaland",
@@ -952,7 +1163,7 @@
    "stated_range": "Re 4e3 to 1e8, e/D 1e-6 to 0.05 (as attributed by Genic et al. 2011)",
    "proven_upper_bound": 0.01425,
    "proven_upper_bound_pct": "1.425%",
-   "witness_lower_bound": 0.014236685619184971,
+   "witness_lower_bound": 0.01423668561918497,
    "witness_lower_bound_pct": "1.423%",
    "witness_point": {
     "Re": 87424.01503375999,
@@ -964,7 +1175,7 @@
      "bound": 0.01425,
      "largest_enclosed_error": 0.014249996684895362,
      "boxes": 37424,
-     "error_at_least": 0.014236685619184971,
+     "error_at_least": 0.01423668561918497,
      "witness": {
       "Re": 87424.01503375999,
       "r": 0.0002464818758652844
@@ -996,12 +1207,45 @@
    ],
    "verdicts": [
     {
-     "claim": "up to 1.5% (Praks and Brkic, citing Haaland and Wood-Haaland 1983)",
+     "claim": "relative error up to 1.5% (Praks and Brkic, arXiv:1807.04655, citing Haaland 1983 and Wood and Haaland 1983) [later source]",
      "verdict": "claim holds",
-     "why": "proven at most 1.425%, and at least 1.424% at Re = 87424, e/D = 0.000246"
+     "why": "quoted 1.5%; proven between 1.4236% and 1.425%: the ceiling is at or below the quoted figure"
+    },
+    {
+     "claim": "'explicit, but accurate formulas' (Haaland 1983, abstract; no figure in it) [original]",
+     "verdict": "proven error supplied",
+     "why": "No figure is quoted; the proven error is supplied"
     }
    ],
-   "verdict": "original wording not found; the attributed 1.5% holds"
+   "verdict": "holds: quoted 1.5%; proven between 1.4236% and 1.425%: the ceiling is at or below the quoted figure",
+   "title": "Haaland pipe friction",
+   "area": "fluids",
+   "range_text": "Re 4,000-1e8, e/D 1e-6 to 0.05",
+   "claim_text": "relative error up to 1.5% (Praks and Brkic, citing Haaland 1983)",
+   "error_kind": "relative",
+   "judged": [
+    {
+     "claim": "relative error up to 1.5% (Praks and Brkic, arXiv:1807.04655, citing Haaland 1983 and Wood and Haaland 1983)",
+     "quoted": "1.5%",
+     "origin": "later source",
+     "status": "proven",
+     "kind": "relative",
+     "q": 0.015,
+     "unit": 0.001,
+     "W": 0.01423668561918497,
+     "B": 0.01425,
+     "label": "claim holds"
+    },
+    {
+     "claim": "'explicit, but accurate formulas' (Haaland 1983, abstract; no figure in it)",
+     "quoted": null,
+     "origin": "original",
+     "status": "proven",
+     "kind": "relative",
+     "label": "proven error supplied"
+    }
+   ],
+   "category": "holds"
   }
  ]
 }

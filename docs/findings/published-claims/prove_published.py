@@ -49,7 +49,7 @@ out = {"_about": "Proven two-sided error bounds of published approximations agai
        "the named lemmas for the parts of a range that run to 0 or infinity). 'witness_lower_bound': at 'witness_point' "
        "the error is proven to be at least this. Relative error means approx/exact - 1.",
        "method": {"prover": "nullius.certify.prove_ratio / certify_ratio (python-flint 0.9.0, Arb), 128-bit balls",
-                  "exact_references": "nullius.published", "script": "docs/findings/published-claims/prove_published.py"},
+                  "exact_references": "nullius.published", "script": "docs/findings/published-claims/prove_published.py (re-runs every proof, about 5 minutes)"},
        "formulas": []}
 
 # ------------------------------------------------------------------ 1. Olivero-Longbothum Voigt width
@@ -338,5 +338,11 @@ out["formulas"].append({
     "verdict": "original wording not found; the attributed 1.5% holds",
 })
 
-(HERE / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+# Last stage: the one labelling rule. Every entry gets its structured fields, its label and its verdict sentences from
+# its own stored numbers (earlier_audits.finish, which uses audit_rule.py); the verdict words typed above are the
+# first run's and are replaced here, so a re-run writes the same labels as the published file.
+import sys  # noqa: E402
+sys.path.insert(0, str(HERE))
+import earlier_audits  # noqa: E402
+earlier_audits.finish(out, HERE / "results.json")
 log("wrote", HERE / "results.json")

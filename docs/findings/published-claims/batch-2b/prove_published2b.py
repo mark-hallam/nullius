@@ -61,7 +61,7 @@ out = {"_about": "Proven two-sided error bounds of published approximations agai
        "figures quoted from the literature are labelled as measured and are never used as proofs.",
        "method": {"prover": "nullius.certify.prove_ratio / certify_ratio (python-flint 0.9.0, Arb), 128-bit balls",
                   "exact_references": "nullius.published2b",
-                  "script": "prove_published2b.py (re-runs every proof, about 3 minutes)"},
+                  "script": "docs/findings/published-claims/batch-2b/prove_published2b.py"},
        "formulas": []}
 
 # ====================================================================== 1. water-wave dispersion
@@ -469,5 +469,11 @@ out["formulas"].append({
     "verdict": "Paterson's 1% holds; Underwood's 'about 1%' holds only to rounding (claims as reported second-hand)",
 })
 
-(HERE / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+# Last stage: the one labelling rule. Every entry gets its structured fields, its label and its verdict sentences from
+# its own stored numbers (earlier_audits.finish, which uses audit_rule.py); the verdict words typed above are the
+# first run's and are replaced here, so a re-run writes the same labels as the published file.
+import sys  # noqa: E402
+sys.path.insert(0, str(HERE.parent))
+import earlier_audits  # noqa: E402
+earlier_audits.finish(out, HERE / "results.json")
 log("wrote", HERE / "results.json")
