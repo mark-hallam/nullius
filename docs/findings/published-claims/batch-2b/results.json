@@ -174,7 +174,7 @@
       "proven_upper_bound": 0.001856,
       "proven_upper_bound_pct": "0.1856%",
       "witness_lower_bound": 0.0018549084411837206,
-      "witness_lower_bound_pct": "0.1855%",
+      "witness_lower_bound_pct": "0.1854%",
       "witness_point": {
        "k0h": 2.4821807635758435,
        "h/L0": 0.3950513381707107
@@ -218,7 +218,7 @@
       "proven_upper_bound": 0.0007848,
       "proven_upper_bound_pct": "0.07848%",
       "witness_lower_bound": 0.0007843945753221488,
-      "witness_lower_bound_pct": "0.07844%",
+      "witness_lower_bound_pct": "0.07843%",
       "witness_point": {
        "k0h": 1.8098641384750969,
        "h/L0": 0.28804882396306625
@@ -233,7 +233,7 @@
       "proven_upper_bound": 0.0007842,
       "proven_upper_bound_pct": "0.07842%",
       "witness_lower_bound": 0.0007837797827123421,
-      "witness_lower_bound_pct": "0.07838%",
+      "witness_lower_bound_pct": "0.07837%",
       "witness_point": {
        "k0h": 1.8098641384750969,
        "h/L0": 0.28804882396306625
@@ -261,7 +261,7 @@
    "proven_upper_bound": 0.001856,
    "proven_upper_bound_pct": "0.1856%",
    "witness_lower_bound": 0.0018549084411837206,
-   "witness_lower_bound_pct": "0.1855%",
+   "witness_lower_bound_pct": "0.1854%",
    "witness_point": {
     "k0h": 2.4821807635758435,
     "h/L0": 0.3950513381707107
@@ -449,7 +449,7 @@
       "proven_upper_bound": 0.007536,
       "proven_upper_bound_pct": "0.7536%",
       "witness_lower_bound": 0.007531612585195429,
-      "witness_lower_bound_pct": "0.7532%",
+      "witness_lower_bound_pct": "0.7531%",
       "witness_point": {
        "k0h": 1.783754167188929,
        "h/L0": 0.28389329296888516
@@ -478,7 +478,7 @@
       "proven_upper_bound": 0.007547,
       "proven_upper_bound_pct": "0.7547%",
       "witness_lower_bound": 0.007542532975526675,
-      "witness_lower_bound_pct": "0.7543%",
+      "witness_lower_bound_pct": "0.7542%",
       "witness_point": {
        "k0h": 0.2709097584863738,
        "h/L0": 0.04311662719493793
@@ -493,7 +493,7 @@
       "proven_upper_bound": 0.007576,
       "proven_upper_bound_pct": "0.7576%",
       "witness_lower_bound": 0.00757193445665348,
-      "witness_lower_bound_pct": "0.7572%",
+      "witness_lower_bound_pct": "0.7571%",
       "witness_point": {
        "k0h": 1.7820573531647148,
        "h/L0": 0.28362323662942385
@@ -729,7 +729,7 @@
      "proven_upper_bound": 0.00458,
      "proven_upper_bound_pct": "0.458%",
      "witness_lower_bound": 0.0045775177124768585,
-     "witness_lower_bound_pct": "0.4578%",
+     "witness_lower_bound_pct": "0.4577%",
      "witness_point": {
       "n": 0.36
      },
@@ -768,7 +768,7 @@
      "proven_upper_bound": 1.937e-06,
      "proven_upper_bound_pct": "0.0001937%",
      "witness_lower_bound": 1.935594410287313e-06,
-     "witness_lower_bound_pct": "0.0001936%",
+     "witness_lower_bound_pct": "0.0001935%",
      "witness_point": {
       "n": 1.0
      },
@@ -1130,7 +1130,7 @@
    "proven_upper_bound": 0.02981,
    "proven_upper_bound_pct": "2.981%",
    "witness_lower_bound": 0.029787585002172108,
-   "witness_lower_bound_pct": "2.979%",
+   "witness_lower_bound_pct": "2.978%",
    "witness_point": {
     "n": 0.5
    },
@@ -1327,7 +1327,7 @@
    "proven_upper_bound": 0.009662,
    "proven_upper_bound_pct": "0.9662%",
    "witness_lower_bound": 0.009656830718369997,
-   "witness_lower_bound_pct": "0.9657%",
+   "witness_lower_bound_pct": "0.9656%",
    "witness_point": {
     "x": 3.877995795634835
    },
@@ -1449,7 +1449,7 @@
       "proven_upper_bound": 0.0932,
       "proven_upper_bound_pct": "9.32%",
       "witness_lower_bound": 0.09314645829010254,
-      "witness_lower_bound_pct": "9.315%",
+      "witness_lower_bound_pct": "9.314%",
       "witness_point": {
        "ratio dT1/dT2": 100.00000000000004
       },
@@ -1490,7 +1490,7 @@
       "proven_upper_bound": 0.04409,
       "proven_upper_bound_pct": "4.409%",
       "witness_lower_bound": 0.04405840957967607,
-      "witness_lower_bound_pct": "4.406%",
+      "witness_lower_bound_pct": "4.405%",
       "witness_point": {
        "ratio dT1/dT2": 100.00000000000004
       },
@@ -1518,7 +1518,7 @@
       "proven_upper_bound": 0.0835,
       "proven_upper_bound_pct": "8.35%",
       "witness_lower_bound": 0.08344972385570758,
-      "witness_lower_bound_pct": "8.345%",
+      "witness_lower_bound_pct": "8.344%",
       "witness_point": {
        "ratio dT1/dT2": 27.0
       },
@@ -1559,7 +1559,7 @@
       "proven_upper_bound": 0.007151,
       "proven_upper_bound_pct": "0.7151%",
       "witness_lower_bound": 0.007146728869608865,
-      "witness_lower_bound_pct": "0.7147%",
+      "witness_lower_bound_pct": "0.7146%",
       "witness_point": {
        "ratio dT1/dT2": 27.0
       },
@@ -1572,7 +1572,7 @@
       "proven_upper_bound": 0.03172,
       "proven_upper_bound_pct": "3.172%",
       "witness_lower_bound": 0.03169576526585968,
-      "witness_lower_bound_pct": "3.17%",
+      "witness_lower_bound_pct": "3.169%",
       "witness_point": {
        "ratio dT1/dT2": 100.00000000000004
       },

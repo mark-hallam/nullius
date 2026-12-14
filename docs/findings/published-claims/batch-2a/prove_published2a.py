@@ -53,9 +53,20 @@ def pct(x, d=4):
     return f"{100 * x:.{d}g}%"
 
 
+def pct_down(x, d=4):
+    """A proven LOWER bound as a percentage, rounded DOWN to d significant figures: the printed figure is never
+    above what was proven."""
+    from decimal import Decimal, ROUND_FLOOR
+    v = Decimal(repr(float(x))) * 100
+    if v == 0:
+        return "0%"
+    q = Decimal(1).scaleb(v.adjusted() - d + 1)
+    return format(v.quantize(q, rounding=ROUND_FLOOR).normalize(), "f") + "%"
+
+
 def entry(r, **extra):
     return {"proven_upper_bound": r["bound"], "proven_upper_bound_pct": pct(r["bound"]),
-            "witness_lower_bound": r["error_at_least"], "witness_lower_bound_pct": pct(r["error_at_least"]),
+            "witness_lower_bound": r["error_at_least"], "witness_lower_bound_pct": pct_down(r["error_at_least"]),
             "witness_point": r["witness"], **extra}
 
 
@@ -176,7 +187,7 @@ out["formulas"].append({
     "proven_range": f"f in [{D0:g}, 1] by the box prover (f = 1 included: the forms used have no 0/0 there); "
                     f"(0, {D0:g}] by a lemma",
     "proven_upper_bound": frb, "proven_upper_bound_pct": pct(frb),
-    "witness_lower_bound": fr["error_at_least"], "witness_lower_bound_pct": pct(fr["error_at_least"]),
+    "witness_lower_bound": fr["error_at_least"], "witness_lower_bound_pct": pct_down(fr["error_at_least"]),
     "witness_point": fr["witness"],
     "absolute_error": {"proven_upper_bound": fab, "witness_lower_bound": fa["error_at_least"],
                        "witness_point": fa["witness"]},
@@ -308,7 +319,7 @@ out["formulas"].append({
     "stated_range": "0 < n < 100",
     "proven_range": f"n in [{P0:g}, 100] by the box prover (log scale); (0, {P0:g}] by a lemma",
     "proven_upper_bound": sib, "proven_upper_bound_pct": pct(sib),
-    "witness_lower_bound": si_in, "witness_lower_bound_pct": pct(si_in), "witness_point": {"n": inside},
+    "witness_lower_bound": si_in, "witness_lower_bound_pct": pct_down(si_in), "witness_point": {"n": inside},
     "end_value": {"n": 100, "error_at_least": si["error_at_least"],
                   "note": "the error grows with n; n = 100 itself is outside 'n < 100', so the witness is n = 99.99"},
     "over_4.25pct": {"proven_within_up_to_n": P1, "proven_over_at_n": P2, "error_at_least_there": si_over},

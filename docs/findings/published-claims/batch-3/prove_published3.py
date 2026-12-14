@@ -48,10 +48,21 @@ def pct(x, d=4):
     return f"{100 * x:.{d}g}%"
 
 
+def pct_down(x, d=4):
+    """A proven LOWER bound as a percentage, rounded DOWN to d significant figures: the printed figure is never
+    above what was proven."""
+    from decimal import Decimal, ROUND_FLOOR
+    v = Decimal(repr(float(x))) * 100
+    if v == 0:
+        return "0%"
+    q = Decimal(1).scaleb(v.adjusted() - d + 1)
+    return format(v.quantize(q, rounding=ROUND_FLOOR).normalize(), "f") + "%"
+
+
 def two_sided(r, *lemmas, extra=()):
     B = max([r["bound"], *lemmas, *[e["bound"] for e in extra]])
     return {"proven_upper_bound": B, "proven_upper_bound_pct": pct(B), "witness_lower_bound": r["error_at_least"],
-            "witness_lower_bound_pct": pct(r["error_at_least"]), "witness_point": r["witness"],
+            "witness_lower_bound_pct": pct_down(r["error_at_least"]), "witness_point": r["witness"],
             "box_bound": r["bound"], "lemma_bounds": list(lemmas)}
 
 
@@ -93,7 +104,7 @@ if want("peters"):
              "g(e) = e^(12/19) (1 + 121 e^2/304)^(870/2299)/(1 - e^2) (Peters 1964), rewritten without cancellation as "
              "48 J(e0)/H(e0), J = integral_0^1 u^47 h(e0 u^19) du, and enclosed by Arb's rigorous quadrature")
     PETERS_CIT = "P. C. Peters, 'Gravitational radiation and the motion of two point masses', Phys. Rev. 136, B1224 (1964)"
-    MANDEL_CIT = ("I. Mandel, 'Fitting formula for the merger timescale of eccentric binaries', Research Notes of the AAS "
+    MANDEL_CIT = ("I. Mandel, 'An accurate analytical fit to the gravitational-wave inspiral duration for eccentric binaries', Research Notes of the AAS "
                   "5, 223 (2021), arXiv:2110.09254")
     SMALL_TEXT = ("0 <= e0 <= 0.01: with e = e0 s, R(e0) = (48/19) integral_0^1 s^(29/19) h(e0 s) ds/H(e0); h increases "
                   "from h(0) = 1 and h/H = (1 + 121 e0^2/304)^(-1)(1 - e0^2)^(5/2) <= 1, so 1/H(0.01) <= R <= 1; the "
@@ -529,7 +540,7 @@ if want("sir"):
                        "k < 0.05 and eta outside [1e-9, 0.3]. A floating-point grid (MEASURED) over k 0.02-0.99 and "
                        "eta 1e-9-0.25 found no error above 3.6%, and below 2.3% for R0 under 1.5.",
         "proven_upper_bound": B, "proven_upper_bound_pct": pct(B),
-        "witness_lower_bound": best["error_at_least"], "witness_lower_bound_pct": pct(best["error_at_least"]),
+        "witness_lower_bound": best["error_at_least"], "witness_lower_bound_pct": pct_down(best["error_at_least"]),
         "witness_point": {"k": w["k"], "R0": 1 / w["k"], "eta": w["eta"]},
         "runs": [ra],
         "verdicts": [{"claim": "more accurate than 4.3% over the shown domain",
