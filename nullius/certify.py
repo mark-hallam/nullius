@@ -42,7 +42,12 @@ import math
 import time
 from fractions import Fraction
 
-from flint import acb, acb_series, arb, ctx
+try:
+    from flint import acb, acb_series, arb, ctx
+except ModuleNotFoundError as exc:                    # the proofs are an optional part of the install
+    raise ModuleNotFoundError(
+        "The proof code needs python-flint (ball arithmetic), which is the optional 'proofs' part of Nullius. "
+        'Install it with: pip install "nullius[proofs]"  (or "nullius[all]").') from exc
 
 PREC = 160            # working bits (about 48 digits)
 ORDER = 6             # the order n of the Taylor models
