@@ -176,6 +176,13 @@ def main(argv=None):
                         "MathML, Python, fingerprint, test values), checked")
     pu.add_argument("--ledger", type=Path, required=True)
     pu.add_argument("--out", type=Path, default=None, help="default: <ledger>/library/pure")
+    pu.add_argument("--check", action="store_true", help="write nothing: judge the stored pure forms again, every test "
+                    "value at its exact inputs")
+    pu.add_argument("--values-only", action="store_true", help="only give the stored pure forms new test values, written "
+                    "to --out; every other field stays byte for byte (goes on where an interrupted run stopped)")
+    pu.add_argument("--only", nargs="+", default=None, metavar="ID", help="with --check or --values-only: these formulas")
+    pu.add_argument("--workers", type=int, default=None, help="processes to use (default: one for each processor)")
+    pu.add_argument("--seconds", type=float, default=60, help="time limit for proving one test value")
     ce = sub.add_parser("certify", help="prove the largest error of each library formula over its range (Arb)")
     ce.add_argument("--ledger", type=Path, required=True)
     ce.add_argument("--seconds", type=float, default=900, help="time limit per attempt")
@@ -352,6 +359,23 @@ def main(argv=None):
         return 0
     if a.cmd == "pure":
         from .pure import for_library
+        if a.check:
+            from .purecheck import check_files
+            files = [p for p in sorted((a.ledger / "library" / "pure").glob("*.json")) if not a.only or p.stem in a.only]
+            specs = {p.stem: p for p in (a.ledger / "library" / "specs").glob("**/*.json")}
+            res = check_files(files, specs, every=True, seconds=a.seconds, workers=a.workers)
+            for line in res["problems"]:
+                print(f"  {line}")
+            print(f"{res['files']} file(s), {res['values']} test value(s) judged again: {len(res['problems'])} problem(s)")
+            return 1 if res["problems"] else 0
+        if a.values_only:
+            from .purecheck import refresh_library
+            if a.out is None or a.out.resolve() == (a.ledger / "library" / "pure").resolve():
+                print("--values-only writes to another folder: give it with --out, look at the difference, then copy it")
+                return 2
+            res = refresh_library(a.ledger, a.out, a.workers, a.seconds, set(a.only or ()))
+            print(f"{res['written']} written, {len(res['failed'])} failed")
+            return 1 if res["failed"] else 0
         res = for_library(a.ledger / "library" / "specs", a.ledger, a.out or a.ledger / "library" / "pure")
         print(f"{res['written']} written, {len(res['failed'])} failed")
         return 1 if res["failed"] else 0

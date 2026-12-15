@@ -147,6 +147,23 @@ def limits(terms: int | None = None, seconds: float | None = None):
         _WORK.state = old
 
 
+@contextlib.contextmanager
+def method(quad=None, total=None, root=None):
+    """Inside: integrals, sums and root searches are computed by the functions given, so that a value can be computed
+    a second time another way (nullius.testvalues). quad(f, lo, hi), total(f, lo, hi), root(f, start)."""
+    old = getattr(_WORK, "method", None)
+    _WORK.method = (quad, total, root)
+    try:
+        yield
+    finally:
+        _WORK.method = old
+
+
+def _method(k: int, usual):
+    m = getattr(_WORK, "method", None)
+    return (m[k] if m is not None else None) or usual
+
+
 class TooMuchWork(ExactError):
     """An evaluation stopped by `limits`: not a wrong value, a value not computed. out_of_time: stopped by the clock
     (which depends on the machine) and not by the count of terms (which does not)."""
@@ -400,7 +417,7 @@ def _ev(e, env):
             def integrand(v):
                 _tick()
                 return _careful(a[0], _bind(env, var, v), v)
-            return mp.quad(integrand, [lo, hi])
+            return _method(0, lambda f, a_, b_: mp.quad(f, [a_, b_]))(integrand, lo, hi)
         if name == "nsum":
             var = a[1].name
             lo, hi = _ev(a[2], env), _ev(a[3], env)
@@ -408,7 +425,7 @@ def _ev(e, env):
             def term(v):
                 _tick()
                 return _ev(a[0], _bind(env, var, v))
-            return _nsum(term, lo, hi)
+            return _method(1, _nsum)(term, lo, hi)
         if name == "nprod":
             var = a[1].name
             lo, hi = _ev(a[2], env), _ev(a[3], env)
@@ -421,7 +438,7 @@ def _ev(e, env):
             return out
         if name == "root":
             var = a[1].name
-            return mp.findroot(lambda v: _ev(a[0], _bind(env, var, v)), _ev(a[2], env))
+            return _method(2, mp.findroot)(lambda v: _ev(a[0], _bind(env, var, v)), _ev(a[2], env))
     if e.is_Number:
         return mp.mpf(str(sp.N(e, 40)))
     raise ExactError(f"cannot evaluate {type(e).__name__}: {str(e)[:60]}")

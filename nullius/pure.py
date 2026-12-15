@@ -20,8 +20,10 @@ MathML for people, and Python code with mpmath that computes the formula to any 
 the text, the LaTeX and the MathML are each read back (by readers that know exactly the notation printed here) and
 must give the identical master tree, and the Python code must give the same value as the tree at every test point.
 
-Test values: inputs and the exact value to 30 digits at 20 points, so any copy of the formula, in any program, can be
-checked against the original.
+Test values: up to 20 points, so any copy of the formula, in any program, can be checked against the original. Each
+input is a short exact decimal (a count is a whole number), the value is the value at exactly that decimal, and each
+says how it is known: proven to its digits, with the two decimals it lies between, or computed twice, separately, and
+cut to the digits on which the two agree. The target is 30 digits. See nullius.testvalues, which makes and checks them.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ import mpmath as mp
 import sympy as sp
 
 from . import exactlang as X
+from . import testvalues
 
 FORMAT = "nullius-formula/1"
 FUNCTION_DEFINITIONS = {
@@ -567,9 +570,12 @@ def _tree_of(src: str, names: set[str], internal: bool = False) -> tuple[dict, s
 
 
 def build(src_def, symbols: dict, constants: list[str], param: str | None = None, kind: str = "exact definition",
-          points: list[dict] | None = None, env=None, target_name: str | None = None) -> dict:
+          points: list[dict] | None = None, env=None, target_name: str | None = None, seconds: float = 60.0,
+          values: bool = True) -> dict:
     """The pure form of a formula. src_def: the expression text, or for a parametric formula
-    {"target": text, "inputs": {name: text}}. points: test points (independent inputs, and the parameter)."""
+    {"target": text, "inputs": {name: text}}. points: test points (independent inputs, and the parameter), each input
+    a fraction, a whole number, a decimal as text, or a float, which is read as its shortest decimal. seconds: the
+    limit on proving one value. values False: only the checks at the points are made, no test values."""
     names = set(symbols) | set(constants) | ({param} if param else set())
     if isinstance(src_def, dict):
         tt, raw_t, canon_t = _tree_of(src_def["target"], names)
@@ -601,7 +607,12 @@ def build(src_def, symbols: dict, constants: list[str], param: str | None = None
                       for k, t in _parts(definition).items()}
     pure["python"] = {k: python(t, sorted(_free(t))) for k, t in _parts(definition).items()}
     if points is not None:
-        pure["test_values"], pure["checks"] = _test_and_check(pure, raws, points, env or {}, names)
+        rows, pure["checks"], digits = _test_and_check(pure, raws, points, env or {}, names, seconds, values)
+        pure["test_values"] = rows
+        pure["test_values_version"] = testvalues.VERSION
+        pure["test_value_checks"] = [c for c in pure["checks"] if "largest_difference" in c]
+        if digits is not None:
+            pure["python_digits"] = digits
     return pure
 
 
@@ -613,6 +624,24 @@ def _free(t) -> set:
     for x in t.get("args", []):
         out |= _free(x)
     return out - ({t["var"]} if "var" in t else set())
+
+
+def uses(t: dict, name: str) -> bool:
+    """Whether the tree uses the symbol free (not bound inside it)."""
+    if "sym" in t:
+        return t["sym"] == name
+    if t.get("var") == name:
+        return any(uses(x, name) for x in t["args"][1:])
+    return any(uses(x, name) for x in t.get("args", []))
+
+
+def substitute(t: dict, name: str, by: dict) -> dict:
+    if "sym" in t:
+        return by if t["sym"] == name else t
+    if "args" not in t or not uses(t, name):
+        return t
+    return {**t, "args": [substitute(x, name, by) if not (t.get("var") == name and i == 0) else x
+                          for i, x in enumerate(t["args"])]}
 
 
 def _parts(definition) -> dict:
@@ -639,8 +668,41 @@ def worse(worst: float, x) -> float:
     return math.inf if not math.isfinite(x) else max(worst, x)
 
 
-def _test_and_check(pure, raws, points, env, names):
-    """Test values at the points, and the checks that every generated form agrees with the master."""
+def _shown(q: Fraction) -> str:
+    """An exact input as text: a decimal, or p/q where it is not one (an entry of mathematics)."""
+    try:
+        return testvalues.text(q)
+    except testvalues.ValueProblem:
+        return str(q)
+
+
+def _compare(raws, funcs, deps, at: dict, env: dict, work: int) -> tuple[dict, dict]:
+    """The relative differences between the formula as written, its canonical tree and the Python code at one point,
+    with `work` digits, and what the Python code gives."""
+    with mp.workdps(work + 20):
+        e = {**env, **{k: testvalues.to_mpf(q) for k, q in at.items()}}
+    gaps, code = {"canonical vs as written": 0.0, "python vs tree": 0.0}, {}
+    with mp.workdps(work):
+        for k in ["input:" + n for n in deps] + ["target"]:
+            raw, canon = raws[k.split(":", 1)[1] if k.startswith("input:") else "__target"]
+            exact_e = {**e, **at}                            # floor, ceil and mod are exact at exact inputs
+            a = X.evaluate(raw, exact_e, work)
+            b = X.evaluate(canon, exact_e, work)
+            with mp.workdps(work + 20):
+                c = funcs[k](**{n: e[n] for n in funcs[k].__code__.co_varnames[:funcs[k].__code__.co_argcount]})
+            c = c.real if isinstance(c, mp.mpc) else c
+            scale = max(abs(a), mp.mpf(10) ** -60)
+            gaps["canonical vs as written"] = worse(gaps["canonical vs as written"], abs(a - b) / scale)
+            gaps["python vs tree"] = worse(gaps["python vs tree"], abs(c - b) / scale)
+            code[k] = c
+            if k.startswith("input:"):
+                e[k.split(":", 1)[1]] = b
+    return gaps, code
+
+
+def _test_and_check(pure, raws, points, env, names, seconds: float = 60.0, with_values: bool = True):
+    """Test values at the points, the checks that every generated form agrees with the master, and the digits to which
+    the Python code, working at 50 digits, gives the test values."""
     checks = []
     parts = _parts(pure["definition"])
     worst = {"canonical vs as written": 0.0, "python vs tree": 0.0}
@@ -662,31 +724,40 @@ def _test_and_check(pure, raws, points, env, names):
         ns = {"mp": mp, "__builtins__": {"int": int}}
         exec(compile(code, f"<nullius pure {k}>", "exec"), ns)
         funcs[k] = ns["f"]
+    deps = [n for n in raws if n != "__target"]
+    digits = None
     for p in points:
-        e = {**env, **{k: mp.mpf(v) if not isinstance(v, mp.mpf) else v for k, v in p.items()}}
-        with mp.workdps(50):
-            vals = {}
-            for k in ["input:" + n for n in raws if n != "__target"] + ["target"]:
-                key = k.split(":", 1)[1] if k.startswith("input:") else "__target"
-                raw, canon = raws[key]
-                a = X.evaluate(raw, e, 50)
-                b = X.evaluate(canon, e, 50)
-                c = funcs[k](**{n: e[n] for n in funcs[k].__code__.co_varnames[:funcs[k].__code__.co_argcount]})
-                c = c.real if isinstance(c, mp.mpc) else c
-                scale = max(abs(a), mp.mpf(10) ** -60)
-                worst["canonical vs as written"] = worse(worst["canonical vs as written"], abs(a - b) / scale)
-                worst["python vs tree"] = worse(worst["python vs tree"], abs(c - b) / scale)
-                vals[k] = b
-                if k.startswith("input:"):
-                    e[k.split(":", 1)[1]] = b
-            values.append({"at": {k: mp.nstr(v, 30) for k, v in p.items()},
-                           **({"inputs": {k.split(":", 1)[1]: mp.nstr(v, 30) for k, v in vals.items() if k != "target"}}
-                              if len(vals) > 1 else {}),
-                           "value": mp.nstr(vals["target"], 30)})
+        at = {k: testvalues.from_mpf(v) if isinstance(v, mp.mpf) else X.as_fraction(v) for k, v in p.items()}
+        for work in (50, 110):                               # more digits where a formula cancels that many at the point
+            gaps, code = _compare(raws, funcs, deps, at, env, work)
+            if not 1e-40 <= max(gaps.values()) < 1e-20:      # larger than that, it is the method and not rounding
+                break
+        for name, gap in gaps.items():
+            worst[name] = worse(worst[name], gap)
+        if not with_values:
+            continue
+        row = {"at": {k: _shown(q) for k, q in at.items()}}
+        trees = {n: parts["input:" + n] for n in deps}
+        exprs = {n: raws[n][1] for n in deps}
+        how = {}
+        for i, n in enumerate(deps):
+            before = deps[:i]
+            how[n] = testvalues.known(trees[n], exprs[n], at, pure["constants"],
+                                      ({m: trees[m] for m in before}, {m: exprs[m] for m in before}) if before else None,
+                                      seconds)
+        if deps:
+            row["inputs"] = {n: h["value"] for n, h in how.items()}
+            row["inputs_known"] = {n: {k: v for k, v in h.items() if k != "value"} for n, h in how.items()}
+        row.update(testvalues.known(parts["target"], raws["__target"][1], at, pure["constants"],
+                                    (trees, exprs) if deps else None, seconds))
+        values.append(row)
+        for k, v in [("target", row), *(("input:" + n, h) for n, h in how.items())]:
+            got = testvalues.digits_in_common(code[k], v)
+            digits = got if digits is None else min(digits, got)
     for name, w in worst.items():
         checks.append({"check": f"{name}: agree at every test point to 1e-40", "passed": w < 1e-40,
                        "largest_difference": w})
-    return values, checks
+    return values, checks, digits
 
 
 def from_math_spec(spec, n_points: int = 20) -> dict:
@@ -710,14 +781,12 @@ def from_math_spec(spec, n_points: int = 20) -> dict:
     vals = constant_values(60)
     env = {c: vals[c] for c in spec.constants}
     grid = spec.grid(n_points)
-    with mp.workdps(60):
-        pts = [{k: mp.mpf(q.numerator) / q.denominator for k, q in
-                ((k, X.as_fraction(v)) for k, v in p.items())} for p in grid]
+    pts = [{k: X.as_fraction(v) for k, v in p.items()} for p in grid]
     parts, checks = {}, {}
     for name, src in texts.items():
         used = {s_.name for s_ in exprs[name].free_symbols}
         b = build(src, symbols, list(spec.constants), points=[p for p in pts if used <= set(p) | set(env)], env=env,
-                  target_name=None)
+                  target_name=None, values=False)
         parts[name] = b
         for c in b["checks"]:
             got = checks.setdefault(c["check"], {"check": c["check"], "passed": True})
@@ -751,8 +820,14 @@ def from_math_spec(spec, n_points: int = 20) -> dict:
             try:
                 with X.limits(400_000, 20):
                     v = spec._value(e, {k: point[k] for k in point}, (30, 30))
-                row["values"][name] = {"exact": str(v.q)} if v.exact else {"digits": mp.nstr(v.hi, 30)}
-            except X.ExactError as exc:
+                    if v.exact:
+                        row["values"][name] = {"exact": str(v.q)}
+                    else:
+                        tree = parts[name]["definition"]
+                        h = testvalues.known(tree, testvalues.expression(tree, symbols, spec.constants), point,
+                                             spec.constants, None, 20)
+                        row["values"][name] = {"digits": h.pop("value"), "digits_known": h.pop("digits"), **h}
+            except (X.ExactError, testvalues.ValueProblem) as exc:
                 row["values"][name] = {"no_value": str(exc)[:120]}
         values.append(row)
     pure = {"format": FORMAT, "kind": spec.kind, "symbols": symbols, "constants": list(spec.constants),
@@ -762,7 +837,7 @@ def from_math_spec(spec, n_points: int = 20) -> dict:
             "latex": {k: b["latex"]["target"] for k, b in parts.items()},
             "mathml": {k: b["mathml"]["target"] for k, b in parts.items()},
             "python": {k: b["python"]["target"] for k, b in parts.items()},
-            "test_values": values, "checks": list(checks.values()),
+            "test_values": values, "test_values_version": testvalues.VERSION, "checks": list(checks.values()),
             "constant_values": {c: CONSTANTS[c][0] for c in spec.constants}}
     if relation:
         pure["relation"] = relation
@@ -772,25 +847,33 @@ def from_math_spec(spec, n_points: int = 20) -> dict:
     return pure
 
 
-def from_spec(spec, n_points: int = 20) -> dict:
-    """The pure form of a library spec's exact definition."""
-    from .spec import CONSTANTS, constant_values, unit_of
-    if spec.kind != "formula":
-        return from_math_spec(spec, n_points)
+def symbols_of(spec) -> dict:
+    """The quantities of a spec's definition, as its pure form lists them: the inputs, the target, the parameter."""
+    from .spec import unit_of
     d = spec.data
     symbols = {i["name"]: {k: i[k] for k in ("unit", "meaning", "range") if k in i} for i in d["inputs"]}
     symbols[d["target"]["name"]] = {"unit": unit_of(d["target"]), "meaning": d["target"].get("meaning", ""),
                                     "role": "target"}
+    if spec.param:
+        symbols[spec.param] = {"unit": "1", "meaning": "parameter", "range": d["exact"]["range"]}
+    return symbols
+
+
+def from_spec(spec, n_points: int = 20, seconds: float = 60.0) -> dict:
+    """The pure form of a library spec's exact definition. seconds: the limit on proving one test value."""
+    from .spec import CONSTANTS, constant_values
+    if spec.kind != "formula":
+        return from_math_spec(spec, n_points)
+    d = spec.data
+    symbols = symbols_of(spec)
     ex = d["exact"]
     src = {"target": ex["target"], "inputs": ex["inputs"]} if spec.param else ex["expression"]
-    if spec.param:
-        symbols[spec.param] = {"unit": "1", "meaning": "parameter", "range": ex["range"]}
     target_sym = d["target"]["name"]
     defs = {k: v for k, v in symbols.items() if k != target_sym}
-    pts = spec.grid(n_points)
-    vals = constant_values(60)
+    pts = spec.points(n_points)
+    vals = constant_values(140)
     pure = build(src, defs, list(spec.constants), spec.param, points=pts,
-                 env={c: vals[c] for c in spec.constants}, target_name=target_sym)
+                 env={c: vals[c] for c in spec.constants}, target_name=target_sym, seconds=seconds)
     pure["target"] = {"name": target_sym, **symbols[target_sym]}
     pure["constant_values"] = {c: CONSTANTS[c][0] for c in spec.constants}
     return pure
@@ -803,80 +886,165 @@ def law_text(expression: str) -> str:
 
 
 def from_law(expression: str, inputs: dict, constants: list[str], params: dict | None = None,
-             points: list[dict] | None = None, target_name: str | None = None) -> dict:
+             points: list[dict] | None = None, target_name: str | None = None, seconds: float = 60.0) -> dict:
     """The pure form of a judged formula (a ledger record): inputs {name: {"unit":...}}; params are its fitted
     constants, which are symbols of the formula."""
     from .spec import constant_values
     symbols = dict(inputs)
     symbols.update({p: {"unit": v.get("unit", "1"), "meaning": "fitted constant"} for p, v in (params or {}).items()})
-    vals = constant_values(60)
+    vals = constant_values(140)
     return build(law_text(expression), symbols, constants, kind="closed form", points=points,
-                 env={c: vals[c] for c in constants}, target_name=target_name)
+                 env={c: vals[c] for c in constants}, target_name=target_name, seconds=seconds)
+
+
+def record_points(spec, definition: dict, n: int = 20) -> list[dict]:
+    """The inputs at which a formula on record is compared with the exact definition: an exact decimal for every
+    declared input. For a parametric definition the input that the parameter gives is itself a short decimal (the
+    parameter is then the root of an equation: see exact_at)."""
+    pts = spec.points(n)
+    if not spec.param:
+        return [{i["name"]: p[i["name"]] for i in spec.inputs} for p in pts]
+    (dep,), y = _one_dependent(spec), spec.param
+    out, ys = [], [p[y] for p in pts]
+    for p in pts:
+        def given(v):
+            with mp.workdps(60):
+                return testvalues.from_mpf(spec.value({**p, y: v}, 40)[0][dep])
+        near = min((z for z in ys if z != p[y]), key=lambda z: abs(z - p[y]))      # towards the next point: inside
+        lo, hi = sorted((given(p[y]), given(p[y] + (near - p[y]) / 50)))
+        x = testvalues._nearest((lo + hi) / 2, (hi - lo) / 2, lo, hi, None)
+        out.append({i["name"]: x if i["name"] == dep else p[i["name"]] for i in spec.inputs})
+    return out
+
+
+def _one_dependent(spec) -> list[str]:
+    if len(spec.dependent) != 1:
+        raise PureError("a formula on record of a definition that gives more than one input through its parameter")
+    return list(spec.dependent)
+
+
+def exact_at(spec, definition: dict, at: dict, start: Fraction | None = None) -> tuple[dict, dict, dict]:
+    """(tree, values, derived trees) from which the exact definition's value at the declared inputs `at` is found. For
+    a parametric definition the parameter is the root of input(parameter)/input - 1 = 0, searched from `start`, or,
+    where none is given, from between the two values of the parameter's grid that the input lies between."""
+    if not spec.param:
+        return definition, dict(at), {}
+    (dep,), y = _one_dependent(spec), spec.param
+    if start is None:
+        def off(v):
+            with mp.workdps(30):
+                got = spec.value({**{k: q for k, q in at.items() if k != dep}, y: v}, 15)[0][dep]
+                return testvalues.from_mpf(got) / at[dep] - 1
+        ys = [X.as_fraction(p[y]) for p in spec.grid(24)]
+        gaps = [off(v) for v in ys]
+        i = next((i for i in range(len(ys) - 1) if gaps[i] * gaps[i + 1] <= 0), None)
+        if i is None:
+            start = min(zip(gaps, ys), key=lambda g: abs(g[0]))[1]
+        else:
+            lo, hi, g = ys[i], ys[i + 1], gaps[i]
+            for _ in range(8):
+                mid = (lo + hi) / 2 if lo * hi <= 0 or hi < 4 * lo else X.as_fraction(math.sqrt(lo * hi))
+                h = off(mid)
+                lo, hi, g = (lo, mid, g) if g * h <= 0 else (mid, hi, h)
+            start = (lo + hi) / 2
+    start = testvalues.number(testvalues.rounded(start, 10))
+    tree = substitute(definition["inputs"][dep], y, {"sym": "_b999"})
+    eq = {"op": "+", "args": [{"num": "-1"}, {"op": "*", "args": [
+        {"op": "^", "args": [_number(at[dep]), {"num": "-1"}]}, tree]}]}
+    return definition["target"], dict(at), {y: {"fn": "root", "var": "_b999", "args": [eq, _number(start)]}}
+
+
+def _number(q: Fraction) -> dict:
+    return {"num": str(q.numerator) if q.denominator == 1 else f"{q.numerator}/{q.denominator}"}
+
+
+def library_entry(sp_, recs: list[dict], seconds: float = 60.0) -> dict:
+    """The library's file for one spec: the pure form of its definition, and of every formula on record for it
+    (recs: ledger records), with the exact value at each of its test points."""
+    from .spec import CONSTANTS
+    if sp_.kind != "formula":
+        # an entry of mathematics or statistics: its statement's pure form, and its status as validate() words
+        # it ("proven", "checked at N points ...", "refuted"): the wording the library shows
+        result = sp_.validate()
+        entry = {"id": sp_.id, "kind": sp_.kind, "statement": from_spec(sp_), "status": result["status"],
+                 "validated": result["passed"], "formulas_on_record": []}
+        entry["all_checks_passed"] = all(c["passed"] for c in entry["statement"]["checks"])
+        return entry
+    entry = {"id": sp_.id, "exact_definition": from_spec(sp_, seconds=seconds), "formulas_on_record": []}
+    definition = entry["exact_definition"]["definition"]
+    inputs = {i["name"]: {k: i[k] for k in ("unit", "meaning") if k in i} for i in sp_.inputs}
+    pts = record_points(sp_, definition) if recs else []
+    starts = [p[sp_.param] for p in sp_.points(20)] if recs and sp_.param else [None] * len(pts)
+    names, found = {sp_.param} if sp_.param else set(), {}
+
+    def exact(p, start):
+        """The exact definition's value at the inputs p (the same for every formula that is tested there)."""
+        key = tuple(sorted((k, str(q)) for k, q in p.items()))
+        if key not in found:
+            tree, at, derived = exact_at(sp_, definition, p, start)
+            found[key] = testvalues.known(tree, testvalues.expression(tree, inputs, sp_.constants, names), at,
+                                          sp_.constants, (derived, {k: testvalues.expression(t, inputs, sp_.constants, names)
+                                                                    for k, t in derived.items()}) if derived else None, seconds)
+        return found[key]
+    for r in recs:
+        txt = law_text(r["expression"])
+        used = X.free_names(X.parse(txt, set(inputs) | set(CONSTANTS) | set(r.get("params") or {})))
+        consts = sorted(used & set(CONSTANTS) - set(inputs))
+        fitted = {k: X.as_fraction(float(v[0])) for k, v in (r.get("fitted") or {}).items()}
+        pf = from_law(r["expression"], inputs, consts, r.get("params"), points=[{**p, **fitted} for p in pts],
+                      target_name=sp_.data["target"]["name"], seconds=seconds)
+        worst = 0.0
+        for tv, p, start in zip(pf["test_values"], pts, starts):
+            # at the inputs the formula was given: a fitted constant may stand for an input (blackbody: T)
+            y = exact({k: fitted.get(k, q) for k, q in p.items()}, start)
+            worst = worse(worst, testvalues.relative(testvalues.quantity(tv["value"]), testvalues.quantity(y["value"])))
+            tv["exact"] = y["value"]
+            tv["exact_known"] = {k: v for k, v in y.items() if k != "value"}
+        pf["record"] = {"id": r["id"], "name": r["name"], "fingerprint": r["fingerprint"]}
+        pf["largest_error_at_test_points"] = pf["largest_error_at_test_values"] = worst
+        entry["formulas_on_record"].append(pf)
+    entry["formulas_on_record"].sort(key=lambda p: p["largest_error_at_test_points"])
+    entry["all_checks_passed"] = all(c["passed"] for c in entry["exact_definition"]["checks"]) and all(
+        c["passed"] for p in entry["formulas_on_record"] for c in p["checks"])
+    return entry
+
+
+def on_record(ledger_dir, sid: str) -> list[dict]:
+    """The ledger's records for a problem that a library entry shows: those that survived, one for each record id."""
+    from pathlib import Path
+    from . import ledger as L
+    recs = {}
+    if ledger_dir and (Path(ledger_dir) / "ledger" / sid).exists():
+        for r in L.read(Path(ledger_dir), sid):
+            if r.get("survived"):
+                recs[r["fingerprint"]] = r
+        # one formula per record id: a later record with the same id replaces the earlier wording, and a
+        # replaced wording is never "on record" (else it could be proven and shown for the formula that
+        # replaced it)
+        latest = {}
+        for r in recs.values():
+            if r["id"] not in latest or str(r.get("time", "")) > str(latest[r["id"]].get("time", "")):
+                latest[r["id"]] = r
+        recs = {r["fingerprint"]: r for r in latest.values()}
+    return list(recs.values())
 
 
 def for_library(specs_dir, ledger_dir, out_dir, log=print) -> dict:
     """Write the pure form of every spec's exact definition, and of every formula in the ledger that passed for that
     problem (with the exact value and the formula's value at every test point), to out_dir/<id>.json."""
     from pathlib import Path
-    from . import ledger as L
-    from .spec import CONSTANTS, load_dir
+    from .spec import load_dir
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     done, failed = 0, []
     for sid, sp_ in sorted(load_dir(specs_dir).items()):
         try:
-            if sp_.kind != "formula":
-                # an entry of mathematics or statistics: its statement's pure form, and its status as validate() words
-                # it ("proven", "checked at N points ...", "refuted"): the wording the library shows
-                result = sp_.validate()
-                entry = {"id": sid, "kind": sp_.kind, "statement": from_spec(sp_), "status": result["status"],
-                         "validated": result["passed"], "formulas_on_record": []}
-                entry["all_checks_passed"] = all(c["passed"] for c in entry["statement"]["checks"])
-                (out_dir / f"{sid}.json").write_text(json.dumps(entry, indent=1, ensure_ascii=False) + "\n")
-                done += 1
-                log(f"  {sid}: {'all checks passed' if entry['all_checks_passed'] else 'A CHECK FAILED'}; "
-                    f"{result['status']['level']}")
-                continue
-            entry = {"id": sid, "exact_definition": from_spec(sp_), "formulas_on_record": []}
-            pts = sp_.grid(20)
-            inputs = {i["name"]: {k: i[k] for k in ("unit", "meaning") if k in i} for i in sp_.inputs}
-            exact_at = [sp_.value(p, 30) for p in pts]
-            recs = {}
-            if ledger_dir and (Path(ledger_dir) / "ledger" / sid).exists():
-                for r in L.read(Path(ledger_dir), sid):
-                    if r.get("survived"):
-                        recs[r["fingerprint"]] = r
-                # one formula per record id: a later record with the same id replaces the earlier wording, and a
-                # replaced wording is never "on record" (else it could be proven and shown for the formula that
-                # replaced it)
-                latest = {}
-                for r in recs.values():
-                    if r["id"] not in latest or str(r.get("time", "")) > str(latest[r["id"]].get("time", "")):
-                        latest[r["id"]] = r
-                recs = {r["fingerprint"]: r for r in latest.values()}
-            for r in recs.values():
-                txt = law_text(r["expression"])
-                used = X.free_names(X.parse(txt, set(inputs) | set(CONSTANTS) | set(r.get("params") or {})))
-                consts = sorted(used & set(CONSTANTS) - set(inputs))
-                fitted = {k: v[0] for k, v in (r.get("fitted") or {}).items()}
-                pf = from_law(r["expression"], inputs, consts, r.get("params"),
-                              points=[{**{k: v for k, v in xs.items()}, **fitted} for xs, _ in exact_at],
-                              target_name=sp_.data["target"]["name"])
-                worst = 0.0
-                for tv, (_, y) in zip(pf["test_values"], exact_at):
-                    with mp.workdps(40):
-                        worst = worse(worst, abs(mp.mpf(tv["value"]) / y - 1))
-                    tv["exact"] = mp.nstr(y, 30)
-                pf["record"] = {"id": r["id"], "name": r["name"], "fingerprint": r["fingerprint"]}
-                pf["largest_error_at_test_points"] = worst
-                entry["formulas_on_record"].append(pf)
-            entry["formulas_on_record"].sort(key=lambda p: p["largest_error_at_test_points"])
-            entry["all_checks_passed"] = all(c["passed"] for c in entry["exact_definition"]["checks"]) and all(
-                c["passed"] for p in entry["formulas_on_record"] for c in p["checks"])
+            entry = library_entry(sp_, on_record(ledger_dir, sid))
             (out_dir / f"{sid}.json").write_text(json.dumps(entry, indent=1, ensure_ascii=False) + "\n")
             done += 1
-            log(f"  {sid}: {'all checks passed' if entry['all_checks_passed'] else 'A CHECK FAILED'}, "
-                f"{len(entry['formulas_on_record'])} formula(s) on record")
+            log(f"  {sid}: {'all checks passed' if entry['all_checks_passed'] else 'A CHECK FAILED'}" + (
+                f"; {entry['status']['level']}" if "status" in entry else
+                f", {len(entry['formulas_on_record'])} formula(s) on record"))
         except Exception as exc:  # noqa: BLE001 - recorded; the entry is not written
             failed.append(f"{sid}: {type(exc).__name__}: {str(exc)[:200]}")
             log(f"  {sid}: FAILED: {failed[-1]}")

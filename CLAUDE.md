@@ -35,6 +35,9 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
   and `SOURCES.md`.
 - `nullius/ledger.py`: v0.2 shared ledger (fingerprint, records, `submit`, `rejudge`); `ledger-template/` is the
   content of the separate `mark-hallam/nullius-ledger` repo. `scripts/discover.py`: multi-session discovery campaign.
+- `nullius/testvalues.py` (exact inputs, and a value with how it is known), `nullius/balls.py` (the proof of a value in
+  ball arithmetic), `nullius/purecheck.py` (stored pure forms judged again; new test values for them). `nullius pure
+  --ledger <clone> --check` judges every stored test value.
 - `nullius/verify.py` (the verification campaign), `mutate.py`, `calibrate.py`, `proposer.py`, `mcp_server.py`.
 - `docs/`: diagrams (built by `docs/diagram/build.py` from a verification.json), `VERIFICATION.md`, `LEDGER.md`.
 
@@ -54,6 +57,8 @@ Owner: Mark Hallam. Apache 2.0 licence; keep his copyright notice and the NOTICE
    float64 value is checked against multi-precision arithmetic and replaced where it is not exact to 1e-9.
 9. A law with no fitted constant is scored on the held-out rows only whenever the proposer saw the training rows
    (`D["seen_training"]`; `scripts/discover.py` sets it and the ledger record carries it as `protocol`).
+10. A test value is computed at the exact decimal printed, never at a float64 rounding of it, and no digit is printed
+   that is neither proven nor agreed by two computations. "Proven" only when every step was a ball operation.
 
 ## Open work
 - The repo is public (Apache 2.0). The `public-guard` pre-push hook scans every push; never bypass it.

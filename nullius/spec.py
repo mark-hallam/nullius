@@ -28,6 +28,9 @@ given along a sequence instead of at one point: {"name": "large n", "as": {"n": 
 A spec with "kind": "identity" | "inequality" | "closed-form" | "distribution" | "statistic" is an entry of
 mathematics or statistics, with its own format and checks: see nullius.kinds.
 
+An input that counts things, or numbers them (slits, electrons, a quantum number), takes whole numbers only at every
+point Nullius draws, declared or not: see Spec.counts. Every point it draws for a check or a test value is exact.
+
 The six checks (validate): it parses with only the declared names; its units are consistent; it evaluates to the
 same value at 30 and 50 digits; every stated limit holds; every published value is reproduced; and at least one
 limit and one published value with its source are given, so the definition is anchored outside the spec itself.
@@ -35,6 +38,7 @@ limit and one published value with its source are given, so the definition is an
 from __future__ import annotations
 
 import csv
+import functools
 import hashlib
 import json
 import re
@@ -67,6 +71,7 @@ CONSTANTS = {
 }
 
 
+@functools.lru_cache(maxsize=512)
 def constant(name: str, digits: int = 60):
     """The constant's value to `digits` digits."""
     with mp.workdps(digits):
@@ -233,6 +238,46 @@ def _tolerance(x, cap: float) -> float:
     return float(x)
 
 
+# ------------------------------------------------------------------------------------------------- counts
+# A quantity that counts things (slits, turns, electrons) or numbers them (a quantum number, a mode) has no value at
+# 4.67, and the formula may have none either (a sum to 4.67). A spec that declares a domain says so itself. For the
+# others it is read from the formula (a limit of a sum or product) and from what the spec says the quantity means.
+COUNTS = re.compile(r"\bnumber of\b|\bquantum number|\b(?:atomic|mass|proton|neutron|charge|mode|harmonic) numbers?\b"
+                    r"|\bvalence\b(?![- ]band)|\b(?:mode|level|state|step|zero|Maslov) index\b|\bwhole numbers?\b|\binteger\b"
+                    r"|\b(?:diffraction|reflection|modulator|mode|Pad\S+) order\b", re.I)
+NOT_COUNTS = re.compile(r"\b(?:mean|average) (?:\w+ )?number|number of transfer units|pure number of|(?:Abbe |f-)number|\(real\b|"
+                        r"\bper unit\b", re.I)
+
+
+def whole_number(x: float, step: Fraction, lo: Fraction, hi: Fraction) -> Fraction:
+    """The multiple of step nearest to x inside [lo, hi]. Never 0 in place of a number that is not (an uncharged ion
+    is another case, and often one where a formula has no value) unless the range starts or ends there."""
+    out = round(Fraction(repr(float(x))) / step) * step
+    if not out and x and lo < 0 < hi:
+        out = step if x > 0 else -step
+    if out < lo:
+        out += step * -((out - lo) // step)
+    if out > hi:
+        out -= step * -((hi - out) // step)
+    return Fraction(out)
+
+
+def _sum_limits(e, bound=frozenset()) -> set:
+    """The names that are (a whole number more or less than) a limit of a sum or a product in an expression: the
+    formula has no value unless they are whole."""
+    import sympy as sp
+    out = set()
+    if isinstance(e, sp.Function) and e.func.__name__ in ("nsum", "nprod"):
+        bound = bound | {e.args[1].name}
+        for lim in e.args[2:]:
+            terms = lim.args if lim.is_Add or lim.is_Mul else (lim,)
+            if all(t.is_Symbol or (not t.free_symbols and _rebuild(t).is_Integer) for t in terms):
+                out |= {t.name for t in terms if t.is_Symbol} - bound
+    for a in e.args:
+        out |= _sum_limits(a, bound)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------- the spec
 class Spec:
     kind = "formula"
@@ -295,6 +340,39 @@ class Spec:
                 raise SpecError(f"input {i['name']!r} needs a range [low, high]")
 
     @property
+    def counts(self) -> dict:
+        """The independent inputs that are counts, with the step between two values: 1, or 1/2 for an angular momentum
+        (a declared domain; a limit of a sum or product in the formula; or what the spec says the input means)."""
+        if getattr(self, "_counts", None) is None:
+            out = {}
+            names = [i["name"] for i in self.independent]
+            if self.domain is not None:
+                out = {n: Fraction(1) for n in names if self.domain.kind[n] == "integer"}
+            else:
+                for i in self.independent:
+                    ends = [X.as_fraction(v) for v in i["range"]]
+                    said = str(i.get("meaning", ""))
+                    if unit_of(i).strip() != "1" or None in ends or not COUNTS.search(said) or NOT_COUNTS.search(said):
+                        continue
+                    if all(v.denominator == 1 for v in ends):
+                        out[i["name"]] = Fraction(1)
+                    elif all(v.denominator <= 2 for v in ends) and "quantum number" in said:
+                        out[i["name"]] = Fraction(1, 2)
+            for e in (self.target, *self.dependent.values()):
+                out.update({n: Fraction(1) for n in _sum_limits(e) if n in names})
+            self._counts = out
+        return self._counts
+
+    def _whole(self, name: str, xs: list) -> list:
+        """The values an input is given, as whole numbers where it is a count (each once)."""
+        step = self.counts.get(name)
+        if step is None:
+            return xs
+        lo, hi = next([X.as_fraction(v) for v in i["range"]] for i in self.independent if i["name"] == name)
+        out = [whole_number(x, step, lo, hi) for x in xs]
+        return [int(q) if q.denominator == 1 else float(q) for q in out]
+
+    @property
     def closed(self) -> bool:
         """The exact definition is itself a closed form: nothing for the hunt to improve."""
         used = X.functions_used(self.target).union(*(X.functions_used(e) for e in self.dependent.values()))
@@ -320,7 +398,8 @@ class Spec:
         return {i["name"]: env[i["name"]] for i in self.inputs}, y
 
     def grid(self, n: int) -> list[dict]:
-        """n points: the first independent input (or the parameter) swept, the others cycled over CYCLE values."""
+        """n points: the first independent input (or the parameter) swept, the others cycled over CYCLE values. A count
+        takes whole numbers only."""
         def sweep(lo, hi, scale, m):
             return (np.geomspace(lo, hi, m) if scale == "log" else np.linspace(lo, hi, m)).tolist()
         if self.domain is not None:
@@ -331,9 +410,14 @@ class Spec:
         else:
             first = self.independent[0]
             main, rest = (first["name"], *first["range"], first.get("scale", "linear")), self.independent[1:]
-        xs = sweep(main[1], main[2], main[3], n)
-        cyc = {i["name"]: sweep(*i["range"], i.get("scale", "linear"), CYCLE) for i in rest}
+        xs = self._whole(main[0], sweep(main[1], main[2], main[3], n))
+        cyc = {i["name"]: self._whole(i["name"], sweep(*i["range"], i.get("scale", "linear"), CYCLE)) for i in rest}
         return [{main[0]: x, **{k: v[j % CYCLE] for k, v in cyc.items()}} for j, x in enumerate(xs)]
+
+    def points(self, n: int = 20) -> list[dict]:
+        """n test points with exact inputs: grid(), each input a short exact decimal (nullius.testvalues.points)."""
+        from .testvalues import points
+        return points(self, n)
 
     def _domain_grid(self, n: int, sweep) -> list[dict]:
         """grid() for a spec with domains: the same sweep, with whole-number inputs on whole numbers (each once) and
@@ -427,6 +511,13 @@ class Spec:
         def add(name, ok, note):
             checks.append({"check": name, "passed": bool(ok), "note": note})
 
+        def shown(p):
+            return {k: str(v) if v.denominator == 1 else float(v) for k, v in p.items()}
+
+        def exactly(at):
+            """A stated point, each number as the decimal written (0.1 is one tenth)."""
+            return {k: v if X.as_fraction(v) is None else X.as_fraction(v) for k, v in at.items()}
+
         add("parses with only the declared names", True, f"{len(self.names)} names")
         bad = name_problems(self.data)
         add("id, fields and link targets are well-formed names", not bad,
@@ -457,18 +548,18 @@ class Spec:
                     for why in [self._in_domain({k: v for k, v in at.items() if k != self.param})] if why]
             add("every stated point is one the inputs can take", not out_,
                 "; ".join(out_)[:300] if out_ else f"{len(stated)} point(s) within: {self.domain.describe()}")
-        pts = self.grid(samples)
+        pts = self.points(samples)                           # exact decimals, not float64 numbers
         worst, bad = 0.0, None
         for p in pts:
             try:
                 (_, a), (_, b) = self.value(p, digits[0]), self.value(p, digits[1])
                 if not (mp.isfinite(a) and mp.isfinite(b)) or b == 0:
-                    bad = f"no finite value at {p}"
+                    bad = f"no finite value at {shown(p)}"
                     break
                 with mp.workdps(digits[1] + 10):
                     worst = max(worst, float(abs(a / b - 1)))
             except Exception as exc:  # noqa: BLE001 - a definition that does not evaluate fails the check
-                bad = f"{type(exc).__name__} at {p}: {str(exc)[:200]}"
+                bad = f"{type(exc).__name__} at {shown(p)}: {str(exc)[:200]}"
                 break
         add(f"same value at {digits[0]} and {digits[1]} digits", bad is None and worst < 10.0 ** (2 - digits[0]),
             bad or f"largest difference {worst:.1e} over {samples} points")
@@ -482,8 +573,9 @@ class Spec:
                     add(f"limit: {lim.get('name', '')}", False, str(exc)[:200])
                 continue
             try:
-                _, y = self.value(lim["at"], digits[0])
-                f = X.evaluate(X.parse(lim["form"], self.names), self.env({**lim["at"], **self.value(lim["at"])[0]}))
+                at = exactly(lim["at"])
+                _, y = self.value(at, digits[0])
+                f = X.evaluate(X.parse(lim["form"], self.names), self.env({**at, **self.value(at)[0]}))
                 with mp.workdps(40):
                     rel = float(abs(f / y - 1))
                 tol = _tolerance(lim.get("tolerance", 1e-3), MAX_LIMIT_TOLERANCE)
@@ -493,7 +585,7 @@ class Spec:
         vals = self.data.get("known_values", [])
         for kv in vals:
             try:
-                _, y = self.value(kv["at"], digits[0])
+                _, y = self.value(exactly(kv["at"]), digits[0])
                 rel = float(abs(y / mp.mpf(kv["value"]) - 1))
                 tol = _tolerance(kv.get("tolerance", 1e-4), MAX_VALUE_TOLERANCE)
                 add(f"published value ({kv.get('source', 'no source')})", rel <= tol and bool(kv.get("source")),
@@ -515,6 +607,8 @@ class Spec:
     def data_file(self, cache: Path) -> Path:
         """Exact points, computed once and cached by the spec's own hash."""
         tag = hashlib.sha256(json.dumps(self.data, sort_keys=True).encode()).hexdigest()[:16]
+        if self.domain is None and self.counts:              # drawn on whole numbers since 0.20: not the older points
+            tag += "-whole"
         path = Path(cache) / f"{self.id}-{tag}.csv"
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)

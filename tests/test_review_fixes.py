@@ -77,6 +77,7 @@ def _certify_ledger(tmp_path, same_fingerprint):
 
 
 def test_a_formula_that_is_not_the_definition_is_proven_even_when_its_sampled_error_is_tiny(tmp_path, monkeypatch):
+    pytest.importorskip("flint")                              # the proofs are an optional part
     from nullius import certify
     calls = []
     monkeypatch.setattr(certify, "prove", lambda *a, **k: calls.append(a) or {"proven": False, "reason": "stub"})
@@ -86,6 +87,7 @@ def test_a_formula_that_is_not_the_definition_is_proven_even_when_its_sampled_er
 
 
 def test_the_exact_definition_itself_is_certified_exact_without_a_search(tmp_path, monkeypatch):
+    pytest.importorskip("flint")                              # the proofs are an optional part
     from nullius import certify
     monkeypatch.setattr(certify, "prove", lambda *a, **k: pytest.fail("no proof search is needed"))
     _certify_ledger(tmp_path, same_fingerprint=True)
@@ -102,6 +104,7 @@ def test_a_non_finite_error_is_the_worst_error_not_zero():
 
 # ------------------------------------------------- certify: proven lower bounds round down
 def test_proven_lower_bounds_round_toward_zero():
+    pytest.importorskip("flint")                              # the proofs are an optional part
     from flint import arb, ctx
     from nullius.certify import _down
     old, ctx.prec = ctx.prec, 128
@@ -118,6 +121,7 @@ def test_proven_lower_bounds_round_toward_zero():
 
 
 def test_error_at_returns_a_lower_bound_no_larger_than_the_true_error():
+    pytest.importorskip("flint")                              # the proofs are an optional part
     from flint import arb
     from nullius import certify
     for k in range(3, 60):
@@ -127,6 +131,7 @@ def test_error_at_returns_a_lower_bound_no_larger_than_the_true_error():
 
 # ------------------------------------------------- certify.root: no real root from a complex residual
 def test_root_refuses_an_equation_with_a_complex_residual():
+    pytest.importorskip("flint")                              # the proofs are an optional part
     from flint import acb
     from nullius.certify import root
     F = lambda z, p: z - 1 + acb(0, 2)                      # no real root anywhere

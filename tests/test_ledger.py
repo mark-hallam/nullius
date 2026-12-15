@@ -103,7 +103,7 @@ def test_submit_then_rejudge_accepts_honest_records(run, ledger_repo, tmp_path):
                                                      "findings": 0, "findings that fail the extra checks": 0,
                                                      "new formulas": 0, "better fits": 0, "library specs": 0,
                                                      "library connections": 0, "reviews": 0,
-                                                     "confirmed objections": 0}
+                                                     "confirmed objections": 0, "pure forms": 0, "test values": 0}
     # merged, then submitted again by someone else: accepted as replications
     _git(ledger_repo, "checkout", "-q", "main"), _git(ledger_repo, "merge", "-q", r["branch"])
     r2 = ledger.submit(run, ledger_repo, "bob", "test-model")

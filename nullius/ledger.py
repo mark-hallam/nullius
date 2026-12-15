@@ -293,8 +293,10 @@ def _git(ledger_dir: Path, *args: str) -> str:
 
 LIBRARY_SPECS = "library/specs/"
 LIBRARY_CONNECTIONS = "library/connections.jsonl"
+LIBRARY_PURE = "library/pure/"           # the pure forms `nullius pure` writes: the maintainers' files, judged all the same
 LIBRARY_REVIEWS = "library/reviews/"     # contributed reviews, one append-only file per spec (nullius.contribute)
 SPEC_PATH = re.compile(r"library/specs/([a-z0-9-]{3,60})/([a-z0-9-]{3,60})\.json")
+PURE_PATH = re.compile(r"library/pure/([a-z0-9-]{3,60})\.json")
 REGULAR = ("100644", "100755")       # git modes of an ordinary file; a link or a submodule is refused
 
 
@@ -460,6 +462,23 @@ def connection_problems(c) -> list[str]:
     return out
 
 
+def check_pure_forms(ledger_dir: Path, base: str | None) -> dict:
+    """The library's stored pure forms: the spec's own master tree, every printed form reading back to it, and every
+    test value found again at its exact inputs, within what it states about itself: a proven value inside its
+    enclosure and to every digit, a computed one to its stated digits (nullius.purecheck). With base: the files the
+    change adds or edits, every value of up to purecheck.FULL of them; of a larger set, and without base, a fixed
+    sample of the values of each form and everything else in full."""
+    from . import purecheck
+    ledger_dir = Path(ledger_dir)
+    if base:
+        paths = [ledger_dir / p[-1] for status, _, mode, p in _changes(ledger_dir, base)
+                 if status in "AM" and mode in REGULAR and PURE_PATH.fullmatch(p[-1])]
+    else:
+        paths = sorted((ledger_dir / LIBRARY_PURE).glob("*.json"))
+    specs = {f.stem: f for f in (ledger_dir / LIBRARY_SPECS).glob("**/*.json")}
+    return purecheck.check_files(paths, specs)
+
+
 def check_reviews(ledger_dir: Path, base: str | None, author: str | None = None) -> dict:
     """Contributed reviews (library/reviews/<spec id>.jsonl, format in nullius.contribute): every added line must be a
     well-formed review of a spec already in the library and unchanged by this change, by the pull request's author, at
@@ -542,10 +561,11 @@ def check_reviews(ledger_dir: Path, base: str | None, author: str | None = None)
     return {"reviews": rows, "problems": problems}
 
 
-def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
+def submitted(ledger_dir: Path, base: str, trusted: bool = False) -> tuple[list[dict], list[str]]:
     """Records added since `base`, and every way the change breaks the append-only rule: a submission may add
     records to the end of ledger/<pack>/*.jsonl, lines to the end of the connections file, and add or change specs;
-    it may not delete or rename any of them, and every existing record stays byte for byte as it was."""
+    it may not delete or rename any of them, and every existing record stays byte for byte as it was. A trusted push
+    (the maintainers') may also add and change pure forms: they are judged by check_pure_forms()."""
     problems, lines = [], []
     for status, _, new_mode, paths in _changes(ledger_dir, base):
         path = paths[-1]
@@ -564,6 +584,8 @@ def submitted(ledger_dir: Path, base: str) -> tuple[list[dict], list[str]]:
         parts = Path(path).parts
         if path.startswith(LIBRARY_SPECS) and path.endswith(".json"):
             continue                                 # a library spec: checked by check_library()
+        if trusted and PURE_PATH.fullmatch(path):
+            continue                                 # a pure form: checked by check_pure_forms()
         from .contribute import REVIEW_PATH
         is_shard = len(parts) == 3 and parts[0] == "ledger" and path.endswith(".jsonl")
         is_review = REVIEW_PATH.fullmatch(path) is not None
@@ -646,7 +668,7 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None 
     Every record's free text (reason, rationale, name, ...) and time are checked either way (text_problems)."""
     ledger_dir = Path(ledger_dir)
     if base:
-        recs, problems = submitted(ledger_dir, base)
+        recs, problems = submitted(ledger_dir, base, trusted)
         old = [json.loads(ln) for ln in _old_lines(ledger_dir, base)]
         author = None if trusted else pull_request_author(pr_author)
     else:
@@ -680,11 +702,13 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None 
         _scrutinize_findings(ledger_dir, recs, rows, old, Path(workdir))
     lib = check_library(ledger_dir, base, trusted, author) if not only else {"specs": [], "connections": [], "problems": []}
     rev = check_reviews(ledger_dir, base, author) if not only else {"reviews": [], "problems": []}
-    problems = problems + lib["problems"] + rev["problems"]
+    pure_ = check_pure_forms(ledger_dir, base) if not only else {"files": 0, "values": 0, "problems": []}
+    problems = problems + lib["problems"] + rev["problems"] + [f"{LIBRARY_PURE}{p}" for p in pure_["problems"]]
     counts = {k: sum(r["result"] == k for r in rows) for k in ("new law", "replication", "does not reproduce")}
     counts["library specs"] = len(lib["specs"])
     counts["library connections"] = len(lib["connections"])
     counts["reviews"] = len(rev["reviews"])
+    counts["pure forms"], counts["test values"] = pure_["files"], pure_["values"]
     counts["confirmed objections"] = sum(r["stands"] + r["contradicted"] for r in rev["reviews"])
     counts["verdict conflicts"] = sum(r["conflict"] for r in rows)
     counts["findings"] = sum(bool(r.get("finding")) for r in rows)
@@ -693,7 +717,7 @@ def rejudge(ledger_dir: Path, base: str | None, workdir: Path, only: str | None 
     counts["findings that fail the extra checks"] = sum(r.get("finding") == "failed" for r in rows)
     return {"passed": not problems and all(r["result"] != "does not reproduce" for r in rows)
                       and not counts["findings that fail the extra checks"],
-            "problems": problems, "records": rows, "counts": counts, "library": lib, "reviews": rev}
+            "problems": problems, "records": rows, "counts": counts, "library": lib, "reviews": rev, "pure_forms": pure_}
 
 
 def _scrutinize_findings(ledger_dir: Path, recs: list[dict], rows: list[dict], old: list[dict], workdir: Path):
@@ -774,6 +798,10 @@ def summary(result: dict) -> str:
         lines += [f"Formula library: {c.get('library specs', 0)} spec(s) checked again (units, 30 vs 50 digits, limits, "
                   f"published values, anchoring), {c.get('library connections', 0)} connection(s) re-verified to 50 "
                   "digits.", ""]
+    if c.get("pure forms"):
+        lines += [f"Pure forms: {c['pure forms']} file(s) read back to their specs; {c['test values']} test value(s) found "
+                  "again at their exact inputs" + ("" if result["pure_forms"].get("every") else " (a fixed sample of each form)")
+                  + ".", ""]
     if c.get("reviews"):
         lines += [f"Reviews: {c['reviews']} contributed review(s), every test computed again; "
                   f"{c.get('confirmed objections', 0)} objection(s) confirmed by computation"

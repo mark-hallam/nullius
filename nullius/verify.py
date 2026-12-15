@@ -467,6 +467,59 @@ def section_fuzz(work: Path, n: int, seed: int) -> dict:
             "garbage_laws_judged": len(verdicts), "garbage_survivors": survived}
 
 
+# Formulas whose values at exact inputs are known in closed form: (as computed, the closed form, inputs)
+TEST_VALUES = [
+    ("integral(t^3/(exp(t) - 1), t, 0, oo)*x", "x*pi^4/15", {"x": "0.7"}),          # 0/0 at one end, infinity at the other
+    ("integral(exp(-x*t)*t^(1/2), t, 0, oo)", "sqrt(pi)/(2*x^(3/2))", {"x": "1.3"}),
+    ("integral(x/(x^2 + (t - 2)^2), t, 0, 4)", "2*atan(2/x)", {"x": "0.0001"}),     # a narrow peak
+    ("nsum(1/(n + x)^2, n, 0, oo)", "pi^2/6", {"x": "1"}),
+    ("nsum(x^n/n, n, 1, oo)", "-log(1 - x)", {"x": "0.3"}),
+    ("root(t*exp(t) - x, t, 0.5)", "lambertw(x)", {"x": "1.1"}),
+    ("nsum(k, k, 1, N)", "N*(N + 1)/2", {"N": "41"}),
+]
+
+
+def section_test_values() -> dict:
+    """The test values a pure form carries (nullius.testvalues): right where the answer is known in closed form, found
+    again as stored, and refused once altered: a changed digit, an enclosure that does not hold the value, a claim
+    of more digits than are known, a fractional count."""
+    from . import pure, testvalues
+    rows, missed, accepted = [], [], []
+    for text, closed, at in TEST_VALUES:
+        form = pure.build(text, {k: {"unit": "1"} for k in at}, [], points=[at])
+        v = form["test_values"][0]
+        tree, _, expr = pure._tree_of(closed, set(at))
+        want = testvalues.known(tree, expr, {k: testvalues.number(q) for k, q in at.items()}, [])
+        same = 30 if v["value"] == want["value"] else \
+            testvalues.agreed(testvalues.quantity(v["value"]), testvalues.quantity(want["value"]), v["digits"])["digits"]
+        rows.append({"formula": text, "closed_form": closed, "digits": v["digits"], "certainty": v["certainty"],
+                     "right": same >= v["digits"] - 1, "problems": testvalues.check_values(form)})
+
+        def altered(**change):
+            return {**form, "test_values": [{**v, **change}]}
+        last = v["value"].split("e")[0]
+        wrong = last[:-1] + ("1" if last[-1] != "1" else "2") + v["value"][len(last):]
+        tries = {"a changed last digit": altered(value=wrong),
+                 "more digits than are known": altered(digits=3) if "." in v["value"] else altered(digits=1)}
+        if v["certainty"] == "proven":
+            up = testvalues.number(v["upper"])
+            up = testvalues.rounded(up + abs(up) / 10 ** 20, 40)
+            far = testvalues.rounded(testvalues.number(up) * 2, 40)
+            tries["an enclosure beside the value"] = altered(lower=min(up, far, key=testvalues.number),
+                                                             upper=max(up, far, key=testvalues.number))
+            tries["a wrong value with an enclosure to match"] = altered(
+                value=testvalues.rounded(testvalues.quantity(up), 30), lower=up, upper=up)
+            tries["no enclosure"] = {**form, "test_values": [{k: x for k, x in v.items() if k not in ("lower", "upper")}]}
+        if "N" in at:
+            tries["a fractional count"] = altered(at={"N": "41.5"})
+        for what, bad in tries.items():
+            (accepted if not testvalues.check_values(bad) else missed).append(f"{text}: {what}")
+    refused = missed
+    return {"passed": all(r["right"] and not r["problems"] for r in rows) and not accepted, "rows": rows,
+            "alterations_refused": len(refused), "alterations_accepted": accepted,
+            "proofs": testvalues.available()}
+
+
 # ---------------------------------------------------------------------- report
 def _env() -> dict:
     try:
@@ -497,7 +550,7 @@ def _md(r: dict) -> str:
          f"numpy {r['env']['numpy']} · scipy {r['env']['scipy']} · sympy {r['env']['sympy']}  ",
          f"Kernel sha256 `{r['env']['kernel_sha256'][:16]}…` · reproduce with "
          f"`nullius verify --scale {r['scale']} --seed {r['seed']}`", "",
-         "Sections 1–2 are **proofs**: theorems checked by the Lean kernel. Sections 3–10 are **measurements**; "
+         "Sections 1–2 are **proofs**: theorems checked by the Lean kernel. Sections 3–11 are **measurements**; "
          "where a rate is estimated, the bracket is its exact (Clopper–Pearson) 95% confidence interval.", ""]
     mark = lambda ok: "PASS" if ok else "**FAIL**"
     k = s["kernel_theorems"]
@@ -584,8 +637,16 @@ def _md(r: dict) -> str:
     L += ["", f"## 10. Fuzzing — {mark(fz['passed'])}", "",
           f"{fz['inputs']:,} random strings and token soups: {fz['crashes'] and len(fz['crashes']) or 0} crashes, slowest "
           f"{1000 * fz['slowest_seconds']:.1f} ms. {fz['garbage_laws_judged']} of them judged as laws for the CMB: "
-          f"{len(fz['garbage_survivors'])} survived.", "",
-          "## What this does not prove", "",
+          f"{len(fz['garbage_survivors'])} survived.", ""]
+    tv = s["test_values"]
+    L += [f"## 11. Test values — {mark(tv['passed'])}", "",
+          f"{len(tv['rows'])} integrals, sums and roots whose values are known in closed form, at exact decimal inputs"
+          + ("" if tv["proofs"] else " (python-flint is not installed: computed, not proven)") + ". Altered copies refused: "
+          f"{tv['alterations_refused']}; accepted: {len(tv['alterations_accepted'])}.", "",
+          "| formula | closed form | how it is known | right |", "|---|---|---|---|"]
+    L += [f"| `{x['formula']}` | `{x['closed_form']}` | {x['certainty']}, {x['digits']} digits | "
+          f"{'yes' if x['right'] else '**no**'} |" for x in tv["rows"]]
+    L += ["", "## What this does not prove", "",
           "- Surviving all three gates means a law was not refuted by these data and simulations at the "
           "resolution in section 6; it does not make the law true.",
           "- By design the data gate kills a true law about once in a thousand trials (alpha = 0.1%).",
@@ -628,13 +689,14 @@ def run(scale: str = "standard", out: Path | None = None, seed: int = 2026, log=
         step("simulators", section_simulators)
         step("determinism", lambda: section_determinism(out / "determinism"))
         step("fuzzing", lambda: section_fuzz(out / "fuzz", cfg["fuzz"], seed))
+        step("test_values", section_test_values)
     finally:
         if old_cache is None:
             os.environ.pop("NULLIUS_NO_CACHE", None)
         else:
             os.environ["NULLIUS_NO_CACHE"] = old_cache
     order = ["kernel_theorems", "certificates", "known_answers", "differential", "unit_covariance", "calibration",
-             "mutation", "simulators", "determinism", "fuzzing"]
+             "mutation", "simulators", "determinism", "fuzzing", "test_values"]
     r = {"passed": all(sections[k]["passed"] for k in order), "scale": scale, "seed": seed, "started": started,
          "seconds": time.time() - t0, "config": cfg, "env": _env(), "sections": {k: sections[k] for k in order}}
     (out / "verification.json").write_text(json.dumps(r, indent=1, default=float))

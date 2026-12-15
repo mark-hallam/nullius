@@ -200,10 +200,25 @@ in JSON whose numbers are exact fractions and named constants (pi, euler_gamma, 
 number, kept as written and flagged, never merged into an exact one), whose symbols carry units, meanings and ranges,
 and whose functions carry their definitions. Its fingerprint (sha256 of the tree) is the same however the formula is
 written. The text, LaTeX, MathML and Python forms are generated from it, never copied; each is checked to read back to
-the identical tree and to agree with it to 40 digits at every test point, and 20 test values to 30 digits let any copy,
-in any program, be checked against the original. Exact definitions are computed with guard digits; infinite sums by
-three independent methods, two of which must agree; integrands are re-evaluated with extra digits where they cancel.
-`nullius pure --ledger <ledger>` writes them to the ledger's `library/pure/`. A reviewer's objection to a spec counts
+the identical tree and to agree with it to 40 digits at every test point. Exact definitions are computed with guard
+digits; infinite sums by three independent methods, two of which must agree; integrands are re-evaluated with extra
+digits where they cancel. `nullius pure --ledger <ledger>` writes them to the ledger's `library/pure/`.
+
+**Test values.** Each pure form carries up to 20 test values, so that any copy of the formula, in any program, can be
+checked against the original (`nullius/testvalues.py`). An input is a short exact decimal (`"77.4"` is 774/10, never the
+float64 number nearest to it), a count is a whole number, and the value is the value at exactly those inputs. Each says
+how it is known:
+
+- `"certainty": "proven"`: every step was ball arithmetic (Arb, through python-flint; `nullius/balls.py`), and the true
+  value lies between the two decimals `lower` and `upper`, which round to the same `value` at `digits` digits. Integrals
+  go through Arb's rigorous integrator, with proven bounds for a singular end, an infinite range and the tail of an
+  infinite sum; the root of an equation is proven to exist, and to be the only one, in the interval given.
+- `"certainty": "computed"`: two separate computations, at different precision and by different methods, agree on the
+  `digits` digits printed, and no more are printed.
+
+The target is 30 digits. Proofs need the optional part `pip install "nullius[proofs]"`; without it values are computed.
+`nullius pure --ledger <ledger> --check` judges every stored value again; `--values-only --out <folder>` gives stored
+forms new test values and changes nothing else in them. A reviewer's objection to a spec counts
 only if it comes with a test Nullius can compute (a value or a law at a stated point) and the computation confirms it.
 
 **Connections.** `nullius connect --specs <folder>` has an AI propose relationships between formulas as identities;

@@ -63,7 +63,9 @@ were already there.
 - `exact(expr, point)` computes a value as a fraction whenever the expression and the point allow: + − × ÷,
   whole-number powers, roots of perfect powers, all the whole-number functions above, gamma and beta at whole
   numbers, and finite sums and products. A decimal written in an expression is the fraction of its digits.
-  Anything else (pi, exp, an integral) is "not exact" and is computed to 30 and 50 digits as before.
+  Anything else (pi, exp, an integral) is "not exact" and is computed to 30 and 50 digits as before. In the pure form's
+  test values (0.20) such a value says how it is known: `{"digits": "<the value>", "digits_known": 30, "certainty":
+  "proven", "lower": ..., "upper": ...}`, or `"computed"` with the digits two computations agree on.
 - `floor`, `ceil` and `mod` jump at whole numbers. For exact inputs they are computed exactly. For a computed
   number that cannot be told from a whole number at the working precision, the point is **refused**, not guessed.
 - `gcd` and `lcm` take whole numbers only.
