@@ -23,7 +23,9 @@ classifiers = [
 claude = ["anthropic>=0.40"]
 mcp = ["mcp>=1.0"]
 test = ["pytest>=8", "pytest-xdist>=3", "hypothesis>=6"]
-all = ["nullius[claude,mcp,test]"]
+# Ball arithmetic (Arb) for the proven error bounds: nullius/certify.py and the audits of published formulas.
+proofs = ["python-flint>=0.9"]
+all = ["nullius[claude,mcp,test,proofs]"]
 
 [project.scripts]
 nullius = "nullius.__main__:main"
